@@ -28,12 +28,14 @@ models:
         - "CREATE SCHEMA IF NOT EXISTS area_profile.profile"
         - "CALL area_profile.set_option('parquet_row_group_size', 2048, schema => 'profile')"
         - "CALL area_profile.set_option('parquet_compression', 'zstd', schema => 'profile')"
-      # 分けて書くテーブルは 1 スレッドで書き、書き出しの区切りを行グループの倍数にして、key_code の並びを保つ
-      profile_small_area:
-        +partitioned_by: prefecture_code
-        +pre-hook:
-          - "SET threads = 1"
-          - "SET partitioned_write_flush_threshold = 491520"
-        +post-hook:
-          - "RESET threads"
-          - "RESET partitioned_write_flush_threshold"
+      # 分けて書くテーブルは 1 スレッドで書き、書き出しの区切りを行グループの倍数にして、key_code の並びを保つ。
+      # モデルは models/profile/mart/ にあるので、設定も mart の下に書く (profile の直下に書くと効かない)
+      mart:
+        profile_small_area:
+          +partitioned_by: prefecture_code
+          +pre-hook:
+            - "SET threads = 1"
+            - "SET partitioned_write_flush_threshold = 491520"
+          +post-hook:
+            - "RESET threads"
+            - "RESET partitioned_write_flush_threshold"
