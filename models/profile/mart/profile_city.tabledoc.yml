@@ -20,6 +20,8 @@ columns:
   - name: prefecture_code
     title: 都道府県コード
     entity: prefecture
+  - name: prefecture_name
+    title: 都道府県名
   - name: city_name
     title: 市区町村名
     description: 政令指定都市の区は市名を含む（横浜市鶴見区）

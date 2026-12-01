@@ -9,6 +9,7 @@ with small_area as materialized (
     select
         key_code,
         prefecture_code,
+        prefecture_name,
         prefecture_code || city_code as city_code,
         city_name,
         area_name,
@@ -162,6 +163,7 @@ land_price as (
 select
     s.key_code,
     s.prefecture_code,
+    s.prefecture_name,
     s.city_code,
     s.city_name,
     s.area_name,
