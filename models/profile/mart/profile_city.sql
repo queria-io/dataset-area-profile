@@ -21,6 +21,13 @@ with city as (
     where area_level in ('city', 'ward', 'town_village')
 ),
 
+-- 都道府県名。同じ表の都道府県の行 (area = 都道府県コード || '000') から引く
+prefecture as (
+    select left(area, 2) as prefecture_code, area_name as prefecture_name
+    from {{ ref('stg_e_stat_census_municipality_2025') }}
+    where area_level = 'prefecture'
+),
+
 -- 区から親の市 (政令指定都市・特別区部) への対応。区の値を足して親の行を埋めるときに使う
 ward as (
     select city_code, parent_area as parent_code
@@ -148,6 +155,7 @@ select
     -- 特別区部は全国地方公共団体コードを持たない
     case when c.city_code <> '13100' then {{ local_government_code('c.city_code') }} end as lg_code,
     left(c.city_code, 2) as prefecture_code,
+    p.prefecture_name,
     c.city_name,
     c.area_level,
     case when c.area_level = 'ward' then c.parent_area end as parent_city_code,
@@ -188,6 +196,7 @@ select
     cast(fa.medical_count as bigint) as medical_count,
     cast(fa.education_count as bigint) as education_count
 from city c
+left join prefecture p on p.prefecture_code = left(c.city_code, 2)
 left join age a on a.city_code = c.city_code
 left join daytime d on d.city_code = c.city_code
 left join future f on f.city_code = c.city_code

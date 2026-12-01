@@ -15,6 +15,8 @@ columns:
   - name: prefecture_code
     title: 都道府県コード
     entity: prefecture
+  - name: prefecture_name
+    title: 都道府県名
   - name: city_code
     title: 市区町村コード
     description: 5 桁の標準地域コード。政令指定都市は区
