@@ -23,7 +23,7 @@ columns:
     description: poi の places.place の位置
   - name: industry_code
     title: 産業分類
-    description: 日本標準産業分類（第14回改定）の中分類（2 桁）。分類できない店舗・施設は NULL
+    description: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL
   - name: industry_detail_code
     title: 産業細分類
     description: 日本標準産業分類（平成25年改定）の細分類（4 桁）。頭 2 桁は industry_code と同じ。喫茶店（7671）・弁当（7721）のように中分類より細かい業種で数えるときに使う。決まらない店舗・施設は NULL

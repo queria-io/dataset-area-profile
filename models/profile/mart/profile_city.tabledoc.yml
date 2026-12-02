@@ -120,7 +120,7 @@ columns:
     title: 医療施設の年
   - name: facility_count
     title: 店舗・施設の数
-    description: profile.small_area の町丁目の値の合計。Queria の poi に載る営業中の店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
+    description: profile.small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
   - name: food_count
     title: 飲食店の数
   - name: grocery_count
