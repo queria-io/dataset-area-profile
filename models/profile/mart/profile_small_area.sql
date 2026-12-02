@@ -199,7 +199,9 @@ profile as (
     left join land_price lp on lp.key_code = s.key_code
 )
 
--- 主な指標の、全国・都道府県・市区町村 (政令指定都市は区) の中のパーセンタイル (macros/percentile.sql)
+-- 主な指標の、全国・都道府県・市区町村 (政令指定都市は区) の中のパーセンタイル (macros/percentile.sql)。
+-- 10 km 以内に駅の無い町丁目 (距離が NULL) は、どの駅よりも遠い町丁目として順位に入れる。
+-- 除くと、駅の少ない地域で 10 km 近い町丁目が一番遠い側に来る
 select
     *,
     {{ percentile_columns([
@@ -210,6 +212,8 @@ select
         'nearest_station_distance_m',
         'residential_price_median',
         'commercial_price_median',
-    ]) }}
+    ], rank_by={
+        'nearest_station_distance_m': 'coalesce(nearest_station_distance_m, 2147483647)',
+    }) }}
 from profile
 order by key_code

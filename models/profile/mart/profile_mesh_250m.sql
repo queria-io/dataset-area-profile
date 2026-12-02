@@ -75,7 +75,7 @@ mesh as (
     select mesh_code from facility
 ),
 
-profile as (
+profile as materialized (
     select
         m.mesh_code,
         substr(m.mesh_code, 1, 8) as mesh_1km_code,
@@ -159,7 +159,7 @@ profile as (
 -- メッシュの市区町村 (政令指定都市は区)。メッシュの中心を含む町丁目の市区町村にする。
 -- 海岸などで中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村にする。
 -- どの町丁目とも重ならないメッシュは NULL
-small_area as (
+small_area as materialized (
     select prefecture_code, prefecture_code || city_code as city_code, geometry
     from {{ ref('stg_e_stat_small_area') }}
     where length(key_code) in (9, 11)
@@ -211,7 +211,7 @@ with_area as (
 )
 
 -- 主な指標の、全国・都道府県・市区町村の中のパーセンタイル (macros/percentile.sql)。
--- 人口と高齢化率は国勢調査のメッシュの中で、施設の件数は表のすべてのメッシュ (人口か施設のあるメッシュ) の中で比べる
+-- 人口と高齢化率は国勢調査のメッシュの中で、施設の件数は表のすべてのメッシュ (人口か施設のあるメッシュ) の中で比較する
 select
     *,
     {{ percentile_columns([
