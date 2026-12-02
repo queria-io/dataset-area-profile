@@ -34,6 +34,8 @@ registry_city as (
       and resident_kind = if(year >= 2013, 'total', 'japanese')
       and municipality_name not like '%郡'
       and municipality_name <> '島しょ'
+      -- 値の無い行 (2024 年の浜松市の旧区など) は作らない
+      and population_total is not null
 ),
 
 -- 住民基本台帳に行の無い親の市 (特別区部 13100) は、調査期日ごとに区を足す。profile.city と同じ
