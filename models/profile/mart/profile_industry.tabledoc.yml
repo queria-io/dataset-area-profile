@@ -1,0 +1,34 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 業種ごとの全国の店舗数
+description: |-
+  業種（日本標準産業分類の中分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計を並べた表です。1 行が中分類 1 つです。
+
+  - 地域の 1 店あたりの人口を全国と比べるときの基準に使います。たとえば全国の 1 店あたりの人口は population ÷ facility_count です
+  - facility_count は profile.mesh_250m_facility を中分類ごとに数えた値、人口と世帯数は profile.mesh_250m の合計です。250m メッシュの値を足して割ったものと、同じ数え方で比べられます
+  - 年齢区分の人口は秘匿のメッシュを含まないので、合計が population に届きません
+sources: [e-stat, overturemaps]
+columns:
+  - name: industry_code
+    title: 産業分類
+    description: 日本標準産業分類の中分類（2 桁）。profile.mesh_250m_facility の industry_code と同じ
+  - name: industry_name
+    title: 産業分類の名称
+    description: 中分類の名称
+  - name: facility_count
+    title: 全国の店舗・施設の数
+    description: profile.mesh_250m_facility のうち、この中分類の店舗・施設の数
+  - name: population
+    title: 全国の人口
+    description: 令和2年国勢調査の 250m メッシュの人口の合計。どの行も同じ値です
+  - name: population_under_15
+    title: 全国の 15 歳未満人口
+    description: 250m メッシュの合計。秘匿のメッシュを含みません
+  - name: population_15_64
+    title: 全国の 15〜64 歳人口
+    description: 250m メッシュの合計。秘匿のメッシュを含みません
+  - name: population_65_over
+    title: 全国の 65 歳以上人口
+    description: 250m メッシュの合計。秘匿のメッシュを含みません
+  - name: households
+    title: 全国の世帯数
+    description: 250m メッシュの世帯数の合計。どの行も同じ値です
