@@ -1,14 +1,14 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
 title: 250m メッシュカルテ
 description: |-
-  250m メッシュ（4 分の 1 地域メッシュ）ごとのよく使う指標を 1 行に並べた表です。1 行が令和2年国勢調査の 250m メッシュ統計に人口か世帯のあるメッシュ 1 つです。
+  250m メッシュ（4 分の 1 地域メッシュ）ごとのよく使う指標を 1 行に並べた表です。1 行が、令和2年国勢調査の 250m メッシュ統計に人口か世帯のあるメッシュか、店舗・施設のあるメッシュ 1 つです。
 
-  - 人口と世帯は令和2年国勢調査の 250m メッシュ統計の公表値です。推計や按分はしていません
+  - census_ の列は令和2年国勢調査の 250m メッシュ統計の公表値です。推計や按分はしていません。店舗・施設だけがあるメッシュは NULL です
+  - 店舗・施設の数は Overture Places の取り込み時点の値で、町丁目の表と同じ数え方です
   - 到達圏や描いた範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。境界は e_stat.boundary.mesh_250m と mesh_code で結合します
-  - 秘匿のメッシュは年齢などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口と世帯の総数は秘匿のメッシュにも入っています
+  - 秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口・男女別人口・世帯数・一般世帯数は秘匿のメッシュにも入っています
   - 500m・1km メッシュの値は、mesh_500m_code・mesh_1km_code でまとめて合計すると求まります
-temporal_coverage: {start: "2020", end: "2020"}
-sources: [e-stat]
+sources: [e-stat, overturemaps]
 columns:
   - name: mesh_code
     title: 250m メッシュコード
@@ -32,27 +32,136 @@ columns:
     title: 中心の経度
   - name: census_population
     title: 人口（国勢調査）
-    description: 令和2年国勢調査。秘匿のメッシュにも入っています
-  - name: census_households
-    title: 世帯数（国勢調査）
-    description: 令和2年国勢調査
+    description: 区分コード 0010。秘匿のメッシュにも入っています
+  - name: census_population_male
+    title: 男の人口（国勢調査）
+    description: 区分コード 0020。秘匿のメッシュにも入っています
+  - name: census_population_female
+    title: 女の人口（国勢調査）
+    description: 区分コード 0030。秘匿のメッシュにも入っています
   - name: census_population_under_15
     title: 15 歳未満人口（国勢調査）
-    description: 秘匿のメッシュは NULL。合算のメッシュは秘匿のメッシュの人数を含みます
+    description: 区分コード 0040。秘匿のメッシュは NULL
+  - name: census_population_under_15_male
+    title: 15 歳未満の男の人口（国勢調査）
+    description: 区分コード 0050。秘匿のメッシュは NULL
+  - name: census_population_under_15_female
+    title: 15 歳未満の女の人口（国勢調査）
+    description: 区分コード 0060。秘匿のメッシュは NULL
   - name: census_population_15_64
     title: 15〜64 歳人口（国勢調査）
+    description: 区分コード 0100。秘匿のメッシュは NULL
+  - name: census_population_15_64_male
+    title: 15〜64 歳の男の人口（国勢調査）
+    description: 区分コード 0110。秘匿のメッシュは NULL
+  - name: census_population_15_64_female
+    title: 15〜64 歳の女の人口（国勢調査）
+    description: 区分コード 0120。秘匿のメッシュは NULL
   - name: census_population_65_over
     title: 65 歳以上人口（国勢調査）
+    description: 区分コード 0190。秘匿のメッシュは NULL
+  - name: census_population_65_over_male
+    title: 65 歳以上の男の人口（国勢調査）
+    description: 区分コード 0200。秘匿のメッシュは NULL
+  - name: census_population_65_over_female
+    title: 65 歳以上の女の人口（国勢調査）
+    description: 区分コード 0210。秘匿のメッシュは NULL
   - name: census_population_75_over
     title: 75 歳以上人口（国勢調査）
+    description: 区分コード 0220。秘匿のメッシュは NULL
+  - name: census_population_75_over_male
+    title: 75 歳以上の男の人口（国勢調査）
+    description: 区分コード 0230。秘匿のメッシュは NULL
+  - name: census_population_75_over_female
+    title: 75 歳以上の女の人口（国勢調査）
+    description: 区分コード 0240。秘匿のメッシュは NULL
+  - name: census_population_85_over
+    title: 85 歳以上人口（国勢調査）
+    description: 区分コード 0250。秘匿のメッシュは NULL
+  - name: census_population_85_over_male
+    title: 85 歳以上の男の人口（国勢調査）
+    description: 区分コード 0260。秘匿のメッシュは NULL
+  - name: census_population_85_over_female
+    title: 85 歳以上の女の人口（国勢調査）
+    description: 区分コード 0270。秘匿のメッシュは NULL
+  - name: census_population_95_over
+    title: 95 歳以上人口（国勢調査）
+    description: 区分コード 0280。秘匿のメッシュは NULL
+  - name: census_population_95_over_male
+    title: 95 歳以上の男の人口（国勢調査）
+    description: 区分コード 0290。秘匿のメッシュは NULL
+  - name: census_population_95_over_female
+    title: 95 歳以上の女の人口（国勢調査）
+    description: 区分コード 0300。秘匿のメッシュは NULL
   - name: census_foreign_population
     title: 外国人人口（国勢調査）
+    description: 区分コード 0310。秘匿のメッシュは NULL
+  - name: census_households
+    title: 世帯数（国勢調査）
+    description: 区分コード 0340。秘匿のメッシュにも入っています
+  - name: census_general_households
+    title: 一般世帯数（国勢調査）
+    description: 区分コード 0350。秘匿のメッシュにも入っています
+  - name: census_households_1_person
+    title: 1 人の一般世帯数（国勢調査）
+    description: 区分コード 0360。秘匿のメッシュは NULL
+  - name: census_households_2_person
+    title: 2 人の一般世帯数（国勢調査）
+    description: 区分コード 0370。秘匿のメッシュは NULL
+  - name: census_households_3_person
+    title: 3 人の一般世帯数（国勢調査）
+    description: 区分コード 0380。秘匿のメッシュは NULL
+  - name: census_households_4_person
+    title: 4 人の一般世帯数（国勢調査）
+    description: 区分コード 0390。秘匿のメッシュは NULL
+  - name: census_households_5_person
+    title: 5 人の一般世帯数（国勢調査）
+    description: 区分コード 0400。秘匿のメッシュは NULL
+  - name: census_households_6_person
+    title: 6 人の一般世帯数（国勢調査）
+    description: 区分コード 0410。秘匿のメッシュは NULL
+  - name: census_households_7_over_person
+    title: 7 人以上の一般世帯数（国勢調査）
+    description: 区分コード 0420。秘匿のメッシュは NULL
+  - name: census_nuclear_family_households
+    title: 核家族世帯数（国勢調査）
+    description: 区分コード 0440。秘匿のメッシュは NULL
+  - name: census_households_with_under_6
+    title: 6 歳未満の世帯員のいる一般世帯数（国勢調査）
+    description: 区分コード 0460。秘匿のメッシュは NULL
+  - name: census_households_with_65_over
+    title: 65 歳以上の世帯員のいる一般世帯数（国勢調査）
+    description: 区分コード 0470。秘匿のメッシュは NULL
+  - name: census_elderly_single_households
+    title: 高齢単身世帯数（国勢調査）
+    description: 区分コード 0490。秘匿のメッシュは NULL
+  - name: census_elderly_couple_households
+    title: 高齢夫婦世帯数（国勢調査）
+    description: 区分コード 0500。秘匿のメッシュは NULL
   - name: census_aged_65_over_rate
     title: 高齢化率（国勢調査）
     description: '%。65 歳以上人口 ÷ 年齢 3 区分の合計（年齢不詳を除く）'
   - name: is_suppressed
     title: 秘匿
-    description: 内訳が秘匿され、近くのメッシュに合算されているメッシュ
+    description: 内訳が秘匿され、近くのメッシュに合算されているメッシュ。店舗・施設だけがあるメッシュは NULL
   - name: is_merged
     title: 合算
-    description: 近くの秘匿のメッシュの内訳を含むメッシュ
+    description: 近くの秘匿のメッシュの内訳を含むメッシュ。店舗・施設だけがあるメッシュは NULL
+  - name: facility_count
+    title: 店舗・施設の数
+    description: Overture Places の登録のうち、閉店・重複・確からしさの低いものと、ATM など人のいない設備を除いた数。町丁目の表と同じ数え方
+  - name: food_count
+    title: 飲食店の数
+    description: 日本標準産業分類の中分類 76 飲食店・77 持ち帰り・配達飲食サービス業
+  - name: grocery_count
+    title: 食料品・日用品の店の数
+    description: 中分類 56 各種商品小売業・58 飲食料品小売業（スーパー・コンビニなど）
+  - name: shopping_count
+    title: そのほかの小売店の数
+    description: 中分類 57 織物・衣服・身の回り品・59 機械器具・60 その他の小売業（ドラッグストアなど）
+  - name: medical_count
+    title: 医療・福祉施設の数
+    description: 中分類 83 医療業・84 保健衛生・85 社会保険・社会福祉・介護事業
+  - name: education_count
+    title: 教育施設の数
+    description: 中分類 81 学校教育・82 その他の教育，学習支援業
