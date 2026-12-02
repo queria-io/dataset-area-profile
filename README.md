@@ -32,6 +32,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | --- | --- |
 | `profile.small_area` | 町丁目ごとの指標。1 行が国勢調査の小地域 1 つ |
 | `profile.city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
+| `profile.population_history` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
 | `profile.mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
 
 ## 使い方
@@ -54,6 +55,15 @@ SELECT city_name, census_population, registry_population, census_aged_65_over_ra
 FROM area_profile.profile.city
 WHERE prefecture_code = '08' AND area_level <> 'ward'
 ORDER BY projected_change_rate_2050;
+```
+
+つくば市の人口の推移を、国勢調査と住民基本台帳の系列に分けて並べる:
+
+```sql
+SELECT source, reference_date, population
+FROM area_profile.profile.population_history
+WHERE area_level = 'city' AND area_code = '08220'
+ORDER BY source, reference_date;
 ```
 
 ## 作り方と注意
