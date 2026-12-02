@@ -1,0 +1,34 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 地域類型の一覧
+description: |-
+  町丁目の地域類型の一覧です。1 行が類型 1 つで、全国平均より多い指標・少ない指標と、当てはまる町丁目の数を持ちます。
+
+  - 多い・少ない指標は、類型に入った町丁目の指標（標準化した値）の平均が大きい順・小さい順です。z は全国平均から標準偏差いくつ分離れているかです
+  - label は多い指標から機械的に付けた名前で、name は人が付けた名前です（無いときは label）
+primary_key: [area_type]
+sources: [gis, ksj]
+columns:
+  - name: area_type_model
+    title: モデル
+  - name: area_type
+    title: 類型
+  - name: area_type_group
+    title: 大分類
+  - name: name
+    title: 名前
+  - name: label
+    title: 指標から付けた名前
+  - name: high_features
+    title: 多い指標
+  - name: low_features
+    title: 少ない指標
+  - name: high
+    title: 多い指標と値
+    description: feature（指標の列名）・label（名前）・z（全国平均からの差を標準偏差で割った値）
+  - name: low
+    title: 少ない指標と値
+  - name: small_areas
+    title: 町丁目の数
+  - name: population
+    title: 人口
+    description: 令和2年国勢調査

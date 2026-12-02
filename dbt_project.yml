@@ -6,6 +6,10 @@ profile: "area_profile"
 model-paths: ["models"]
 macro-paths: ["macros", "shared/macros"]
 
+vars:
+  # 町丁目の地域類型のモデル (reference/area_type/<名前>.json)。fit をやり直したらここを変える
+  area_type_model: census2020-v1
+
 clean-targets:
   - "target"
   - "dbt_packages"
@@ -32,6 +36,15 @@ models:
       # モデルは models/profile/mart/ にあるので、設定も mart の下に書く (profile の直下に書くと効かない)
       mart:
         profile_small_area:
+          +partitioned_by: prefecture_code
+          +pre-hook:
+            - "SET threads = 1"
+            - "SET partitioned_write_flush_threshold = 491520"
+          +post-hook:
+            - "RESET threads"
+            - "RESET partitioned_write_flush_threshold"
+        # 町丁目の地域類型も、町丁目の表と同じく都道府県ごとのファイルに分ける
+        profile_small_area_type:
           +partitioned_by: prefecture_code
           +pre-hook:
             - "SET threads = 1"

@@ -7,3 +7,10 @@ dependencies = [
     "dbt-core>=1.11.2",
     "dbt-duckdb>=1.10.0",
 ]
+
+[dependency-groups]
+# scripts/fit_area_type.py だけが使う。毎月の Sync には入れない
+fit = [
+    "scikit-learn>=1.6",
+    "numpy>=2",
+]

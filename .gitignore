@@ -23,3 +23,7 @@ dist/
 
 # 共通のスクリプト (git clone https://github.com/queria-io/dataset-shared.git shared)
 shared/
+
+# アセットにするファイル (main.py が reference/area_type から写す)
+data/
+.fit/

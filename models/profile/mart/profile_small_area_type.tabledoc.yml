@@ -1,0 +1,39 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 町丁目の地域類型
+description: |-
+  町丁目ごとの地域類型です。1 行が国勢調査の小地域（町丁目）1 つです。令和2年国勢調査の小地域集計（年齢・世帯・住宅の所有と建て方・就業者の産業）と人口密度・駅からの距離から、混合ガウスモデルで分けました。
+
+  - 類型の名前と特徴は area_type、作り方と評価は area_type_model にあります。類型の番号はモデルの中でだけ意味を持ちます
+  - 1 つの類型に決めず、類型ごとの確率を出しています。確率の最も大きい類型と 2 番目の類型を載せています。確率が低い町丁目は、複数の類型の性格を持つ地域です
+  - 人口 50 人未満の町丁目と、国勢調査で秘匿・合算された町丁目は行がありません
+  - 同じ結果は、モデルの JSON（area_type_model の sha256 のアセット）と、このデータセットの dbt の SQL で再現できます
+primary_key: [key_code]
+sources: [gis, ksj]
+columns:
+  - name: key_code
+    title: 小地域コード
+    description: small_area の key_code と同じ
+    entity: small_area
+  - name: prefecture_code
+    title: 都道府県コード
+    entity: prefecture
+  - name: area_type_model
+    title: モデル
+    description: 類型を付けたモデルの名前（area_type_model）
+  - name: area_type
+    title: 類型
+    description: 確率の最も大きい類型の番号（area_type）
+  - name: area_type_group
+    title: 大分類
+    description: 類型の上の大分類の番号
+  - name: area_type_name
+    title: 類型の名前
+  - name: area_type_probability
+    title: 類型の確率
+    description: 0〜1。大分類の確率 × 大分類の中の類型の確率
+  - name: area_type_second
+    title: 2 番目の類型
+  - name: area_type_second_name
+    title: 2 番目の類型の名前
+  - name: area_type_second_probability
+    title: 2 番目の類型の確率

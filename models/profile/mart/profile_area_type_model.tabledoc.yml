@@ -1,0 +1,52 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 地域類型のモデル
+description: |-
+  町丁目の地域類型を付けたモデルです。1 行がモデル 1 つです。モデルの中身（標準化の値・主成分の係数・類型ごとの重みと平均と共分散）は JSON のファイルで、このデータセットのアセットとして保存しています。
+
+  - ファイルは `https://data.queria.io/datasets/queria/area_profile/assets/<sha256>` から取得できます
+  - 作り方: 構成比は clr 変換、割合はロジット、人口密度と駅からの距離は対数にして標準化し、主成分分析で固有値が 1 以上の主成分を残します。その上で混合ガウスモデルを当てはめ、類型の数は ICL が最小になる数にします。大分類の中も同じ規則で分けます
+  - モデルは国勢調査が新しくなったときか、作り方を変えたときに作り直し、名前の番号を上げます
+primary_key: [area_type_model]
+sources: [gis, ksj]
+columns:
+  - name: area_type_model
+    title: モデル
+    description: 元にした国勢調査の年と通し番号（census2020-v1 など）
+  - name: census_year
+    title: 国勢調査の年
+  - name: fitted_at
+    title: 作成日時
+    description: UTC
+  - name: method
+    title: 作り方
+  - name: small_areas
+    title: 町丁目の数
+    description: モデルを作るのに使った町丁目の数
+  - name: features
+    title: 指標の数
+  - name: components
+    title: 主成分の数
+  - name: explained_variance_ratio
+    title: 主成分の寄与率
+    description: 残した主成分で説明できる分散の割合
+  - name: groups
+    title: 大分類の数
+  - name: types
+    title: 類型の数
+  - name: group_stability_ari
+    title: 大分類の安定性
+    description: データを半分に分けて別々に作ったときの、大分類の一致度（調整ランド指数、1 で完全に一致）
+  - name: residential_land_price_eta2
+    title: 地価の説明力
+    description: 入力に使っていない住宅地の地価（対数）の差のうち、類型で説明できる割合（相関比 η²）
+  - name: median_probability
+    title: 確率の中央値
+    description: 町丁目ごとの最も大きい類型の確率の中央値
+  - name: sha256
+    title: モデルのファイル
+    description: JSON の SHA-256。ファイルはアセットとして保存している
+    asset: true
+  - name: bytes
+    title: バイト数
+  - name: media_type
+    title: メディアタイプ

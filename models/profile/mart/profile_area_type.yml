@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: profile_area_type_model
+    columns:
+      - name: area_type_model
+        data_tests: [unique, not_null]
+      - name: sha256
+        data_tests: [not_null]
+  - name: profile_area_type
+    columns:
+      - name: area_type
+        data_tests: [unique, not_null]
+  - name: profile_small_area_type
+    columns:
+      - name: key_code
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('profile_small_area')
+                field: key_code
+      - name: area_type
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('profile_area_type')
+                field: area_type
