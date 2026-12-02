@@ -61,7 +61,7 @@ place as (
         floor(latitude * 480)::bigint as y,
         floor((longitude - 100) * 320)::bigint as x,
         industry_code
-    from {{ ref('stg_place_industry') }}
+    from {{ ref('place_industry') }}
     where latitude between 20 and 46 and longitude between 122 and 154
 ),
 

@@ -1,0 +1,29 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 人口と世帯数の推移
+description: |-
+  市区町村と町丁目の人口と世帯数の推移です。1 行が地域・出典・時点の 1 組です。
+
+  - 出典（source）ごとに別の系列です。census は国勢調査（10 月 1 日時点、5 年ごと）、registry は住民基本台帳（調査期日時点、毎年）です。数え方が違うので、同じ地域・同じ年でも値が違います。系列を比べるときは source で分けてください
+  - 値の無い地域・時点の行はありません。ほかの出典の値で埋めていません
+  - 市区町村の住民基本台帳は、2012 年以前は日本人住民だけ、2013 年以降は外国人住民を含む総計です。地域コードはその時点のもので、合併で無くなった市区町村の行も残っています
+  - 町丁目の国勢調査は令和2年の値です。町丁目の住民基本台帳は、町丁目別の値を公開している自治体（今は練馬区、月次）だけです
+sources: [e-stat, gis, nerima]
+columns:
+  - name: area_level
+    title: 地域の単位
+    description: city（市区町村。政令指定都市の区を含む）、small_area（町丁目）
+    dimension: categorical
+  - name: area_code
+    title: 地域コード
+    description: 市区町村は 5 桁の標準地域コード、町丁目は国勢調査の小地域コード（key_code）
+  - name: source
+    title: 出典
+    description: census（国勢調査）、registry（住民基本台帳）
+    dimension: categorical
+  - name: reference_date
+    title: 時点
+    description: 国勢調査は 10 月 1 日、住民基本台帳は調査期日（2014 年以降は 1 月 1 日、2013 年以前は 3 月 31 日）
+  - name: population
+    title: 人口
+  - name: households
+    title: 世帯数

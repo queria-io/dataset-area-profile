@@ -39,9 +39,16 @@ age as (
     group by area
 ),
 
+-- 住民基本台帳。町丁目別の値を公開している自治体だけ。最新の調査期日
+registry as (
+    select key_code, reference_date, population, households
+    from {{ ref('small_area_registry') }}
+    qualify row_number() over (partition by key_code order by reference_date desc) = 1
+),
+
 -- 店舗・施設。種類は日本標準産業分類の中分類でまとめる (queria.io のエリア分析と同じ分け方)
 place as (
-    select * from {{ ref('stg_place_industry') }}
+    select * from {{ ref('place_industry') }}
 ),
 
 -- 位置で町丁目に入れる
@@ -155,15 +162,20 @@ select
     s.city_name,
     s.area_name,
     round(s.area_m2 / 1e6, 3) as area_km2,
-    s.jinko as population,
-    s.setai as households,
-    cast(round(s.jinko / nullif(s.area_m2 / 1e6, 0)) as bigint) as population_density,
-    cast(a.under_15 as bigint) as population_under_15,
-    cast(a.age_15_64 as bigint) as population_15_64,
-    cast(a.age_65_over as bigint) as population_65_over,
-    cast(a.age_75_over as bigint) as population_75_over,
+    -- 人口と世帯は出典が分かるよう census_ を付ける (国勢調査)
+    s.jinko as census_population,
+    s.setai as census_households,
+    cast(round(s.jinko / nullif(s.area_m2 / 1e6, 0)) as bigint) as census_population_density,
+    cast(a.under_15 as bigint) as census_population_under_15,
+    cast(a.age_15_64 as bigint) as census_population_15_64,
+    cast(a.age_65_over as bigint) as census_population_65_over,
+    cast(a.age_75_over as bigint) as census_population_75_over,
     -- 分母は年齢の分かる人 (3 区分の合計)。国勢調査の高齢化率と同じ
-    round(100.0 * a.age_65_over / nullif(a.under_15 + a.age_15_64 + a.age_65_over, 0), 1) as aged_65_over_rate,
+    round(100.0 * a.age_65_over / nullif(a.under_15 + a.age_15_64 + a.age_65_over, 0), 1) as census_aged_65_over_rate,
+    -- 住民基本台帳は公開している自治体の町丁目だけ。無い町丁目は NULL のままにし、国勢調査で埋めない
+    cast(r.population as bigint) as registry_population,
+    cast(r.households as bigint) as registry_households,
+    r.reference_date as registry_date,
     coalesce(f.facility_count, 0) as facility_count,
     coalesce(f.food_count, 0) as food_count,
     coalesce(f.grocery_count, 0) as grocery_count,
@@ -180,6 +192,7 @@ select
     lp.commercial_price_median
 from small_area s
 left join age a on a.key_code = s.key_code and not a.is_suppressed
+left join registry r on r.key_code = s.key_code
 left join facility f on f.key_code = s.key_code
 left join nearest_station ns on ns.key_code = s.key_code
 left join land_price lp on lp.key_code = s.key_code
