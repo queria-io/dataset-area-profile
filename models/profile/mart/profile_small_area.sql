@@ -152,48 +152,64 @@ land_price as (
         arg_max(commercial_price_median, year) filter (where commercial_price_median is not null) as commercial_price_median
     from land_price_row
     group by key_code
+),
+
+profile as (
+    select
+        s.key_code,
+        s.prefecture_code,
+        s.prefecture_name,
+        s.city_code,
+        s.city_name,
+        s.area_name,
+        round(s.area_m2 / 1e6, 3) as area_km2,
+        -- 人口と世帯は出典が分かるよう census_ を付ける (国勢調査)
+        s.jinko as census_population,
+        s.setai as census_households,
+        cast(round(s.jinko / nullif(s.area_m2 / 1e6, 0)) as bigint) as census_population_density,
+        cast(a.under_15 as bigint) as census_population_under_15,
+        cast(a.age_15_64 as bigint) as census_population_15_64,
+        cast(a.age_65_over as bigint) as census_population_65_over,
+        cast(a.age_75_over as bigint) as census_population_75_over,
+        -- 分母は年齢の分かる人 (3 区分の合計)。国勢調査の高齢化率と同じ
+        round(100.0 * a.age_65_over / nullif(a.under_15 + a.age_15_64 + a.age_65_over, 0), 1) as census_aged_65_over_rate,
+        -- 住民基本台帳は公開している自治体の町丁目だけ。無い町丁目は NULL のままにし、国勢調査で埋めない
+        cast(r.population as bigint) as registry_population,
+        cast(r.households as bigint) as registry_households,
+        r.reference_date as registry_date,
+        coalesce(f.facility_count, 0) as facility_count,
+        coalesce(f.food_count, 0) as food_count,
+        coalesce(f.grocery_count, 0) as grocery_count,
+        coalesce(f.shopping_count, 0) as shopping_count,
+        coalesce(f.medical_count, 0) as medical_count,
+        coalesce(f.education_count, 0) as education_count,
+        ns.station_name as nearest_station_name,
+        cast(round(ns.distance_m) as integer) as nearest_station_distance_m,
+        ns.passenger_count as nearest_station_passenger_count,
+        ns.passenger_year as station_passenger_year,
+        lp.residential_price_year,
+        lp.residential_price_median,
+        lp.commercial_price_year,
+        lp.commercial_price_median
+    from small_area s
+    left join age a on a.key_code = s.key_code and not a.is_suppressed
+    left join registry r on r.key_code = s.key_code
+    left join facility f on f.key_code = s.key_code
+    left join nearest_station ns on ns.key_code = s.key_code
+    left join land_price lp on lp.key_code = s.key_code
 )
 
+-- 主な指標の、全国・都道府県・市区町村 (政令指定都市は区) の中のパーセンタイル (macros/percentile.sql)
 select
-    s.key_code,
-    s.prefecture_code,
-    s.prefecture_name,
-    s.city_code,
-    s.city_name,
-    s.area_name,
-    round(s.area_m2 / 1e6, 3) as area_km2,
-    -- 人口と世帯は出典が分かるよう census_ を付ける (国勢調査)
-    s.jinko as census_population,
-    s.setai as census_households,
-    cast(round(s.jinko / nullif(s.area_m2 / 1e6, 0)) as bigint) as census_population_density,
-    cast(a.under_15 as bigint) as census_population_under_15,
-    cast(a.age_15_64 as bigint) as census_population_15_64,
-    cast(a.age_65_over as bigint) as census_population_65_over,
-    cast(a.age_75_over as bigint) as census_population_75_over,
-    -- 分母は年齢の分かる人 (3 区分の合計)。国勢調査の高齢化率と同じ
-    round(100.0 * a.age_65_over / nullif(a.under_15 + a.age_15_64 + a.age_65_over, 0), 1) as census_aged_65_over_rate,
-    -- 住民基本台帳は公開している自治体の町丁目だけ。無い町丁目は NULL のままにし、国勢調査で埋めない
-    cast(r.population as bigint) as registry_population,
-    cast(r.households as bigint) as registry_households,
-    r.reference_date as registry_date,
-    coalesce(f.facility_count, 0) as facility_count,
-    coalesce(f.food_count, 0) as food_count,
-    coalesce(f.grocery_count, 0) as grocery_count,
-    coalesce(f.shopping_count, 0) as shopping_count,
-    coalesce(f.medical_count, 0) as medical_count,
-    coalesce(f.education_count, 0) as education_count,
-    ns.station_name as nearest_station_name,
-    cast(round(ns.distance_m) as integer) as nearest_station_distance_m,
-    ns.passenger_count as nearest_station_passenger_count,
-    ns.passenger_year as station_passenger_year,
-    lp.residential_price_year,
-    lp.residential_price_median,
-    lp.commercial_price_year,
-    lp.commercial_price_median
-from small_area s
-left join age a on a.key_code = s.key_code and not a.is_suppressed
-left join registry r on r.key_code = s.key_code
-left join facility f on f.key_code = s.key_code
-left join nearest_station ns on ns.key_code = s.key_code
-left join land_price lp on lp.key_code = s.key_code
-order by s.key_code
+    *,
+    {{ percentile_columns([
+        'census_population',
+        'census_population_density',
+        'census_aged_65_over_rate',
+        'facility_count',
+        'nearest_station_distance_m',
+        'residential_price_median',
+        'commercial_price_median',
+    ]) }}
+from profile
+order by key_code

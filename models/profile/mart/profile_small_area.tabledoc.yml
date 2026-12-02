@@ -6,6 +6,7 @@ description: |-
   - census_ の列（人口・世帯・年齢）は令和2年国勢調査、registry_ の列は自治体が公開する町丁目別の住民基本台帳（今は練馬区と大津市）の registry_date 時点、店舗は Overture Places の取り込み時点、乗降客数は station_passenger_year の年、地価は residential_price_year・commercial_price_year の年の値です
   - 店舗の件数は Overture に登録された数で、実際の店舗数より少ない地域があります
   - 細かい区分（5 歳階級など）は e_stat の国勢調査の表と key_code で結合してください
+  - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）の町丁目の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある町丁目のうち、値が自分より小さいものの割合で、同じ値の町丁目は同じパーセンタイルになります。値が NULL の町丁目は比べる対象に含めず、パーセンタイルも NULL です。比べる町丁目が無いときも NULL です。最寄り駅までの距離は、値が小さいほど駅に近い町丁目です
 sources: [gis, ksj, overturemaps, reinfolib, nerima, otsu]
 columns:
   - name: key_code
@@ -100,3 +101,66 @@ columns:
   - name: commercial_price_median
     title: 商業地の地価の中央値
     description: 円/㎡。area_stats.land_price.small_area と同じ（町ごとの値）
+  - name: census_population_pct_national
+    title: 人口のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、census_population がこの町丁目より小さい町丁目の割合'
+  - name: census_population_pct_prefecture
+    title: 人口のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、census_population がこの町丁目より小さい町丁目の割合'
+  - name: census_population_pct_city
+    title: 人口のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、census_population がこの町丁目より小さい町丁目の割合'
+  - name: census_population_density_pct_national
+    title: 人口密度のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、census_population_density がこの町丁目より小さい町丁目の割合'
+  - name: census_population_density_pct_prefecture
+    title: 人口密度のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、census_population_density がこの町丁目より小さい町丁目の割合'
+  - name: census_population_density_pct_city
+    title: 人口密度のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、census_population_density がこの町丁目より小さい町丁目の割合'
+  - name: census_aged_65_over_rate_pct_national
+    title: 高齢化率のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、census_aged_65_over_rate がこの町丁目より小さい町丁目の割合'
+  - name: census_aged_65_over_rate_pct_prefecture
+    title: 高齢化率のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、census_aged_65_over_rate がこの町丁目より小さい町丁目の割合'
+  - name: census_aged_65_over_rate_pct_city
+    title: 高齢化率のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、census_aged_65_over_rate がこの町丁目より小さい町丁目の割合'
+  - name: facility_count_pct_national
+    title: 店舗・施設の数のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、facility_count がこの町丁目より小さい町丁目の割合'
+  - name: facility_count_pct_prefecture
+    title: 店舗・施設の数のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、facility_count がこの町丁目より小さい町丁目の割合'
+  - name: facility_count_pct_city
+    title: 店舗・施設の数のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、facility_count がこの町丁目より小さい町丁目の割合'
+  - name: nearest_station_distance_m_pct_national
+    title: 最寄り駅までの距離のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、nearest_station_distance_m がこの町丁目より小さい町丁目の割合'
+  - name: nearest_station_distance_m_pct_prefecture
+    title: 最寄り駅までの距離のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、nearest_station_distance_m がこの町丁目より小さい町丁目の割合'
+  - name: nearest_station_distance_m_pct_city
+    title: 最寄り駅までの距離のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、nearest_station_distance_m がこの町丁目より小さい町丁目の割合'
+  - name: residential_price_median_pct_national
+    title: 住宅地の地価のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、residential_price_median がこの町丁目より小さい町丁目の割合'
+  - name: residential_price_median_pct_prefecture
+    title: 住宅地の地価のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、residential_price_median がこの町丁目より小さい町丁目の割合'
+  - name: residential_price_median_pct_city
+    title: 住宅地の地価のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、residential_price_median がこの町丁目より小さい町丁目の割合'
+  - name: commercial_price_median_pct_national
+    title: 商業地の地価のパーセンタイル（全国）
+    description: '%。全国の町丁目のうち、commercial_price_median がこの町丁目より小さい町丁目の割合'
+  - name: commercial_price_median_pct_prefecture
+    title: 商業地の地価のパーセンタイル（都道府県）
+    description: '%。同じ都道府県の町丁目のうち、commercial_price_median がこの町丁目より小さい町丁目の割合'
+  - name: commercial_price_median_pct_city
+    title: 商業地の地価のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）の町丁目のうち、commercial_price_median がこの町丁目より小さい町丁目の割合'
