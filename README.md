@@ -1,6 +1,6 @@
 # 地域カルテ
 
-町丁目と市区町村ごとのよく使う指標を 1 行に並べたデータセットです。町丁目は人口・年齢構成・店舗の種類別の数・最寄り駅・地価を、市区町村は人口・年齢構成・昼間人口・将来推計人口・人口動態・財政力指数・事業所・医療施設・店舗の数を、地域どうしを比べたり地図で塗ったりするときに 1 つの表で引けます。
+町丁目・市区町村・250m メッシュごとのよく使う指標を 1 行に並べたデータセットです。町丁目は人口・年齢構成・店舗の種類別の数・最寄り駅・地価を、市区町村は人口・年齢構成・昼間人口・将来推計人口・人口動態・財政力指数・事業所・医療施設・店舗の数を、地域どうしを比べたり地図で塗ったりするときに 1 つの表で引けます。
 
 元のデータセットは区分ごとの行（縦長）や地点 1 件 1 行で持っています。ここではよく使う数字だけを町丁目 1 行に写しています。細かい区分（5 歳階級など）が要るときは元のデータセットを読んでください。
 
@@ -10,7 +10,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 
 | 原典 | 使うテーブル |
 | --- | --- |
-| [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area`、`e_stat.census.census_small_area_age`、`e_stat.census.census_municipality_2025`、`e_stat.census.census_municipality_age_2025`、`e_stat.census.census_municipality_daytime_population` |
+| [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area`、`e_stat.census.census_small_area_age`、`e_stat.census.population_mesh_250m`、`e_stat.census.census_municipality_2025`、`e_stat.census.census_municipality_age_2025`、`e_stat.census.census_municipality_daytime_population` |
 | [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.municipality_migration` |
 | [人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)（厚生労働省） | `e_stat.vital_statistics.vital_events` |
 | [地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)（総務省） | `e_stat.local_finance.fiscal_capacity` |
@@ -31,6 +31,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | --- | --- |
 | `profile.small_area` | 町丁目ごとの指標。1 行が国勢調査の小地域 1 つ |
 | `profile.city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
+| `profile.mesh_250m` | 250m メッシュごとの人口と世帯。1 行が令和2年国勢調査の 250m メッシュ統計のメッシュ 1 つ |
 
 ## 使い方
 
@@ -75,3 +76,4 @@ ORDER BY projected_change_rate_2050;
 ## ファイルの分け方
 
 DuckLake のカタログを読まずに Parquet を直接読んでキーで 1 行を引けるよう、表は毎回まるごと作り直し、行グループを 2,048 行にしています。町丁目の表は都道府県コード（`prefecture_code`）ごとのファイルに分けています。
+- `profile.mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます

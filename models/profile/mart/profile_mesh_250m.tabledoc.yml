@@ -1,0 +1,58 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 250m メッシュカルテ
+description: |-
+  250m メッシュ（4 分の 1 地域メッシュ）ごとのよく使う指標を 1 行に並べた表です。1 行が令和2年国勢調査の 250m メッシュ統計に人口か世帯のあるメッシュ 1 つです。
+
+  - 人口と世帯は令和2年国勢調査の 250m メッシュ統計の公表値です。推計や按分はしていません
+  - 到達圏や描いた範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。境界は e_stat.boundary.mesh_250m と mesh_code で結合します
+  - 秘匿のメッシュは年齢などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口と世帯の総数は秘匿のメッシュにも入っています
+  - 500m・1km メッシュの値は、mesh_500m_code・mesh_1km_code でまとめて合計すると求まります
+temporal_coverage: {start: "2020", end: "2020"}
+sources: [e-stat]
+columns:
+  - name: mesh_code
+    title: 250m メッシュコード
+    description: 4 分の 1 地域メッシュのコード（10 桁）。e_stat.census.population_mesh_250m・e_stat.boundary.mesh_250m と同じ
+    entity: mesh
+  - name: mesh_1km_code
+    title: 1km メッシュコード
+    description: 3 次メッシュのコード（8 桁）。mesh_code の上 8 桁
+    entity: mesh
+  - name: mesh_500m_code
+    title: 500m メッシュコード
+    description: 2 分の 1 地域メッシュのコード（9 桁）。mesh_code の上 9 桁
+    entity: mesh
+  - name: mesh1_code
+    title: 1 次メッシュコード
+    description: mesh_code の上 4 桁。約 80 km 四方で、ファイルはこの単位で分けています
+  - name: latitude
+    title: 中心の緯度
+    description: メッシュの中心。メッシュコードから求めた値（JGD2000）
+  - name: longitude
+    title: 中心の経度
+  - name: census_population
+    title: 人口（国勢調査）
+    description: 令和2年国勢調査。秘匿のメッシュにも入っています
+  - name: census_households
+    title: 世帯数（国勢調査）
+    description: 令和2年国勢調査
+  - name: census_population_under_15
+    title: 15 歳未満人口（国勢調査）
+    description: 秘匿のメッシュは NULL。合算のメッシュは秘匿のメッシュの人数を含みます
+  - name: census_population_15_64
+    title: 15〜64 歳人口（国勢調査）
+  - name: census_population_65_over
+    title: 65 歳以上人口（国勢調査）
+  - name: census_population_75_over
+    title: 75 歳以上人口（国勢調査）
+  - name: census_foreign_population
+    title: 外国人人口（国勢調査）
+  - name: census_aged_65_over_rate
+    title: 高齢化率（国勢調査）
+    description: '%。65 歳以上人口 ÷ 年齢 3 区分の合計（年齢不詳を除く）'
+  - name: is_suppressed
+    title: 秘匿
+    description: 内訳が秘匿され、近くのメッシュに合算されているメッシュ
+  - name: is_merged
+    title: 合算
+    description: 近くの秘匿のメッシュの内訳を含むメッシュ

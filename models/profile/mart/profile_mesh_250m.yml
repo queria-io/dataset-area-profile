@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: profile_mesh_250m
+    columns:
+      - name: mesh_code
+        data_tests: [unique, not_null]
+      - name: mesh_1km_code
+      - name: mesh_500m_code
+      - name: mesh1_code
+      - name: latitude
+      - name: longitude
+      - name: census_population
+        data_tests: [not_null]
+      - name: census_households
+      - name: census_population_under_15
+      - name: census_population_15_64
+      - name: census_population_65_over
+      - name: census_population_75_over
+      - name: census_foreign_population
+      - name: census_aged_65_over_rate
+      - name: is_suppressed
+      - name: is_merged
