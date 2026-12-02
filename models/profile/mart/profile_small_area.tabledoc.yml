@@ -3,10 +3,10 @@ title: 町丁目カルテ
 description: |-
   町丁目ごとのよく使う指標を 1 行に並べた表です。1 行が国勢調査の小地域（町丁目）1 つです。
 
-  - census_ の列（人口・世帯・年齢）は令和2年国勢調査、registry_ の列は自治体が公開する町丁目別の住民基本台帳（今は練馬区だけ）の registry_date 時点、店舗は Overture Places の取り込み時点、乗降客数は station_passenger_year の年、地価は residential_price_year・commercial_price_year の年の値です
+  - census_ の列（人口・世帯・年齢）は令和2年国勢調査、registry_ の列は自治体が公開する町丁目別の住民基本台帳（今は練馬区と大津市）の registry_date 時点、店舗は Overture Places の取り込み時点、乗降客数は station_passenger_year の年、地価は residential_price_year・commercial_price_year の年の値です
   - 店舗の件数は Overture に登録された数で、実際の店舗数より少ない地域があります
   - 細かい区分（5 歳階級など）は e_stat の国勢調査の表と key_code で結合してください
-sources: [gis, ksj, overturemaps, reinfolib, nerima]
+sources: [gis, ksj, overturemaps, reinfolib, nerima, otsu]
 columns:
   - name: key_code
     title: 小地域コード

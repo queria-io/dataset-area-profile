@@ -1,0 +1,7 @@
+{# open_data_coverage.main.population を読む。自治体の公開する町丁目別の人口を、自治体コード (source の lg_code) と一緒に読む。
+   Queria の公開データセットの表をこのデータセットの raw とみなす #}
+
+select p.*, s.lg_code as source_lg_code
+from open_data_coverage.main.population p
+left join open_data_coverage.main.source s
+    on s.url = p.出典URL and s.item = 'population'
