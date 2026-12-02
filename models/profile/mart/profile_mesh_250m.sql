@@ -54,35 +54,18 @@ with census as (
     group by mesh_code
 ),
 
--- 店舗・施設をメッシュに入れる。250m メッシュは緯度 7.5 秒 (1/480 度)・経度 11.25 秒 (1/320 度)。
--- y・x は 1 次メッシュの南西端からの行と列 (緯度 40 分・経度 1 度で 1 次メッシュが変わる)
-place as (
-    select
-        floor(latitude * 480)::bigint as y,
-        floor((longitude - 100) * 320)::bigint as x,
-        industry_code
-    from {{ ref('place_industry') }}
-    where latitude between 20 and 46 and longitude between 122 and 154
-),
-
+-- 店舗・施設をメッシュに入れる (macros/mesh_250m_code.sql)
 facility as (
     select
-        -- 1 次 (緯度 2 桁・経度 2 桁) + 2 次 (各 1 桁、8 分割) + 3 次 (各 1 桁、10 分割) + 500m・250m (各 2 分割)
-        lpad(cast(y // 320 as varchar), 2, '0')
-            || lpad(cast(x // 320 as varchar), 2, '0')
-            || cast((y % 320) // 40 as varchar)
-            || cast((x % 320) // 40 as varchar)
-            || cast((y % 40) // 4 as varchar)
-            || cast((x % 40) // 4 as varchar)
-            || cast(1 + (x % 4) // 2 + 2 * ((y % 4) // 2) as varchar)
-            || cast(1 + x % 2 + 2 * (y % 2) as varchar) as mesh_code,
+        {{ mesh_250m_code('longitude', 'latitude') }} as mesh_code,
         count(*) as facility_count,
-        count(*) filter (where industry_code in ('76', '77')) as food_count,
-        count(*) filter (where industry_code in ('56', '58')) as grocery_count,
-        count(*) filter (where industry_code in ('57', '59', '60')) as shopping_count,
-        count(*) filter (where industry_code in ('83', '84', '85')) as medical_count,
-        count(*) filter (where industry_code in ('81', '82')) as education_count
-    from place
+        count(*) filter (where {{ facility_category('industry_code') }} = 'food') as food_count,
+        count(*) filter (where {{ facility_category('industry_code') }} = 'grocery') as grocery_count,
+        count(*) filter (where {{ facility_category('industry_code') }} = 'shopping') as shopping_count,
+        count(*) filter (where {{ facility_category('industry_code') }} = 'medical') as medical_count,
+        count(*) filter (where {{ facility_category('industry_code') }} = 'education') as education_count
+    from {{ ref('place_industry') }}
+    where latitude between 20 and 46 and longitude between 122 and 154
     group by all
 ),
 
