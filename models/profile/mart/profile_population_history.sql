@@ -15,10 +15,13 @@ with census_city as (
     select area, date '2020-10-01', population_2020, households_2020
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level in ('city', 'ward', 'town_village')
+      -- 令和2年の値が無い町村 (07546) は行を作らない
+      and population_2020 is not null
 ),
 
 -- 市区町村の住民基本台帳 (日本人住民と外国人住民の総計。2012 年以前は日本人住民だけ)。
--- 地域コードはその時点のもので、合併で無くなった市区町村の行も残す
+-- 地域コードはその時点のもので、合併で無くなった市区町村の行も残す。
+-- municipality には郡 (「東津軽郡」) と東京都の島しょ (「島しょ」) の集計行も入っているので除く
 registry_city as (
     select
         area_code,
@@ -29,6 +32,23 @@ registry_city as (
     where area_level = 'municipality'
       and area_code is not null
       and resident_kind = if(year >= 2013, 'total', 'japanese')
+      and municipality_name not like '%郡'
+      and municipality_name <> '島しょ'
+),
+
+-- 住民基本台帳に行の無い親の市 (特別区部 13100) は、調査期日ごとに区を足す。profile.city と同じ
+ward as (
+    select area as city_code, parent_area as parent_code
+    from {{ ref('stg_e_stat_census_municipality_2025') }}
+    where area_level = 'ward'
+),
+
+registry_parent as (
+    select w.parent_code as area_code, r.reference_date, sum(r.population) as population, sum(r.households) as households
+    from registry_city r
+    join ward w on w.city_code = r.area_code
+    where w.parent_code not in (select area_code from registry_city)
+    group by w.parent_code, r.reference_date
 ),
 
 -- 町丁目の住民基本台帳。町丁目別の値を公開している自治体だけ
@@ -50,6 +70,9 @@ from census_city
 union all
 select 'city', area_code, 'registry', reference_date, cast(population as bigint), cast(households as bigint)
 from registry_city
+union all
+select 'city', area_code, 'registry', reference_date, cast(population as bigint), cast(households as bigint)
+from registry_parent
 union all
 select 'small_area', area_code, 'census', reference_date, cast(population as bigint), cast(households as bigint)
 from census_small_area
