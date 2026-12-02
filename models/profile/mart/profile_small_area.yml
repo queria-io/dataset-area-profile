@@ -19,6 +19,9 @@ models:
       - name: census_population_65_over
       - name: census_population_75_over
       - name: census_aged_65_over_rate
+      - name: registry_population
+      - name: registry_households
+      - name: registry_date
       - name: facility_count
       - name: food_count
       - name: grocery_count

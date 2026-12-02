@@ -6,12 +6,13 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats・nerima を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
 | [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area`、`e_stat.census.census_small_area_age`、`e_stat.census.population_mesh_250m`、`e_stat.census.census_municipality_2025`、`e_stat.census.census_municipality_age_2025`、`e_stat.census.census_municipality_daytime_population` |
 | [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.municipality_migration` |
+| [練馬区オープンデータ「世帯と人口（町丁目別）」](https://www.city.nerima.tokyo.jp/kusei/tokei/opendata/opendatasite/tokei_kusei/chouchoubetu.html)（練馬区、CC BY 4.0） | `nerima.population.by_town` |
 | [住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)（総務省） | `e_stat.resident_registry.population` |
 | [人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)（厚生労働省） | `e_stat.vital_statistics.vital_events` |
 | [地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)（総務省） | `e_stat.local_finance.fiscal_capacity` |
@@ -85,6 +86,7 @@ ORDER BY source, reference_date;
 - 店舗の数は町丁目の表を市区町村ごとに足した値です。町丁目の表は令和2年の境界なので、令和2年より後にできた区（2024 年に再編した浜松市の 3 区）は NULL です
 - 浜松市の 3 区は、令和2年以前の統計（昼間人口・将来推計人口・事業所）も NULL です。市の行には値があります
 - 人口と世帯の列は出典を名前の先頭に付けています。`census_` は国勢調査、`registry_` は住民基本台帳です。国勢調査は 5 年ごとに住んでいる人を数え、住民基本台帳は住民票の登録を毎年 1 月 1 日時点で数えるので、同じ地域でも値が違います
+- 町丁目の `registry_` の列は、町丁目別の住民基本台帳の人口を公開している自治体（今は練馬区）の町丁目だけに値があります。ほかの町丁目は NULL で、国勢調査の値では埋めていません
 
 ## ファイルの分け方
 
