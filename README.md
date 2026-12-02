@@ -6,7 +6,7 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats・nerima・open_data_coverage を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
@@ -21,11 +21,11 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | [医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)（厚生労働省） | `e_stat.medical_facility.municipality_facility` |
 | [日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)（国立社会保障・人口問題研究所） | `ipss.regional_projection.population` |
 | [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.station_passenger` |
-| [Overture Maps Foundation Places](https://overturemaps.org/) | `overturemaps.places.place`、`overturemaps.places.category` |
+| 店舗・施設（Queria の [poi](https://queria.io/datasets/queria/poi)。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places） | `poi.places.place` |
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.small_area` |
 
 - 元データの利用規約に従います
-- 店舗の数は Overture Places（CDLA-Permissive-2.0 ほか）から数えています
+- 店舗の数は Queria の poi（行ごとのライセンスは poi の `registry_license_ids`・`overture_source_licenses`）から数えています
 - 不動産情報ライブラリ: 「このサービスは、国土交通省の不動産情報ライブラリのAPI機能を使用していますが、提供情報の最新性、正確性、完全性等が保証されたものではありません。」
 
 ## テーブル
@@ -37,7 +37,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | `profile.population_history` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
 | `profile.mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
 | `profile.mesh_250m_facility` | 店舗・施設の位置を 250m メッシュの順に並べた表。1 行が店舗・施設 1 件 |
-| `profile.industry` | 業種（日本標準産業分類の中分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計。1 行が中分類 1 つ |
+| `profile.industry` | 業種（日本標準産業分類の中分類と細分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計。1 行が中分類か細分類 1 つ |
 
 ## 使い方
 
@@ -74,12 +74,12 @@ ORDER BY source, reference_date;
 
 - 1 行は `e_stat.boundary.small_area` の 1 行（9 桁の町丁・字等か、11 桁の内訳）です。`key_code` で国勢調査の小地域集計と結合できます
 - 年齢 4 区分は国勢調査の小地域集計の値です。秘匿の町丁目は NULL で、人数は合算先の町丁目に含まれます。高齢化率の分母は年齢不詳を除いた 3 区分の合計です
-- 店舗・施設は Overture Places の位置で町丁目と 250m メッシュに入れます。閉店・重複・確からしさの低いもの（`exclude_reason` のある行）と、ATM など人のいない設備は数えません。種類は日本標準産業分類の中分類でまとめます。Overture に登録の無い店は数えられないので、実際の店舗数より少ない地域があります
+- 店舗・施設は Queria の poi の `places.place`（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）の位置で町丁目と 250m メッシュに入れます。閉店（`status` が closed）と位置の無い行は数えません。ATM・駐車場などの人のいない設備は poi の別の表にあるので入りません。種類は日本標準産業分類の中分類でまとめ、`profile.mesh_250m_facility` には細分類（4 桁）も持ちます。poi に載っていない店は数えられないので、実際の店舗数より少ない地域があります
 - 最寄り駅は町丁目の代表点から直線距離で一番近い駅です。10 km 以内に駅が無い町丁目は NULL です。廃止された駅は含めません。乗降客数は路線ごとに値のある最新の年（直近 3 年まで）の値で、乗り換え駅は路線をまとめた値です
 - 地価は `area_stats.land_price.small_area` の、住宅地・商業地それぞれ値のある最新の年（直近 3 年まで）の値です
 - 時点が列ごとに違います（人口は 2020 年、店舗は取り込み時点、乗降客数と地価はそれぞれの年の列のとおり）
 - `profile.mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます。店舗・施設だけがあるメッシュは `census_` の列と `is_suppressed`・`is_merged` が NULL です
-- `profile.industry` は、地域の 1 店あたりの人口を全国と比べるときの基準です。店舗・施設の数は `profile.mesh_250m_facility`、人口と世帯数は `profile.mesh_250m` と同じ数え方です。中分類の名称は `reference/industry.csv`（日本標準産業分類）から付けます
+- `profile.industry` は、地域の 1 店あたりの人口を全国と比べるときの基準です。店舗・施設の数は `profile.mesh_250m_facility`、人口と世帯数は `profile.mesh_250m` と同じ数え方です。中分類と細分類の行があり、中分類の名称は `reference/industry.csv`（日本標準産業分類）、細分類の名称は poi の `industry_detail_name` から付けます
 - 範囲の店舗・施設は、範囲に丸ごと入るメッシュは `profile.mesh_250m` の件数を使い、範囲の端のメッシュだけ `profile.mesh_250m_facility` の点が範囲に入るかを確認して数えます
 
 市区町村の表（`profile.city`）:
