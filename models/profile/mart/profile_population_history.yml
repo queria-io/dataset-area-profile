@@ -18,4 +18,5 @@ models:
       - name: reference_date
         data_tests: [not_null]
       - name: population
+        data_tests: [not_null]
       - name: households
