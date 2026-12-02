@@ -11,14 +11,14 @@ models:
       - name: city_name
       - name: area_name
       - name: area_km2
-      - name: population
-      - name: households
-      - name: population_density
-      - name: population_under_15
-      - name: population_15_64
-      - name: population_65_over
-      - name: population_75_over
-      - name: aged_65_over_rate
+      - name: census_population
+      - name: census_households
+      - name: census_population_density
+      - name: census_population_under_15
+      - name: census_population_15_64
+      - name: census_population_65_over
+      - name: census_population_75_over
+      - name: census_aged_65_over_rate
       - name: facility_count
       - name: food_count
       - name: grocery_count

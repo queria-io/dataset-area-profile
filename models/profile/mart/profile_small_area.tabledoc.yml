@@ -28,26 +28,26 @@ columns:
   - name: area_km2
     title: 面積
     description: km²。境界の図形から求めた値で、公式の面積とは一致しない
-  - name: population
-    title: 人口
+  - name: census_population
+    title: 人口（国勢調査）
     description: 令和2年国勢調査
-  - name: households
-    title: 世帯数
+  - name: census_households
+    title: 世帯数（国勢調査）
     description: 令和2年国勢調査
-  - name: population_density
-    title: 人口密度
+  - name: census_population_density
+    title: 人口密度（国勢調査）
     description: 人/km²
-  - name: population_under_15
-    title: 15 歳未満人口
+  - name: census_population_under_15
+    title: 15 歳未満人口（国勢調査）
     description: 秘匿の町丁目は NULL（人数は合算先の町丁目に含まれる）
-  - name: population_15_64
-    title: 15〜64 歳人口
-  - name: population_65_over
-    title: 65 歳以上人口
-  - name: population_75_over
-    title: 75 歳以上人口
-  - name: aged_65_over_rate
-    title: 高齢化率
+  - name: census_population_15_64
+    title: 15〜64 歳人口（国勢調査）
+  - name: census_population_65_over
+    title: 65 歳以上人口（国勢調査）
+  - name: census_population_75_over
+    title: 75 歳以上人口（国勢調査）
+  - name: census_aged_65_over_rate
+    title: 高齢化率（国勢調査）
     description: '%。65 歳以上人口 ÷ 年齢 3 区分の合計（年齢不詳を除く）'
   - name: facility_count
     title: 店舗・施設の数
