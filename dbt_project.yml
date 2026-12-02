@@ -39,3 +39,11 @@ models:
           +post-hook:
             - "RESET threads"
             - "RESET partitioned_write_flush_threshold"
+        profile_mesh_250m:
+          +partitioned_by: mesh1_code
+          +pre-hook:
+            - "SET threads = 1"
+            - "SET partitioned_write_flush_threshold = 491520"
+          +post-hook:
+            - "RESET threads"
+            - "RESET partitioned_write_flush_threshold"
