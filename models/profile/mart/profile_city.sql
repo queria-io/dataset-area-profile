@@ -58,6 +58,20 @@ daytime as (
     group by area
 ),
 
+-- 住民基本台帳の人口と世帯数 (日本人住民と外国人住民の総計)。最新の調査期日。
+-- 特別区部の行は無いので区を足す
+registry_row as (
+    select area_code as city_code, reference_date, population_total, households
+    from {{ ref('stg_e_stat_resident_registry_population') }}
+    where resident_kind = 'total'
+      and area_level = 'municipality'
+      and reference_date = (select max(reference_date) from {{ ref('stg_e_stat_resident_registry_population') }})
+),
+
+registry as (
+    {{ with_ward_sums('registry_row', 'ward', ['population_total', 'households'], maxes=['reference_date']) }}
+),
+
 -- 社人研の令和5年推計。2020 年は国勢調査の実績値。特別区部の行は無いので区を足す。
 -- 福島県の浜通り 13 市町村は個別の推計が無い (07999 にまとまっている) ので NULL
 future_row as (
@@ -160,17 +174,21 @@ select
     c.area_level,
     case when c.area_level = 'ward' then c.parent_area end as parent_city_code,
     c.area_km2,
-    c.population,
-    c.households,
-    c.population_density,
-    c.population_2020,
-    c.population_change_rate_5y,
-    cast(a.under_15 as bigint) as population_under_15,
-    cast(a.age_15_64 as bigint) as population_15_64,
-    cast(a.age_65_over as bigint) as population_65_over,
-    cast(a.age_75_over as bigint) as population_75_over,
+    -- 人口と世帯は出典ごとに列を分ける。census_ は国勢調査、registry_ は住民基本台帳
+    c.population as census_population,
+    c.households as census_households,
+    c.population_density as census_population_density,
+    c.population_2020 as census_population_2020,
+    c.population_change_rate_5y as census_population_change_rate_5y,
+    cast(a.under_15 as bigint) as census_population_under_15,
+    cast(a.age_15_64 as bigint) as census_population_15_64,
+    cast(a.age_65_over as bigint) as census_population_65_over,
+    cast(a.age_75_over as bigint) as census_population_75_over,
     -- 分母は年齢の分かる人 (3 区分の合計)
-    round(100.0 * a.age_65_over / nullif(a.under_15 + a.age_15_64 + a.age_65_over, 0), 1) as aged_65_over_rate,
+    round(100.0 * a.age_65_over / nullif(a.under_15 + a.age_15_64 + a.age_65_over, 0), 1) as census_aged_65_over_rate,
+    cast(r.population_total as bigint) as registry_population,
+    cast(r.households as bigint) as registry_households,
+    r.reference_date as registry_date,
     d.daytime_population,
     round(100.0 * d.daytime_population / nullif(d.nighttime_population, 0), 1) as daytime_population_ratio,
     cast(f.population_2050 as bigint) as projected_population_2050,
@@ -198,6 +216,7 @@ select
 from city c
 left join prefecture p on p.prefecture_code = left(c.city_code, 2)
 left join age a on a.city_code = c.city_code
+left join registry r on r.city_code = c.city_code
 left join daytime d on d.city_code = c.city_code
 left join future f on f.city_code = c.city_code
 left join migration m on m.city_code = c.city_code

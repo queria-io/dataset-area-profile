@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: profile_population_history
+    columns:
+      - name: area_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [city, small_area]
+      - name: area_code
+        data_tests: [not_null]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [census, registry]
+      - name: reference_date
+        data_tests: [not_null]
+      - name: population
+      - name: households

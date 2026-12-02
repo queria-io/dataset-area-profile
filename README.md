@@ -6,12 +6,14 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats・nerima を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
 | [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area`、`e_stat.census.census_small_area_age`、`e_stat.census.population_mesh_250m`、`e_stat.census.census_municipality_2025`、`e_stat.census.census_municipality_age_2025`、`e_stat.census.census_municipality_daytime_population` |
 | [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.municipality_migration` |
+| [練馬区オープンデータ「世帯と人口（町丁目別）」](https://www.city.nerima.tokyo.jp/kusei/tokei/opendata/opendatasite/tokei_kusei/chouchoubetu.html)（練馬区、CC BY 4.0） | `nerima.population.by_town` |
+| [住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)（総務省） | `e_stat.resident_registry.population` |
 | [人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)（厚生労働省） | `e_stat.vital_statistics.vital_events` |
 | [地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)（総務省） | `e_stat.local_finance.fiscal_capacity` |
 | [経済センサス‐活動調査](https://www.stat.go.jp/data/e-census/)（総務省・経済産業省、令和3年） | `e_stat.economic_census.establishment_industry` |
@@ -31,6 +33,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | --- | --- |
 | `profile.small_area` | 町丁目ごとの指標。1 行が国勢調査の小地域 1 つ |
 | `profile.city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
+| `profile.population_history` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
 | `profile.mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
 
 ## 使い方
@@ -38,21 +41,30 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 つくば市の町丁目を人口の多い順に、高齢化率・飲食店の数・最寄り駅と並べる:
 
 ```sql
-SELECT area_name, population, aged_65_over_rate, food_count,
+SELECT area_name, census_population, census_aged_65_over_rate, food_count,
        nearest_station_name, nearest_station_distance_m
 FROM area_profile.profile.small_area
 WHERE city_code = '08220'
-ORDER BY population DESC;
+ORDER BY census_population DESC;
 ```
 
 茨城県の市町村を将来推計人口の増減率の順に、財政力指数と並べる:
 
 ```sql
-SELECT city_name, population, aged_65_over_rate,
+SELECT city_name, census_population, registry_population, census_aged_65_over_rate,
        projected_change_rate_2050, fiscal_capacity_index
 FROM area_profile.profile.city
 WHERE prefecture_code = '08' AND area_level <> 'ward'
 ORDER BY projected_change_rate_2050;
+```
+
+つくば市の人口の推移を、国勢調査と住民基本台帳の系列に分けて並べる:
+
+```sql
+SELECT source, reference_date, population
+FROM area_profile.profile.population_history
+WHERE area_level = 'city' AND area_code = '08220'
+ORDER BY source, reference_date;
 ```
 
 ## 作り方と注意
@@ -73,6 +85,8 @@ ORDER BY projected_change_rate_2050;
 - 財政力指数は市区町村（特別区を含む）だけで、政令指定都市の区と特別区部は NULL です。福島県の浜通り 13 市町村は将来推計人口が個別に無いので NULL です
 - 店舗の数は町丁目の表を市区町村ごとに足した値です。町丁目の表は令和2年の境界なので、令和2年より後にできた区（2024 年に再編した浜松市の 3 区）は NULL です
 - 浜松市の 3 区は、令和2年以前の統計（昼間人口・将来推計人口・事業所）も NULL です。市の行には値があります
+- 人口と世帯の列は出典を名前の先頭に付けています。`census_` は国勢調査、`registry_` は住民基本台帳です。国勢調査は 5 年ごとに住んでいる人を数え、住民基本台帳は住民票の登録を毎年 1 月 1 日時点で数えるので、同じ地域でも値が違います
+- 町丁目の `registry_` の列は、町丁目別の住民基本台帳の人口を公開している自治体（今は練馬区）の町丁目だけに値があります。ほかの町丁目は NULL で、国勢調査の値では埋めていません
 
 ## ファイルの分け方
 

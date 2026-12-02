@@ -4,8 +4,8 @@ description: |-
   市区町村ごとのよく使う指標を 1 行に並べた表です。1 行が令和7年国勢調査の市区町村 1 つです。
 
   - 市・町村に加えて、政令指定都市の区・東京都の特別区・特別区部（13100）の行があります。`area_level` が ward の行は親の市の内訳なので、市と一緒に合計すると二重に数えます
-  - 値ごとに時点が違います。人口と年齢は令和7年国勢調査、昼間人口は令和2年国勢調査、将来推計人口は社人研の令和5年推計、転入超過数・出生・死亡・財政力指数・医療施設はそれぞれの年の列の値、事業所は令和3年経済センサス‐活動調査、店舗は Overture Places の取り込み時点です
-  - 政令指定都市と特別区部の行が元の表に無い値（医療施設・出生・死亡・将来推計人口・店舗の数）は、区の値を足しています
+  - 値ごとに時点が違います。census_ の列（人口・世帯・年齢）は令和7年国勢調査、registry_ の列（人口・世帯）は住民基本台帳の registry_date 時点、昼間人口は令和2年国勢調査、将来推計人口は社人研の令和5年推計、転入超過数・出生・死亡・財政力指数・医療施設はそれぞれの年の列の値、事業所は令和3年経済センサス‐活動調査、店舗は Overture Places の取り込み時点です
+  - 政令指定都市と特別区部の行が元の表に無い値（住民基本台帳・医療施設・出生・死亡・将来推計人口・店舗の数）は、区の値を足しています
   - 2024 年に再編した浜松市の 3 区は、令和7年国勢調査より前の統計（昼間人口・将来推計人口・事業所・店舗の数）が NULL です。市の行には値があります
 sources: [e-stat, t-page, overturemaps]
 columns:
@@ -35,33 +35,42 @@ columns:
   - name: area_km2
     title: 面積
     description: km²。令和7年国勢調査
-  - name: population
-    title: 人口
+  - name: census_population
+    title: 人口（国勢調査）
     description: 令和7年国勢調査
-  - name: households
-    title: 世帯数
+  - name: census_households
+    title: 世帯数（国勢調査）
     description: 令和7年国勢調査
-  - name: population_density
-    title: 人口密度
+  - name: census_population_density
+    title: 人口密度（国勢調査）
     description: 人/km²。令和7年国勢調査
-  - name: population_2020
-    title: 2020 年の人口
+  - name: census_population_2020
+    title: 2020 年の人口（国勢調査）
     description: 令和2年国勢調査。令和7年国勢調査の表に載っている値
-  - name: population_change_rate_5y
-    title: 5 年間の人口増減率
+  - name: census_population_change_rate_5y
+    title: 5 年間の人口増減率（国勢調査）
     description: '%。2020 年から 2025 年'
-  - name: population_under_15
-    title: 15 歳未満人口
+  - name: census_population_under_15
+    title: 15 歳未満人口（国勢調査）
     description: 令和7年国勢調査
-  - name: population_15_64
-    title: 15〜64 歳人口
-  - name: population_65_over
-    title: 65 歳以上人口
-  - name: population_75_over
-    title: 75 歳以上人口
-  - name: aged_65_over_rate
-    title: 高齢化率
+  - name: census_population_15_64
+    title: 15〜64 歳人口（国勢調査）
+  - name: census_population_65_over
+    title: 65 歳以上人口（国勢調査）
+  - name: census_population_75_over
+    title: 75 歳以上人口（国勢調査）
+  - name: census_aged_65_over_rate
+    title: 高齢化率（国勢調査）
     description: '%。65 歳以上人口 ÷ 年齢 3 区分の合計（年齢不詳を除く）'
+  - name: registry_population
+    title: 人口（住民基本台帳）
+    description: 住民基本台帳に基づく人口（日本人住民と外国人住民の計）。registry_date 時点
+  - name: registry_households
+    title: 世帯数（住民基本台帳）
+    description: registry_date 時点
+  - name: registry_date
+    title: 住民基本台帳の調査期日
+    description: 住民基本台帳に基づく人口・人口動態及び世帯数調査の調査期日（毎年 1 月 1 日）
   - name: daytime_population
     title: 昼間人口
     description: 令和2年国勢調査の従業地・通学地による人口
