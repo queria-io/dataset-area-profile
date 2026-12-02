@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: profile_mesh_250m_facility
+    columns:
+      - name: mesh_code
+        data_tests: [not_null]
+      - name: mesh1_code
+      - name: longitude
+        data_tests: [not_null]
+      - name: latitude
+        data_tests: [not_null]
+      - name: industry_code
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [food, grocery, shopping, medical, education]
