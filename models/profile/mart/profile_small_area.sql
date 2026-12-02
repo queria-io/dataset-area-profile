@@ -42,13 +42,13 @@ age as (
 -- 住民基本台帳。町丁目別の値を公開している自治体だけ。最新の調査期日
 registry as (
     select key_code, reference_date, population, households
-    from {{ ref('stg_small_area_registry') }}
+    from {{ ref('small_area_registry') }}
     qualify row_number() over (partition by key_code order by reference_date desc) = 1
 ),
 
 -- 店舗・施設。種類は日本標準産業分類の中分類でまとめる (queria.io のエリア分析と同じ分け方)
 place as (
-    select * from {{ ref('stg_place_industry') }}
+    select * from {{ ref('place_industry') }}
 ),
 
 -- 位置で町丁目に入れる

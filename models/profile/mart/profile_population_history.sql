@@ -34,7 +34,7 @@ registry_city as (
 -- 町丁目の住民基本台帳。町丁目別の値を公開している自治体だけ
 registry_small_area as (
     select key_code as area_code, reference_date, population, households
-    from {{ ref('stg_small_area_registry') }}
+    from {{ ref('small_area_registry') }}
 ),
 
 -- 町丁目の国勢調査 (令和2年)
