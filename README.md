@@ -6,7 +6,7 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats・nerima・open_data_coverage を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_stats・nerima・open_data_coverage・japan_address_code を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
@@ -22,6 +22,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | [日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)（国立社会保障・人口問題研究所） | `ipss.regional_projection.population` |
 | [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.station_passenger` |
 | [Overture Maps Foundation Places](https://overturemaps.org/) | `overturemaps.places.place`、`overturemaps.places.category` |
+| [郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html)（日本郵便）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁）、国勢調査の境界データ（総務省統計局） | `japan_address_code.main.postal_code_area`、`japan_address_code.main.postal_code_small_area` |
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.small_area` |
 
 - 元データの利用規約に従います
@@ -36,6 +37,7 @@ Queria の公開データセット e_stat・ipss・nlftp・overturemaps・area_s
 | `profile.city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
 | `profile.population_history` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
 | `profile.mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
+| `profile.postal_code` | 郵便番号ごとの人口・世帯・年齢と店舗の種類別の数。1 行が郵便番号 1 つ。町丁目の値を郵便番号の範囲へ按分した推計値 |
 | `profile.mesh_250m_facility` | 店舗・施設の位置を 250m メッシュの順に並べた表。1 行が店舗・施設 1 件 |
 
 ## 使い方
