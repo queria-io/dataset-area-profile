@@ -1,0 +1,56 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 郵便番号カルテ
+description: |-
+  郵便番号ごとのよく使う指標を 1 行に並べた表です。1 行が郵便番号 1 つです。
+
+  - 公式の郵便番号の区域は無いので、どの値も推計値です。町丁目の表（profile.small_area）の値を、japan_address_code.main.postal_code_small_area の割合（small_area_share）で按分して合計し、整数に丸めています
+  - census_ の列は令和2年国勢調査、店舗は Overture Places の取り込み時点の値です
+  - 年齢別の人口は、年齢の内訳が秘匿された町丁目の分を含みません。そのため年齢別の合計は census_population より小さくなることがあります
+  - 1 つの町域に郵便番号が複数あるときは、その町域の値を郵便番号の数で等分しています
+  - 郵便番号の範囲の形は japan_address_code.main.postal_code_area と zipcode で結合してください
+sources: [gis, overturemaps, dataset, download]
+columns:
+  - name: zipcode
+    title: 郵便番号
+    description: 7 桁
+    entity: postal_code
+  - name: city_code
+    title: 市区町村コード
+    description: 5 桁の標準地域コード。郵便番号が複数の市区町村にまたがるときは小さいほう
+    entity: city
+  - name: town_count
+    title: 町字の数
+    description: この郵便番号に当たるアドレス・ベース・レジストリの町字の数
+  - name: small_area_count
+    title: 小地域の数
+    description: 按分に使った国勢調査の小地域の数。0 の郵便番号は値が NULL
+  - name: census_population
+    title: 人口（国勢調査）
+    description: 令和2年国勢調査の町丁目の人口を按分した推計値
+  - name: census_households
+    title: 世帯数（国勢調査）
+    description: 令和2年国勢調査の町丁目の世帯数を按分した推計値
+  - name: census_population_under_15
+    title: 15 歳未満人口（国勢調査）
+  - name: census_population_15_64
+    title: 15〜64 歳人口（国勢調査）
+  - name: census_population_65_over
+    title: 65 歳以上人口（国勢調査）
+  - name: census_population_75_over
+    title: 75 歳以上人口（国勢調査）
+  - name: census_aged_65_over_rate
+    title: 高齢化率（国勢調査）
+    description: "%。年齢不詳を除いた人口に占める 65 歳以上の割合"
+  - name: facility_count
+    title: 店舗・施設の数
+    description: 町丁目の数を按分した推計値
+  - name: food_count
+    title: 飲食店の数
+  - name: grocery_count
+    title: 食料品・日用品の店の数
+  - name: shopping_count
+    title: そのほかの小売店の数
+  - name: medical_count
+    title: 医療・福祉施設の数
+  - name: education_count
+    title: 教育施設の数
