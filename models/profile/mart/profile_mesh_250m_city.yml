@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: profile_mesh_250m_city
+    columns:
+      - name: city_code
+        data_tests: [not_null]
+      - name: mesh_code
+        data_tests: [not_null]
