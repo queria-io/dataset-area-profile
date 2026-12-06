@@ -36,3 +36,24 @@ models:
       - name: residential_price_median
       - name: commercial_price_year
       - name: commercial_price_median
+      - name: census_population_pct_national
+      - name: census_population_pct_prefecture
+      - name: census_population_pct_city
+      - name: census_population_density_pct_national
+      - name: census_population_density_pct_prefecture
+      - name: census_population_density_pct_city
+      - name: census_aged_65_over_rate_pct_national
+      - name: census_aged_65_over_rate_pct_prefecture
+      - name: census_aged_65_over_rate_pct_city
+      - name: facility_count_pct_national
+      - name: facility_count_pct_prefecture
+      - name: facility_count_pct_city
+      - name: nearest_station_distance_m_pct_national
+      - name: nearest_station_distance_m_pct_prefecture
+      - name: nearest_station_distance_m_pct_city
+      - name: residential_price_median_pct_national
+      - name: residential_price_median_pct_prefecture
+      - name: residential_price_median_pct_city
+      - name: commercial_price_median_pct_national
+      - name: commercial_price_median_pct_prefecture
+      - name: commercial_price_median_pct_city

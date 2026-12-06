@@ -6,7 +6,7 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
@@ -22,6 +22,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | [日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)（国立社会保障・人口問題研究所） | `ipss.regional_projection.population` |
 | [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.station_passenger` |
 | 店舗・施設（Queria の [poi](https://queria.io/datasets/queria/poi)。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places） | `poi.places.place` |
+| [郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html)（日本郵便）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁）、国勢調査の境界データ（総務省統計局） | `japan_address_code.main.postal_code_area`、`japan_address_code.main.postal_code_small_area` |
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.small_area` |
 
 - 元データの利用規約に従います
@@ -36,6 +37,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | `profile.city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
 | `profile.population_history` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
 | `profile.mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
+| `profile.postal_code` | 郵便番号ごとの人口・世帯・年齢と店舗の種類別の数。1 行が郵便番号 1 つ。町丁目の値を郵便番号の範囲へ按分した推計値 |
 | `profile.mesh_250m_facility` | 店舗・施設の位置を 250m メッシュの順に並べた表。1 行が店舗・施設 1 件 |
 | `profile.mesh_250m_city` | 市区町村ごとの 250m メッシュの一覧。1 行が市区町村とメッシュの組 1 つ（メッシュの中心が入る町丁目の市区町村。政令指定都市の区と特別区は親の市・特別区部の行も持つ） |
 | `profile.industry` | 業種（日本標準産業分類の中分類と細分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計。1 行が中分類か細分類 1 つ |
@@ -71,6 +73,17 @@ WHERE area_level = 'city' AND area_code = '08220'
 ORDER BY source, reference_date;
 ```
 
+つくば市の町丁目の人口密度が、全国・茨城県・つくば市の町丁目の中でどの位置にあるかを並べる:
+
+```sql
+SELECT area_name, census_population_density,
+       census_population_density_pct_national, census_population_density_pct_prefecture,
+       census_population_density_pct_city
+FROM area_profile.profile.small_area
+WHERE city_code = '08220'
+ORDER BY census_population_density DESC;
+```
+
 ## 作り方と注意
 
 - 1 行は `e_stat.boundary.small_area` の 1 行（9 桁の町丁・字等か、11 桁の内訳）です。`key_code` で国勢調査の小地域集計と結合できます
@@ -78,6 +91,8 @@ ORDER BY source, reference_date;
 - 店舗・施設は Queria の poi の `places.place`（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）の位置で町丁目と 250m メッシュに入れます。閉店（`status` が closed）と位置の無い行は数えません。ATM・駐車場などの人のいない設備は poi の別の表にあるので入りません。種類は日本標準産業分類の中分類でまとめ、`profile.mesh_250m_facility` には細分類（4 桁）も持ちます。poi に載っていない店は数えられないので、実際の店舗数より少ない地域があります
 - 最寄り駅は町丁目の代表点から直線距離で一番近い駅です。10 km 以内に駅が無い町丁目は NULL です。廃止された駅は含めません。乗降客数は路線ごとに値のある最新の年（直近 3 年まで）の値で、乗り換え駅は路線をまとめた値です
 - 地価は `area_stats.land_price.small_area` の、住宅地・商業地それぞれ値のある最新の年（直近 3 年まで）の値です
+- `_pct_national`・`_pct_prefecture`・`_pct_city` の列は、主な指標（町丁目は人口・人口密度・高齢化率・店舗・施設の数・最寄り駅までの距離・住宅地と商業地の地価、250m メッシュは人口・高齢化率・店舗・施設の数）が、全国・同じ都道府県・同じ市区町村（政令指定都市は区）の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある地域のうち、値が自分より小さいものの割合です。値が NULL の地域は比較の対象に含めません。ただし最寄り駅までの距離は、10 km 以内に駅の無い町丁目もどの駅よりも遠い町丁目として比較の対象に含めます
+- 250m メッシュの市区町村は、メッシュの中心を含む町丁目の市区町村です。中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村にします
 - 時点が列ごとに違います（人口は 2020 年、店舗は取り込み時点、乗降客数と地価はそれぞれの年の列のとおり）
 - `profile.mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます。店舗・施設だけがあるメッシュは `census_` の列と `is_suppressed`・`is_merged` が NULL です
 - `profile.industry` は、地域の 1 店あたりの人口を全国と比べるときの基準です。店舗・施設の数は `profile.mesh_250m_facility`、人口と世帯数は `profile.mesh_250m` と同じ数え方です。中分類と細分類の行があり、中分類の名称は `reference/industry.csv`（日本標準産業分類）、細分類の名称は poi の `industry_detail_name` から付けます

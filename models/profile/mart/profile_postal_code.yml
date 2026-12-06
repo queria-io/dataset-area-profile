@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: profile_postal_code
+    columns:
+      - name: zipcode
+        data_tests: [unique, not_null]
+      - name: city_code
+      - name: town_count
+      - name: small_area_count
+      - name: census_population
+      - name: census_households
+      - name: census_population_under_15
+      - name: census_population_15_64
+      - name: census_population_65_over
+      - name: census_population_75_over
+      - name: census_aged_65_over_rate
+      - name: facility_count
+      - name: food_count
+      - name: grocery_count
+      - name: shopping_count
+      - name: medical_count
+      - name: education_count

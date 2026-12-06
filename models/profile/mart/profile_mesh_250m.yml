@@ -8,6 +8,8 @@ models:
       - name: mesh_1km_code
       - name: mesh_500m_code
       - name: mesh1_code
+      - name: prefecture_code
+      - name: city_code
       - name: latitude
       - name: longitude
       - name: census_population
@@ -61,3 +63,12 @@ models:
       - name: shopping_count
       - name: medical_count
       - name: education_count
+      - name: census_population_pct_national
+      - name: census_population_pct_prefecture
+      - name: census_population_pct_city
+      - name: census_aged_65_over_rate_pct_national
+      - name: census_aged_65_over_rate_pct_prefecture
+      - name: census_aged_65_over_rate_pct_city
+      - name: facility_count_pct_national
+      - name: facility_count_pct_prefecture
+      - name: facility_count_pct_city
