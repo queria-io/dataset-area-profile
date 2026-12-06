@@ -1,6 +1,6 @@
 """町丁目ごとのよく使う指標を 1 行に並べる。
 
-元は Queria の公開データセット（e_stat・overturemaps・nlftp・area_stats）で、取得はしない。dbt だけを回す。
+元は Queria の公開データセット（e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage）で、取得はしない。dbt だけを回す。
 """
 
 import logging

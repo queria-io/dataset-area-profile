@@ -6,7 +6,7 @@ description: |-
   - profile.mesh_250m の facility_count・food_count などと同じ数え方で、メッシュごとに数えるとその値になります
   - 範囲の店舗・施設を数えるときは、範囲に丸ごと入るメッシュは profile.mesh_250m の件数を使い、範囲の端のメッシュだけこの表の点が範囲に入るかを確認すると、点を全部読まずに正確に数えられます
   - ファイルは 1 次メッシュ（mesh1_code）ごとに分け、mesh_code の順に並べています
-sources: [overturemaps]
+sources: [poi]
 columns:
   - name: mesh_code
     title: 250m メッシュコード
@@ -17,13 +17,16 @@ columns:
     description: mesh_code の上 4 桁。ファイルはこの単位で分けています
   - name: longitude
     title: 経度
-    description: Overture Places の位置
+    description: poi の places.place の位置
   - name: latitude
     title: 緯度
-    description: Overture Places の位置
+    description: poi の places.place の位置
   - name: industry_code
     title: 産業分類
-    description: 日本標準産業分類（第14回改定）の中分類（2 桁）。分類できない店舗・施設は NULL
+    description: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL
+  - name: industry_detail_code
+    title: 産業細分類
+    description: 日本標準産業分類（平成25年改定）の細分類（4 桁）。頭 2 桁は industry_code と同じ。喫茶店（7671）・弁当（7721）のように中分類より細かい業種で数えるときに使う。決まらない店舗・施設は NULL
   - name: category
     title: 種類
     description: food（中分類 76・77）・grocery（56・58）・shopping（57・59・60）・medical（83・84・85）・education（81・82）。どれにも当たらない店舗・施設は NULL
