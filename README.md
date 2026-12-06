@@ -69,6 +69,17 @@ WHERE area_level = 'city' AND area_code = '08220'
 ORDER BY source, reference_date;
 ```
 
+つくば市の町丁目の人口密度が、全国・茨城県・つくば市の町丁目の中でどの位置にあるかを並べる:
+
+```sql
+SELECT area_name, census_population_density,
+       census_population_density_pct_national, census_population_density_pct_prefecture,
+       census_population_density_pct_city
+FROM area_profile.profile.small_area
+WHERE city_code = '08220'
+ORDER BY census_population_density DESC;
+```
+
 ## 作り方と注意
 
 - 1 行は `e_stat.boundary.small_area` の 1 行（9 桁の町丁・字等か、11 桁の内訳）です。`key_code` で国勢調査の小地域集計と結合できます
@@ -76,6 +87,8 @@ ORDER BY source, reference_date;
 - 店舗・施設は Overture Places の位置で町丁目と 250m メッシュに入れます。閉店・重複・確からしさの低いもの（`exclude_reason` のある行）と、ATM など人のいない設備は数えません。種類は日本標準産業分類の中分類でまとめます。Overture に登録の無い店は数えられないので、実際の店舗数より少ない地域があります
 - 最寄り駅は町丁目の代表点から直線距離で一番近い駅です。10 km 以内に駅が無い町丁目は NULL です。廃止された駅は含めません。乗降客数は路線ごとに値のある最新の年（直近 3 年まで）の値で、乗り換え駅は路線をまとめた値です
 - 地価は `area_stats.land_price.small_area` の、住宅地・商業地それぞれ値のある最新の年（直近 3 年まで）の値です
+- `_pct_national`・`_pct_prefecture`・`_pct_city` の列は、主な指標（町丁目は人口・人口密度・高齢化率・店舗・施設の数・最寄り駅までの距離・住宅地と商業地の地価、250m メッシュは人口・高齢化率・店舗・施設の数）が、全国・同じ都道府県・同じ市区町村（政令指定都市は区）の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある地域のうち、値が自分より小さいものの割合です。値が NULL の地域は比較の対象に含めません。ただし最寄り駅までの距離は、10 km 以内に駅の無い町丁目もどの駅よりも遠い町丁目として比較の対象に含めます
+- 250m メッシュの市区町村は、メッシュの中心を含む町丁目の市区町村です。中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村にします
 - 時点が列ごとに違います（人口は 2020 年、店舗は取り込み時点、乗降客数と地価はそれぞれの年の列のとおり）
 - `profile.mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます。店舗・施設だけがあるメッシュは `census_` の列と `is_suppressed`・`is_merged` が NULL です
 - 範囲の店舗・施設は、範囲に丸ごと入るメッシュは `profile.mesh_250m` の件数を使い、範囲の端のメッシュだけ `profile.mesh_250m_facility` の点が範囲に入るかを確認して数えます

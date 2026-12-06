@@ -8,6 +8,7 @@ description: |-
   - 到達圏や描いた範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。境界は e_stat.boundary.mesh_250m と mesh_code で結合します
   - 秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口・男女別人口・世帯数・一般世帯数は秘匿のメッシュにも入っています
   - 500m・1km メッシュの値は、mesh_500m_code・mesh_1km_code でまとめて合計すると求まります
+  - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）のメッシュの中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のあるメッシュのうち、値が自分より小さいものの割合で、同じ値のメッシュは同じパーセンタイルになります。値が NULL のメッシュは比較の対象に含めず、パーセンタイルも NULL です。比較するメッシュが無いときも NULL です。人口と高齢化率は国勢調査のメッシュの中で、店舗・施設の数はこの表のすべてのメッシュ（人口か店舗・施設のあるメッシュ）の中で比較します
 sources: [e-stat, overturemaps]
 columns:
   - name: mesh_code
@@ -25,6 +26,14 @@ columns:
   - name: mesh1_code
     title: 1 次メッシュコード
     description: mesh_code の上 4 桁。約 80 km 四方で、ファイルはこの単位で分けています
+  - name: prefecture_code
+    title: 都道府県コード
+    description: city_code の都道府県
+    entity: prefecture
+  - name: city_code
+    title: 市区町村コード
+    description: 5 桁の標準地域コード。政令指定都市は区。メッシュの中心を含む町丁目の市区町村で、中心がどの町丁目にも入らないメッシュは重なる面積の一番大きい町丁目の市区町村。どの町丁目とも重ならないメッシュは NULL
+    entity: city
   - name: latitude
     title: 中心の緯度
     description: メッシュの中心。メッシュコードから求めた値（JGD2000）
@@ -165,3 +174,30 @@ columns:
   - name: education_count
     title: 教育施設の数
     description: 中分類 81 学校教育・82 その他の教育，学習支援業
+  - name: census_population_pct_national
+    title: 人口のパーセンタイル（全国）
+    description: '%。全国のメッシュのうち、census_population がこのメッシュより小さいメッシュの割合'
+  - name: census_population_pct_prefecture
+    title: 人口のパーセンタイル（都道府県）
+    description: '%。同じ都道府県のメッシュのうち、census_population がこのメッシュより小さいメッシュの割合'
+  - name: census_population_pct_city
+    title: 人口のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）のメッシュのうち、census_population がこのメッシュより小さいメッシュの割合'
+  - name: census_aged_65_over_rate_pct_national
+    title: 高齢化率のパーセンタイル（全国）
+    description: '%。全国のメッシュのうち、census_aged_65_over_rate がこのメッシュより小さいメッシュの割合'
+  - name: census_aged_65_over_rate_pct_prefecture
+    title: 高齢化率のパーセンタイル（都道府県）
+    description: '%。同じ都道府県のメッシュのうち、census_aged_65_over_rate がこのメッシュより小さいメッシュの割合'
+  - name: census_aged_65_over_rate_pct_city
+    title: 高齢化率のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）のメッシュのうち、census_aged_65_over_rate がこのメッシュより小さいメッシュの割合'
+  - name: facility_count_pct_national
+    title: 店舗・施設の数のパーセンタイル（全国）
+    description: '%。全国のメッシュのうち、facility_count がこのメッシュより小さいメッシュの割合'
+  - name: facility_count_pct_prefecture
+    title: 店舗・施設の数のパーセンタイル（都道府県）
+    description: '%。同じ都道府県のメッシュのうち、facility_count がこのメッシュより小さいメッシュの割合'
+  - name: facility_count_pct_city
+    title: 店舗・施設の数のパーセンタイル（市区町村）
+    description: '%。同じ市区町村（政令指定都市は区）のメッシュのうち、facility_count がこのメッシュより小さいメッシュの割合'
