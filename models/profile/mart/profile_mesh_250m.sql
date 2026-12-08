@@ -208,6 +208,30 @@ with_area as (
         p.* exclude (mesh_code, mesh_1km_code, mesh_500m_code, mesh1_code)
     from profile p
     left join mesh_area a using (mesh_code)
+),
+
+-- 災害の想定区域と都市計画 (macros/hazard_zoning.sql)。範囲はメッシュの四角形、距離はメッシュの中心から測る
+hz_input as (
+    select
+        mesh_code as unit_id,
+        prefecture_code,
+        city_code,
+        longitude,
+        latitude,
+        st_makeenvelope(longitude - 1 / 640.0, latitude - 1 / 960.0, longitude + 1 / 640.0, latitude + 1 / 960.0) as geometry
+    from with_area
+),
+
+{{ hazard_zoning_ctes('hz_input') }},
+
+hazard as (
+{{ hazard_zoning_columns('hz_input') }}
+),
+
+with_hazard as (
+    select w.*, h.* exclude (unit_id)
+    from with_area w
+    left join hazard h on h.unit_id = w.mesh_code
 )
 
 -- 主な指標の、全国・都道府県・市区町村の中のパーセンタイル (macros/percentile.sql)。
@@ -219,5 +243,5 @@ select
         'census_aged_65_over_rate',
         'facility_count',
     ]) }}
-from with_area
+from with_hazard
 order by mesh_code

@@ -66,3 +66,15 @@ area_profile:
           alias: japan_address_code
           is_ducklake: true
           read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/mlit/metadata.db"
+          alias: mlit
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/reinfolib/metadata.db"
+          alias: reinfolib
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/gsi/metadata.db"
+          alias: gsi
+          is_ducklake: true
+          read_only: true

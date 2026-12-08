@@ -36,6 +36,38 @@ models:
       - name: residential_price_median
       - name: commercial_price_year
       - name: commercial_price_median
+      - name: flood_depth_min_m
+      - name: flood_depth_max_m
+      - name: flood_share
+        # 洪水は全国を収録とみなすので、値が必ずある
+        data_tests: [not_null]
+      - name: pluvial_flood_depth_min_m
+      - name: pluvial_flood_depth_max_m
+      - name: pluvial_flood_share
+      - name: storm_surge_depth_min_m
+      - name: storm_surge_depth_max_m
+      - name: storm_surge_share
+      - name: tsunami_depth_min_m
+      - name: tsunami_depth_max_m
+      - name: tsunami_share
+      - name: landslide_warning_share
+      - name: landslide_special_warning_share
+      - name: steep_slope_hazard_zone_share
+      - name: landslide_prevention_zone_share
+      - name: disaster_risk_area_share
+      - name: large_fill_share
+      - name: low_lying_share
+      - name: liquefaction_level
+      - name: use_district_code
+      - name: floor_area_ratio
+      - name: building_coverage_ratio
+      - name: use_district_share
+      - name: area_division_code
+      - name: residential_inducement_share
+      - name: urban_function_inducement_share
+      - name: nearest_evacuation_site_distance_m
+      - name: nearest_flood_evacuation_site_distance_m
+      - name: nearest_tsunami_evacuation_site_distance_m
       - name: census_population_pct_national
       - name: census_population_pct_prefecture
       - name: census_population_pct_city

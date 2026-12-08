@@ -197,6 +197,24 @@ profile as (
     left join facility f on f.key_code = s.key_code
     left join nearest_station ns on ns.key_code = s.key_code
     left join land_price lp on lp.key_code = s.key_code
+),
+
+-- 災害の想定区域と都市計画 (macros/hazard_zoning.sql)。範囲は町丁目の境界、距離は代表点から測る
+hz_input as (
+    select key_code as unit_id, prefecture_code, city_code, longitude, latitude, geometry
+    from small_area
+),
+
+{{ hazard_zoning_ctes('hz_input') }},
+
+hazard as (
+{{ hazard_zoning_columns('hz_input') }}
+),
+
+with_hazard as (
+    select p.*, h.* exclude (unit_id)
+    from profile p
+    left join hazard h on h.unit_id = p.key_code
 )
 
 -- 主な指標の、全国・都道府県・市区町村 (政令指定都市は区) の中のパーセンタイル (macros/percentile.sql)。
@@ -215,5 +233,5 @@ select
     ], rank_by={
         'nearest_station_distance_m': 'coalesce(nearest_station_distance_m, 2147483647)',
     }) }}
-from profile
+from with_hazard
 order by key_code
