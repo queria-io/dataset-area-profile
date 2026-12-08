@@ -9,12 +9,14 @@
     database='memory',
     schema='main',
     pre_hook=[
-        "SET threads = 4",
+        "SET threads = 2",
         "SET memory_limit = '6GB'",
+        "SET preserve_insertion_order = false",
     ],
     post_hook=[
         "RESET threads",
         "RESET memory_limit",
+        "RESET preserve_insertion_order",
     ],
 ) }}
 
