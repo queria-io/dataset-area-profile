@@ -9,7 +9,6 @@
     pre_hook=[
         "SET threads = 4",
         "SET memory_limit = '6GB'",
-        "SET temp_directory = '.tmp'",
     ],
     post_hook=[
         "RESET threads",

@@ -124,7 +124,9 @@ hz_result as (
                     z.depth_max_m,
                     z.floor_area_ratio,
                     z.building_coverage_ratio,
-                    st_intersection(u.geometry, z.geometry) as geometry
+                    -- 座標を 1cm ほど (1e-7 度) の格子にそろえる。境界がほぼ重なる区域どうしだと、
+                    -- そろえずに合わせた形を作る計算が TopologyException で止まることがある
+                    st_reduceprecision(st_intersection(u.geometry, z.geometry), 1e-7) as geometry
                 from hz_unit u
                 join hz_zone z on st_intersects(u.geometry, z.geometry)
                 where {% if pref %}u.prefecture_code = '{{ pref }}'{% else %}u.prefecture_code is null{% endif %}
