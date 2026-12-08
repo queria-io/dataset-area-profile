@@ -3,7 +3,7 @@
    1 行が unit_id 1 つの select を返す。列の決め方は README の「作り方と注意」。
 
    - 割合 (_share) は、範囲の面積のうち区域に入る面積の割合 (0〜1、小数 3 桁)。同じ種類の区域が重なる所は 1 回だけ数える
-   - 浸水深は、範囲にかかる区域のうち一番深い区分の下限と上限
+   - 浸水深は、範囲の 1% 以上にかかる区域のうち一番深い区分の下限と上限
    - 区分は、範囲の中で一番広い面積を占めるもの
    - 元のデータが範囲の都道府県・市区町村を収録していなければ NULL (models/profile/mart/hazard_coverage.sql) #}
 
@@ -124,10 +124,19 @@ hz_share as (
     group by all
 ),
 
+-- 浸水深は、範囲の 1% 以上にかかる区分だけから選ぶ。データどうしの境界のずれで端がかすっただけの区域は数えない
+hz_depth_class as (
+    select p.unit_id, p.layer, p.depth_min_m, p.depth_max_m
+    from hz_piece p
+    join hz_unit u using (unit_id)
+    where p.depth_min_m is not null
+    group by all
+    having sum(st_area(p.geometry)) >= 0.01 * any_value(u.unit_area)
+),
+
 hz_depth as (
     select unit_id, layer, max(depth_min_m) as depth_min_m, max_by(depth_max_m, [depth_min_m, depth_max_m]) as depth_max_m
-    from hz_piece
-    where depth_min_m is not null
+    from hz_depth_class
     group by all
 ),
 
