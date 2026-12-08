@@ -1,0 +1,205 @@
+{# 町丁目・250m メッシュに、災害の想定区域と都市計画の列を付ける。units は
+   unit_id・prefecture_code・city_code・longitude・latitude・geometry を持つ関係 (CTE の名前)。
+   1 行が unit_id 1 つの select を返す。列の決め方は README の「作り方と注意」。
+
+   - 割合 (_share) は、範囲の面積のうち区域に入る面積の割合 (0〜1、小数 3 桁)。同じ種類の区域が重なる所は 1 回だけ数える
+   - 浸水深は、範囲にかかる区域のうち一番深い区分の下限と上限
+   - 区分は、範囲の中で一番広い面積を占めるもの
+   - 元のデータが範囲の都道府県・市区町村を収録していなければ NULL (models/profile/mart/hazard_coverage.sql) #}
+
+{% macro hazard_zoning_columns(units) -%}
+{% set depth_layers = ['flood', 'pluvial_flood', 'storm_surge', 'tsunami'] %}
+{% set share_layers = [
+    'landslide_warning', 'landslide_special_warning', 'steep_slope_hazard_zone',
+    'landslide_prevention_zone', 'disaster_risk_area', 'large_fill', 'low_lying',
+] %}
+
+select
+    u.unit_id,
+    {%- for layer in depth_layers %}
+    if(cv_{{ layer }}.layer is null, null, coalesce(d_{{ layer }}.depth_min_m, 0)) as {{ layer }}_depth_min_m,
+    if(cv_{{ layer }}.layer is null, null, coalesce(d_{{ layer }}.depth_max_m, 0)) as {{ layer }}_depth_max_m,
+    {{ _hazard_share(layer) }} as {{ layer }}_share,
+    {%- endfor %}
+    {%- for layer in share_layers %}
+    {{ _hazard_share(layer) }} as {{ layer }}_share,
+    {%- endfor %}
+    -- 液状化は 1 (非常に液状化しやすい) 〜 5 (液状化しにくい)。範囲にかかるうち一番しやすい区分。
+    -- 隣のメッシュと辺で接するだけの所を拾わないよう、範囲の 1% 以上にかかる区分だけを見る
+    lq.liquefaction_level,
+    if(cv_use_district.layer is null, null, coalesce(ud.code, 0)) as use_district_code,
+    ud.floor_area_ratio,
+    ud.building_coverage_ratio,
+    {{ _hazard_share('use_district') }} as use_district_share,
+    if(cv_area_division.layer is null, null, coalesce(ad.code, 0)) as area_division_code,
+    {{ _hazard_share('residential_inducement') }} as residential_inducement_share,
+    {{ _hazard_share('urban_function_inducement') }} as urban_function_inducement_share,
+    cast(round(ev.distance_m) as integer) as nearest_evacuation_site_distance_m,
+    cast(round(ev_flood.distance_m) as integer) as nearest_flood_evacuation_site_distance_m,
+    cast(round(ev_tsunami.distance_m) as integer) as nearest_tsunami_evacuation_site_distance_m
+from hz_unit u
+{%- for layer in depth_layers + share_layers + ['use_district', 'area_division', 'residential_inducement', 'urban_function_inducement'] %}
+left join hz_covered cv_{{ layer }} on cv_{{ layer }}.unit_id = u.unit_id and cv_{{ layer }}.layer = '{{ layer }}'
+left join hz_share s_{{ layer }} on s_{{ layer }}.unit_id = u.unit_id and s_{{ layer }}.layer = '{{ layer }}'
+{%- endfor %}
+{%- for layer in depth_layers %}
+left join hz_depth d_{{ layer }} on d_{{ layer }}.unit_id = u.unit_id and d_{{ layer }}.layer = '{{ layer }}'
+{%- endfor %}
+left join hz_liquefaction lq on lq.unit_id = u.unit_id
+left join hz_code ud on ud.unit_id = u.unit_id and ud.layer = 'use_district'
+left join hz_code ad on ad.unit_id = u.unit_id and ad.layer = 'area_division'
+left join hz_evacuation ev on ev.unit_id = u.unit_id and ev.kind = 'all'
+left join hz_evacuation ev_flood on ev_flood.unit_id = u.unit_id and ev_flood.kind = 'flood'
+left join hz_evacuation ev_tsunami on ev_tsunami.unit_id = u.unit_id and ev_tsunami.kind = 'tsunami'
+{%- endmacro %}
+
+{% macro _hazard_share(layer) -%}
+if(cv_{{ layer }}.layer is null, null, round(least(coalesce(s_{{ layer }}.area, 0) / u.unit_area, 1), 3))
+{%- endmacro %}
+
+{# hazard_zoning_columns の select が読む CTE。with の中に並べる #}
+{% macro hazard_zoning_ctes(units) -%}
+{# 全国を収録とみなす layer #}
+{% set national_layers = ['flood', 'large_fill', 'low_lying', 'liquefaction'] %}
+hz_unit as materialized (
+    select unit_id, prefecture_code, city_code, longitude, latitude, geometry, st_area(geometry) as unit_area
+    from {{ units }}
+    where geometry is not null
+),
+
+-- 都市計画のデータは政令指定都市を市のコードで持つので、区は親の市のコードでも引く。
+-- 区の親は、同じ都道府県の政令指定都市のコードのうち区のコード以下で一番大きいもの
+-- (政令指定都市の区は市のコードの直後に番号が振られる。2024 年に再編した浜松市の旧区もこれで引ける)
+hz_parent as (
+    select distinct parent_area as parent_code
+    from {{ ref('stg_e_stat_census_municipality_2025') }}
+    where area_level = 'ward'
+),
+
+hz_area_code as (
+    select unit_id, prefecture_code as area_code from hz_unit
+    union all
+    select unit_id, city_code from hz_unit where city_code is not null
+    union all
+    select u.unit_id, max(p.parent_code)
+    from hz_unit u
+    join hz_parent p
+        on left(p.parent_code, 2) = left(u.city_code, 2)
+       and p.parent_code <= u.city_code
+       and substr(u.city_code, 3, 1) = '1'
+    group by u.unit_id
+),
+
+hz_covered as (
+    select distinct a.unit_id, c.layer
+    from hz_area_code a
+    join {{ ref('hazard_coverage') }} c on c.area_code = a.area_code
+    union all
+    select u.unit_id, unnest({{ national_layers }}) from hz_unit u
+),
+
+-- 範囲と区域の重なり。辺で接するだけの所は除く
+hz_piece as materialized (
+    select
+        u.unit_id,
+        z.layer,
+        z.code,
+        z.depth_min_m,
+        z.depth_max_m,
+        z.floor_area_ratio,
+        z.building_coverage_ratio,
+        st_intersection(u.geometry, z.geometry) as geometry
+    from hz_unit u
+    join {{ ref('hazard_zone') }} z on st_intersects(u.geometry, z.geometry)
+    where st_area(st_intersection(u.geometry, z.geometry)) > 0
+),
+
+hz_share as (
+    select unit_id, layer, st_area(st_union_agg(geometry)) as area
+    from hz_piece
+    where layer not in ('liquefaction', 'area_division')
+    group by all
+),
+
+hz_depth as (
+    select unit_id, layer, max(depth_min_m) as depth_min_m, max_by(depth_max_m, depth_min_m) as depth_max_m
+    from hz_piece
+    where depth_min_m is not null
+    group by all
+),
+
+hz_liquefaction as (
+    select p.unit_id, min(p.code) as liquefaction_level
+    from hz_piece p
+    join hz_unit u using (unit_id)
+    where p.layer = 'liquefaction' and st_area(p.geometry) >= 0.01 * u.unit_area
+    group by all
+),
+
+-- 区分ごとの面積から一番広いものを選ぶ。区域区分は市街化区域・市街化調整区域・準都市計画区域を先に見て、
+-- どれにもかからず都市計画区域にかかれば 21 (区域区分の無い都市計画区域) にする
+hz_code_area as (
+    select unit_id, layer, code, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry)) as area
+    from hz_piece
+    where layer in ('use_district', 'area_division')
+    group by all
+),
+
+hz_code as (
+    select unit_id, layer, code, floor_area_ratio, building_coverage_ratio
+    from hz_code_area
+    qualify row_number() over (
+        partition by unit_id, layer
+        order by (layer = 'area_division' and code = 21), area desc, code
+    ) = 1
+),
+
+-- 指定緊急避難場所。全体・洪水に対応・津波に対応の 3 種類
+hz_site as materialized (
+    select 'all' as kind, longitude, latitude from {{ ref('stg_gsi_emergency_evacuation_site') }}
+    union all
+    select 'flood', longitude, latitude from {{ ref('stg_gsi_emergency_evacuation_site') }} where for_flood
+    union all
+    select 'tsunami', longitude, latitude from {{ ref('stg_gsi_emergency_evacuation_site') }} where for_tsunami
+),
+
+-- 範囲の代表点から 10 km 以内で一番近い避難場所。先に約 2 km の箱で探し、見つからない範囲だけ約 11 km の箱で探す
+hz_evacuation_near as (
+    select
+        u.unit_id,
+        s.kind,
+        min(st_distance_sphere(st_point(u.latitude, u.longitude), st_point(s.latitude, s.longitude))) as distance_m
+    from hz_unit u
+    join hz_site s
+        on s.longitude between u.longitude - 0.025 and u.longitude + 0.025
+       and s.latitude between u.latitude - 0.018 and u.latitude + 0.018
+    group by all
+    -- 箱の角の方が近いとは限らないので、箱に内接する円 (約 2 km) の中で見つかったものだけを確定にする
+    having min(st_distance_sphere(st_point(u.latitude, u.longitude), st_point(s.latitude, s.longitude))) <= 1900
+),
+
+hz_evacuation_far as (
+    select
+        u.unit_id,
+        u.kind,
+        min(st_distance_sphere(st_point(u.latitude, u.longitude), st_point(s.latitude, s.longitude))) as distance_m
+    from (
+        select u.*, k.kind
+        from hz_unit u
+        cross join (values ('all'), ('flood'), ('tsunami')) k(kind)
+        anti join hz_evacuation_near n on n.unit_id = u.unit_id and n.kind = k.kind
+    ) u
+    join hz_site s
+        on s.kind = u.kind
+       and s.longitude between u.longitude - 0.15 and u.longitude + 0.15
+       and s.latitude between u.latitude - 0.1 and u.latitude + 0.1
+    group by all
+    having min(st_distance_sphere(st_point(u.latitude, u.longitude), st_point(s.latitude, s.longitude))) <= 10000
+),
+
+hz_evacuation as (
+    select * from hz_evacuation_near
+    union all
+    select * from hz_evacuation_far
+)
+{%- endmacro %}

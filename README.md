@@ -6,7 +6,7 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code・mlit・reinfolib・gsi を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
@@ -23,6 +23,10 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.station_passenger` |
 | 店舗・施設（Queria の [poi](https://queria.io/datasets/queria/poi)。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places） | `poi.places.place` |
 | [郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html)（日本郵便）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁）、国勢調査の境界データ（総務省統計局） | `japan_address_code.main.postal_code_area`、`japan_address_code.main.postal_code_small_area` |
+| [国土数値情報](https://nlftp.mlit.go.jp/ksj/)の洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地（国土交通省） | `nlftp.hazard.flood_inundation`、`nlftp.hazard.pluvial_flood_inundation`、`nlftp.hazard.storm_surge_inundation`、`nlftp.hazard.tsunami_inundation`、`nlftp.hazard.landslide_hazard_area`、`nlftp.hazard.steep_slope_hazard_zone`、`nlftp.hazard.landslide_prevention_zone`、`nlftp.hazard.disaster_risk_area`、`nlftp.hazard.large_fill_area`、`nlftp.hazard.low_lying_area` |
+| [都市計画決定GISデータ](https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000087.html)（国土交通省） | `mlit.city_planning.use_districts`、`mlit.city_planning.areas`、`mlit.city_planning.location_optimization` |
+| [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)の地形区分に基づく液状化の発生傾向図（国土交通省） | `reinfolib.disaster.mart_liquefaction_tendency` |
+| [指定緊急避難場所データ](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)（国土地理院） | `gsi.main.emergency_evacuation_site` |
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.small_area` |
 
 - 元データの利用規約に従います
@@ -97,6 +101,9 @@ ORDER BY census_population_density DESC;
 - `profile.mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます。店舗・施設だけがあるメッシュは `census_` の列と `is_suppressed`・`is_merged` が NULL です
 - `profile.industry` は、地域の 1 店あたりの人口を全国と比べるときの基準です。店舗・施設の数は `profile.mesh_250m_facility`、人口と世帯数は `profile.mesh_250m` と同じ数え方です。中分類と細分類の行があり、中分類の名称は `reference/industry.csv`（日本標準産業分類）、細分類の名称は poi の `industry_detail_name` から付けます
 - 範囲の店舗・施設は、範囲に丸ごと入るメッシュは `profile.mesh_250m` の件数を使い、範囲の端のメッシュだけ `profile.mesh_250m_facility` の点が範囲に入るかを確認して数えます
+- 町丁目と 250m メッシュの災害と都市計画の列は、町丁目の境界・メッシュの四角形と区域の重なりから求めます。割合（`_share`）は面積のうち区域に入る割合（0〜1）、浸水深は範囲にかかる一番深い区分の下限と上限、用途地域と区域区分は一番広いもの、避難場所までの距離は町丁目の代表点・メッシュの中心からの直線距離です
+- 元のデータは提供元がオープンデータにした地域だけを収録しています。収録していない地域の列は NULL（判定しない）で、収録していて区域にかからなければ 0 か区域の外のコード（0）です。収録しているかは、内水・用途地域・区域区分・立地適正化計画は市区町村、高潮・津波・土砂災害の各区域・災害危険区域は都道府県の単位で決めます。洪水・大規模盛土・凹地・液状化・避難場所は全国を収録とみなすので NULL になりません（想定を作っていない中小河川の周りも洪水は 0 です）
+- 区域の範囲は概ねの位置で、不動産の重要事項説明や建築確認申請の根拠には使えません
 
 市区町村の表（`profile.city`）:
 

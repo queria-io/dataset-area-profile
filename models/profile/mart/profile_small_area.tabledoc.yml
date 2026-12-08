@@ -7,7 +7,7 @@ description: |-
   - 店舗の件数は Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域があります
   - 細かい区分（5 歳階級など）は e_stat の国勢調査の表と key_code で結合してください
   - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）の町丁目の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある町丁目のうち、値が自分より小さいものの割合で、同じ値の町丁目は同じパーセンタイルになります。値が NULL の町丁目は比較の対象に含めず、パーセンタイルも NULL です。比較する町丁目が無いときも NULL です。最寄り駅までの距離は、値が小さいほど駅に近い町丁目です。10 km 以内に駅の無い町丁目（距離が NULL）は、どの駅よりも遠い町丁目として比較の対象に含めます（その町丁目自身のパーセンタイルは NULL）
-sources: [gis, ksj, poi, reinfolib, nerima, otsu]
+sources: [gis, ksj, poi, reinfolib, nerima, otsu, toshi, hinanbasho]
 columns:
   - name: key_code
     title: 小地域コード
@@ -101,6 +101,96 @@ columns:
   - name: commercial_price_median
     title: 商業地の地価の中央値
     description: 円/㎡。area_stats.land_price.small_area と同じ（町ごとの値）
+  - name: flood_depth_min_m
+    title: 洪水の最大の浸水深（下限）
+    description: m。町丁目にかかる洪水（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0
+  - name: flood_depth_max_m
+    title: 洪水の最大の浸水深（上限）
+    description: m。flood_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0
+  - name: flood_share
+    title: 洪水の想定区域の割合
+    description: 町丁目の面積のうち洪水（想定最大規模）の想定区域に入る割合（0〜1）
+  - name: pluvial_flood_depth_min_m
+    title: 内水の最大の浸水深（下限）
+    description: m。町丁目にかかる内水の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
+  - name: pluvial_flood_depth_max_m
+    title: 内水の最大の浸水深（上限）
+    description: m。pluvial_flood_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0。元のデータが収録していない地域は NULL
+  - name: pluvial_flood_share
+    title: 内水の想定区域の割合
+    description: 町丁目の面積のうち内水の想定区域に入る割合（0〜1）。元のデータが収録していない地域は NULL
+  - name: storm_surge_depth_min_m
+    title: 高潮の最大の浸水深（下限）
+    description: m。町丁目にかかる高潮（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
+  - name: storm_surge_depth_max_m
+    title: 高潮の最大の浸水深（上限）
+    description: m。storm_surge_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0。元のデータが収録していない地域は NULL
+  - name: storm_surge_share
+    title: 高潮の想定区域の割合
+    description: 町丁目の面積のうち高潮（想定最大規模）の想定区域に入る割合（0〜1）。元のデータが収録していない地域は NULL
+  - name: tsunami_depth_min_m
+    title: 津波の最大の浸水深（下限）
+    description: m。町丁目にかかる津波（最大クラス）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
+  - name: tsunami_depth_max_m
+    title: 津波の最大の浸水深（上限）
+    description: m。tsunami_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0。元のデータが収録していない地域は NULL
+  - name: tsunami_share
+    title: 津波の想定区域の割合
+    description: 町丁目の面積のうち津波（最大クラス）の想定区域に入る割合（0〜1）。元のデータが収録していない地域は NULL
+  - name: landslide_warning_share
+    title: 土砂災害警戒区域の割合
+    description: 町丁目の面積のうち土砂災害警戒区域に入る割合（0〜1）。特別警戒区域と、指定前の基礎調査の結果を含む。急傾斜地の崩壊・土石流・地滑りを合わせる。元のデータが収録していない都道府県は NULL
+  - name: landslide_special_warning_share
+    title: 土砂災害特別警戒区域の割合
+    description: 町丁目の面積のうち土砂災害特別警戒区域に入る割合（0〜1）。指定前の基礎調査の結果を含む。元のデータが収録していない都道府県は NULL
+  - name: steep_slope_hazard_zone_share
+    title: 急傾斜地崩壊危険区域の割合
+    description: 町丁目の面積のうち急傾斜地崩壊危険区域に入る割合（0〜1）。元のデータが収録していない都道府県は NULL
+  - name: landslide_prevention_zone_share
+    title: 地すべり防止区域の割合
+    description: 町丁目の面積のうち地すべり防止区域に入る割合（0〜1）。元のデータが収録していない都道府県は NULL。所管ごとに公開が違うので、収録している都道府県でも一部の区域が無いことがある
+  - name: disaster_risk_area_share
+    title: 災害危険区域の割合
+    description: 町丁目の面積のうち災害危険区域に入る割合（0〜1）。建築基準法第39条の区域。元のデータが収録していない都道府県は NULL。収録している都道府県でも一部の市区町村だけのことがある
+  - name: large_fill_share
+    title: 大規模盛土造成地の割合
+    description: 町丁目の面積のうち大規模盛土造成地に入る割合（0〜1）。谷埋め型・腹付け型。安全性の確認が要る造成地で、直ちに危険という意味ではない
+  - name: low_lying_share
+    title: 凹地の割合
+    description: 町丁目の面積のうち凹地に入る割合（0〜1）。周りより低い土地（1ha 以上）を数値標高モデルから地形だけで取り出したもので、内水氾濫の目安
+  - name: liquefaction_level
+    title: 液状化の発生傾向
+    description: 地形区分に基づく液状化の発生傾向。1 非常に液状化しやすい、2 液状化しやすい、3 やや液状化しやすい、4 やや液状化しにくい、5 液状化しにくい。町丁目の面積の 1% 以上にかかる区分のうち一番しやすいもの。評価していない場所（海・河道など）だけの範囲は NULL
+  - name: use_district_code
+    title: 用途地域
+    description: 町丁目で一番広い用途地域。都市計画データ標準製品仕様書のコード（1 第一種低層住居専用地域、2 第二種低層住居専用地域、3 第一種中高層住居専用地域、4 第二種中高層住居専用地域、5 第一種住居地域、6 第二種住居地域、7 準住居地域、8 田園住居地域、9 近隣商業地域、10 商業地域、11 準工業地域、12 工業地域、13 工業専用地域）。用途地域の外は 0。元のデータが収録していない市区町村は NULL
+  - name: floor_area_ratio
+    title: 指定容積率
+    description: '%。use_district_code の用途地域の指定容積率。用途地域の外と元のデータに値の無い区域は NULL'
+  - name: building_coverage_ratio
+    title: 指定建ぺい率
+    description: '%。use_district_code の用途地域の指定建ぺい率。用途地域の外と元のデータに値の無い区域は NULL'
+  - name: use_district_share
+    title: 用途地域の割合
+    description: 町丁目の面積のうち、いずれかの用途地域に入る割合（0〜1）。元のデータが収録していない市区町村は NULL
+  - name: area_division_code
+    title: 区域区分
+    description: 町丁目で一番広い区域。22 市街化区域、23 市街化調整区域、26 準都市計画区域のうち一番広いもの。どれにもかからず都市計画区域にかかれば 21（区域区分の無い都市計画区域）、都市計画区域の外は 0。元のデータが収録していない市区町村は NULL
+  - name: residential_inducement_share
+    title: 居住誘導区域の割合
+    description: 町丁目の面積のうち立地適正化計画の居住誘導区域に入る割合（0〜1）。元のデータに立地適正化計画の区域が無い市区町村は NULL
+  - name: urban_function_inducement_share
+    title: 都市機能誘導区域の割合
+    description: 町丁目の面積のうち立地適正化計画の都市機能誘導区域に入る割合（0〜1）。元のデータに立地適正化計画の区域が無い市区町村は NULL
+  - name: nearest_evacuation_site_distance_m
+    title: 最寄りの避難場所までの距離
+    description: m。町丁目の代表点から一番近い指定緊急避難場所までの直線距離。10 km 以内に無ければ NULL
+  - name: nearest_flood_evacuation_site_distance_m
+    title: 洪水の避難場所までの距離
+    description: m。町丁目の代表点から、洪水に対応する一番近い指定緊急避難場所までの直線距離。10 km 以内に無ければ NULL
+  - name: nearest_tsunami_evacuation_site_distance_m
+    title: 津波の避難場所までの距離
+    description: m。町丁目の代表点から、津波に対応する一番近い指定緊急避難場所までの直線距離。10 km 以内に無ければ NULL
   - name: census_population_pct_national
     title: 人口のパーセンタイル（全国）
     description: '%。全国の町丁目のうち、census_population がこの町丁目より小さい町丁目の割合'
