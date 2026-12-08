@@ -103,7 +103,7 @@ columns:
     description: 円/㎡。area_stats.land_price.small_area と同じ（町ごとの値）
   - name: flood_depth_min_m
     title: 洪水の最大の浸水深（下限）
-    description: m。町丁目にかかる洪水（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0
+    description: m。町丁目の面積の 1% 以上にかかる洪水（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0
   - name: flood_depth_max_m
     title: 洪水の最大の浸水深（上限）
     description: m。flood_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0
@@ -112,7 +112,7 @@ columns:
     description: 町丁目の面積のうち洪水（想定最大規模）の想定区域に入る割合（0〜1）
   - name: pluvial_flood_depth_min_m
     title: 内水の最大の浸水深（下限）
-    description: m。町丁目にかかる内水の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
+    description: m。町丁目の面積の 1% 以上にかかる内水の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
   - name: pluvial_flood_depth_max_m
     title: 内水の最大の浸水深（上限）
     description: m。pluvial_flood_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0。元のデータが収録していない地域は NULL
@@ -121,7 +121,7 @@ columns:
     description: 町丁目の面積のうち内水の想定区域に入る割合（0〜1）。元のデータが収録していない地域は NULL
   - name: storm_surge_depth_min_m
     title: 高潮の最大の浸水深（下限）
-    description: m。町丁目にかかる高潮（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
+    description: m。町丁目の面積の 1% 以上にかかる高潮（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
   - name: storm_surge_depth_max_m
     title: 高潮の最大の浸水深（上限）
     description: m。storm_surge_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0。元のデータが収録していない地域は NULL
@@ -130,7 +130,7 @@ columns:
     description: 町丁目の面積のうち高潮（想定最大規模）の想定区域に入る割合（0〜1）。元のデータが収録していない地域は NULL
   - name: tsunami_depth_min_m
     title: 津波の最大の浸水深（下限）
-    description: m。町丁目にかかる津波（最大クラス）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
+    description: m。町丁目の面積の 1% 以上にかかる津波（最大クラス）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0。元のデータが収録していない地域は NULL
   - name: tsunami_depth_max_m
     title: 津波の最大の浸水深（上限）
     description: m。tsunami_depth_min_m と同じ区分の上限。上限の無い区分（20m以上など）は下限と同じ値。区域の外は 0。元のデータが収録していない地域は NULL
