@@ -17,12 +17,11 @@ area_profile:
       # 自分のビルドが利用者として混ざる。
       # settings: ではなく config_options: — custom_user_agent は接続を開く
       # ときにしか決められず、SET では変えられない
-      # 重い重なりの計算がメモリの上限を超えた分を書き出す場所。使い始めたあとは
-      # 変えられないので、モデルの pre_hook ではなく接続を開くときに決める
-      settings:
-        temp_directory: ".tmp"
       config_options:
         custom_user_agent: "{{ env_var('QUERIA_USER_AGENT', '') }}"
+        # 重い重なりの計算がメモリの上限を超えた分を書き出す場所。使い始めたあとは
+        # 変えられない。settings: は dbt-duckdb がカーソルを開くたびに SET し直すので使わない
+        temp_directory: ".tmp"
       attach:
         # fdl checkout が作った作業場のカタログ (SQLite) に書く。新しいデータファイルは
         # FDL_DATA_PATH (data.queria.io から取り出したときは手元のフォルダ) に書き、
@@ -64,6 +63,10 @@ area_profile:
           read_only: true
         - path: "ducklake:https://data.queria.io/datasets/queria/open_data_coverage/metadata.db"
           alias: open_data_coverage
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/municipal_population/metadata.db"
+          alias: municipal_population
           is_ducklake: true
           read_only: true
         - path: "ducklake:https://data.queria.io/datasets/queria/japan_address_code/metadata.db"
