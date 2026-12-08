@@ -24,10 +24,15 @@ models:
       # テーブルにすると同じ行を 2 重に持つので、ephemeral にする
       stg:
         +materialized: ephemeral
+      # モデルのトランザクションの外で流す。途中の表 (small_area_hazard など) はメモリ上のデータベースに書き、
+      # 1 つのトランザクションは 1 つのデータベースにしか書けないので、ここで area_profile に書くと作れない
       +pre-hook:
-        - "CREATE SCHEMA IF NOT EXISTS area_profile.profile"
-        - "CALL area_profile.set_option('parquet_row_group_size', 2048, schema => 'profile')"
-        - "CALL area_profile.set_option('parquet_compression', 'zstd', schema => 'profile')"
+        - sql: "CREATE SCHEMA IF NOT EXISTS area_profile.profile"
+          transaction: false
+        - sql: "CALL area_profile.set_option('parquet_row_group_size', 2048, schema => 'profile')"
+          transaction: false
+        - sql: "CALL area_profile.set_option('parquet_compression', 'zstd', schema => 'profile')"
+          transaction: false
       # 分けて書くテーブルは 1 スレッドで書き、書き出しの区切りを行グループの倍数にして、key_code の並びを保つ。
       # モデルは models/profile/mart/ にあるので、設定も mart の下に書く (profile の直下に書くと効かない)
       mart:
