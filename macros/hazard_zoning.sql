@@ -98,72 +98,89 @@ hz_covered as (
     select u.unit_id, unnest({{ national_layers }}) from hz_unit u
 ),
 
--- 範囲と区域の重なり。辺で接するだけの所は除く
-hz_piece as materialized (
-    select *
-    from (
+-- 区域。都道府県ごとの計算で何度も読むので、一度だけ取り込む
+hz_zone as materialized (
+    select * from {{ ref('hazard_zone') }}
+),
+
+-- 範囲と区域の重なりを、範囲の都道府県ごとに分けて計算してまとめる。全国を一度に計算すると、
+-- 重なりの形と面積の集計を全国分同時に持つのでメモリが足りなくなる。
+-- 48 番目は都道府県の決まらないメッシュ。都道府県ごとの計算は前のものが終わってから始まるので、一度に持つのは 1 都道府県分になる。
+-- kind が share は区域の種類ごとの面積 (重なる区域は 1 回だけ数える)、class は浸水深と液状化の区分ごとの面積、
+-- code は用途地域・区域区分の区分ごとの面積
+hz_result as (
+{%- for i in range(1, 49) %}
+    {%- set pref = ('%02d' % i) if i <= 47 else none %}
+    {% if not loop.first %}union all{% endif %}
+    select * from (
+        with piece as materialized (
+            select *
+            from (
+                select
+                    u.unit_id,
+                    z.layer,
+                    z.code,
+                    z.depth_min_m,
+                    z.depth_max_m,
+                    z.floor_area_ratio,
+                    z.building_coverage_ratio,
+                    st_intersection(u.geometry, z.geometry) as geometry
+                from hz_unit u
+                join hz_zone z on st_intersects(u.geometry, z.geometry)
+                where {% if pref %}u.prefecture_code = '{{ pref }}'{% else %}u.prefecture_code is null{% endif %}
+            )
+            -- 辺で接するだけの所は除く
+            where st_area(geometry) > 0
+        )
         select
-            u.unit_id,
-            z.layer,
-            z.code,
-            z.depth_min_m,
-            z.depth_max_m,
-            z.floor_area_ratio,
-            z.building_coverage_ratio,
-            st_intersection(u.geometry, z.geometry) as geometry
-        from hz_unit u
-        join {{ ref('hazard_zone') }} z on st_intersects(u.geometry, z.geometry)
+            'share' as kind, unit_id, layer, null::integer as code, null::double as depth_min_m, null::double as depth_max_m,
+            null::double as floor_area_ratio, null::double as building_coverage_ratio, st_area(st_union_agg(geometry)) as area
+        from piece
+        where layer not in ('liquefaction', 'area_division')
+        group by unit_id, layer
+        union all
+        select 'class', unit_id, layer, code, depth_min_m, depth_max_m, null, null, sum(st_area(geometry))
+        from piece
+        where depth_min_m is not null or layer = 'liquefaction'
+        group by all
+        union all
+        select 'code', unit_id, layer, code, null, null, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry))
+        from piece
+        where layer in ('use_district', 'area_division')
+        group by all
     )
-    where st_area(geometry) > 0
+{%- endfor %}
 ),
 
 hz_share as (
-    select unit_id, layer, st_area(st_union_agg(geometry)) as area
-    from hz_piece
-    where layer not in ('liquefaction', 'area_division')
-    group by all
+    select unit_id, layer, area from hz_result where kind = 'share'
 ),
 
 -- 浸水深は、範囲の 1% 以上にかかる区分だけから選ぶ。データどうしの境界のずれで端がかすっただけの区域は数えない
-hz_depth_class as (
-    select p.unit_id, p.layer, p.depth_min_m, p.depth_max_m
-    from hz_piece p
-    join hz_unit u using (unit_id)
-    where p.depth_min_m is not null
-    group by all
-    having sum(st_area(p.geometry)) >= 0.01 * any_value(u.unit_area)
-),
-
 hz_depth as (
-    select unit_id, layer, max(depth_min_m) as depth_min_m, max_by(depth_max_m, [depth_min_m, depth_max_m]) as depth_max_m
-    from hz_depth_class
+    select r.unit_id, r.layer, max(r.depth_min_m) as depth_min_m, max_by(r.depth_max_m, [r.depth_min_m, r.depth_max_m]) as depth_max_m
+    from hz_result r
+    join hz_unit u using (unit_id)
+    where r.kind = 'class' and r.depth_min_m is not null and r.area >= 0.01 * u.unit_area
     group by all
 ),
 
 hz_liquefaction as (
-    select unit_id, min(code) as liquefaction_level
-    from (
-        select p.unit_id, p.code
-        from hz_piece p
-        join hz_unit u using (unit_id)
-        where p.layer = 'liquefaction'
-        group by p.unit_id, p.code, u.unit_area
-        having sum(st_area(p.geometry)) >= 0.01 * u.unit_area
-    )
-    group by unit_id
+    select r.unit_id, min(r.code) as liquefaction_level
+    from hz_result r
+    join hz_unit u using (unit_id)
+    where r.kind = 'class' and r.layer = 'liquefaction' and r.area >= 0.01 * u.unit_area
+    group by r.unit_id
 ),
 
 -- 区分ごとの面積から一番広いものを選ぶ。区域区分は市街化区域・市街化調整区域・準都市計画区域を先に見て、
 -- どれにもかからず都市計画区域にかかれば 21 (区域区分の無い都市計画区域) にする。
 -- 区分は容積率・建ぺい率の違う区域を合わせた面積で選び、その区分の中で一番広い区域の容積率・建ぺい率を使う
 hz_code_area as (
-    select *, sum(area) over (partition by unit_id, layer, code) as code_area
-    from (
-        select unit_id, layer, code, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry)) as area
-        from hz_piece
-        where layer in ('use_district', 'area_division')
-        group by all
-    )
+    select unit_id, layer, code, floor_area_ratio, building_coverage_ratio, area,
+        sum(area) over (partition by unit_id, layer, code) as code_area
+    from hz_result
+    where kind = 'code'
 ),
 
 hz_code as (
