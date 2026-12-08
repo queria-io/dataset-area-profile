@@ -100,18 +100,21 @@ hz_covered as (
 
 -- 範囲と区域の重なり。辺で接するだけの所は除く
 hz_piece as materialized (
-    select
-        u.unit_id,
-        z.layer,
-        z.code,
-        z.depth_min_m,
-        z.depth_max_m,
-        z.floor_area_ratio,
-        z.building_coverage_ratio,
-        st_intersection(u.geometry, z.geometry) as geometry
-    from hz_unit u
-    join {{ ref('hazard_zone') }} z on st_intersects(u.geometry, z.geometry)
-    where st_area(st_intersection(u.geometry, z.geometry)) > 0
+    select *
+    from (
+        select
+            u.unit_id,
+            z.layer,
+            z.code,
+            z.depth_min_m,
+            z.depth_max_m,
+            z.floor_area_ratio,
+            z.building_coverage_ratio,
+            st_intersection(u.geometry, z.geometry) as geometry
+        from hz_unit u
+        join {{ ref('hazard_zone') }} z on st_intersects(u.geometry, z.geometry)
+    )
+    where st_area(geometry) > 0
 ),
 
 hz_share as (
@@ -122,27 +125,36 @@ hz_share as (
 ),
 
 hz_depth as (
-    select unit_id, layer, max(depth_min_m) as depth_min_m, max_by(depth_max_m, depth_min_m) as depth_max_m
+    select unit_id, layer, max(depth_min_m) as depth_min_m, max_by(depth_max_m, [depth_min_m, depth_max_m]) as depth_max_m
     from hz_piece
     where depth_min_m is not null
     group by all
 ),
 
 hz_liquefaction as (
-    select p.unit_id, min(p.code) as liquefaction_level
-    from hz_piece p
-    join hz_unit u using (unit_id)
-    where p.layer = 'liquefaction' and st_area(p.geometry) >= 0.01 * u.unit_area
-    group by all
+    select unit_id, min(code) as liquefaction_level
+    from (
+        select p.unit_id, p.code
+        from hz_piece p
+        join hz_unit u using (unit_id)
+        where p.layer = 'liquefaction'
+        group by p.unit_id, p.code, u.unit_area
+        having sum(st_area(p.geometry)) >= 0.01 * u.unit_area
+    )
+    group by unit_id
 ),
 
 -- 区分ごとの面積から一番広いものを選ぶ。区域区分は市街化区域・市街化調整区域・準都市計画区域を先に見て、
--- どれにもかからず都市計画区域にかかれば 21 (区域区分の無い都市計画区域) にする
+-- どれにもかからず都市計画区域にかかれば 21 (区域区分の無い都市計画区域) にする。
+-- 区分は容積率・建ぺい率の違う区域を合わせた面積で選び、その区分の中で一番広い区域の容積率・建ぺい率を使う
 hz_code_area as (
-    select unit_id, layer, code, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry)) as area
-    from hz_piece
-    where layer in ('use_district', 'area_division')
-    group by all
+    select *, sum(area) over (partition by unit_id, layer, code) as code_area
+    from (
+        select unit_id, layer, code, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry)) as area
+        from hz_piece
+        where layer in ('use_district', 'area_division')
+        group by all
+    )
 ),
 
 hz_code as (
@@ -150,7 +162,8 @@ hz_code as (
     from hz_code_area
     qualify row_number() over (
         partition by unit_id, layer
-        order by (layer = 'area_division' and code = 21), area desc, code
+        order by (layer = 'area_division' and code = 21), code_area desc, code, area desc,
+            floor_area_ratio desc nulls last, building_coverage_ratio desc nulls last
     ) = 1
 ),
 
