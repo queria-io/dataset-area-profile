@@ -1,12 +1,22 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 町丁目カルテ
-description: |-
-  町丁目ごとのよく使う指標を 1 行に並べた表です。1 行が国勢調査の小地域（町丁目）1 つです。
+title:
+  ja: 町丁目カルテ
+  en: Town (chome) profile
+description:
+  ja: |-
+    町丁目ごとのよく使う指標を 1 行に並べたテーブルです。1 行が国勢調査の小地域（町丁目）1 つです。
 
-  - census_ の列（人口・世帯・年齢）は令和2年国勢調査、registry_ の列は自治体が公開する町丁目別の住民基本台帳（今は練馬区と大津市）の registry_date 時点、店舗は Queria の poi の取り込み時点、乗降客数は station_passenger_year の年、地価は residential_price_year・commercial_price_year の年の値です
-  - 店舗の件数は Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域があります
-  - 細かい区分（5 歳階級など）は e_stat の国勢調査の表と key_code で結合してください
-  - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）の町丁目の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある町丁目のうち、値が自分より小さいものの割合で、同じ値の町丁目は同じパーセンタイルになります。値が NULL の町丁目は比較の対象に含めず、パーセンタイルも NULL です。比較する町丁目が無いときも NULL です。最寄り駅までの距離は、値が小さいほど駅に近い町丁目です。10 km 以内に駅の無い町丁目（距離が NULL）は、どの駅よりも遠い町丁目として比較の対象に含めます（その町丁目自身のパーセンタイルは NULL）
+    - census_ の列（人口・世帯・年齢）は令和2年国勢調査、registry_ の列は自治体が公開する町丁目別の住民基本台帳（今は練馬区と大津市）の registry_date 時点、店舗は Queria の poi の取り込み時点、乗降客数は station_passenger_year の年、地価は residential_price_year・commercial_price_year の年の値です
+    - 店舗の件数は Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域があります
+    - 細かい区分（5 歳階級など）は e_stat の国勢調査のテーブルと key_code で結合してください
+    - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）の町丁目の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある町丁目のうち、値が自分より小さいものの割合で、同じ値の町丁目は同じパーセンタイルになります。値が NULL の町丁目は比較の対象に含めず、パーセンタイルも NULL です。比較する町丁目が無いときも NULL です。最寄り駅までの距離は、値が小さいほど駅に近い町丁目です。10 km 以内に駅の無い町丁目（距離が NULL）は、どの駅よりも遠い町丁目として比較の対象に含めます（その町丁目自身のパーセンタイルは NULL）
+  en: |-
+    A table that puts commonly used indicators for each town (chome) in one row. One row is one census small area (town).
+
+    - Columns starting with census_ (population, households, age) are from the 2020 Population Census. Columns starting with registry_ are from the town-level Basic Resident Register published by local governments (currently Nerima City and Otsu City) as of registry_date. Store counts are as of the Queria poi import. Station passenger counts are for station_passenger_year, and land prices are for residential_price_year and commercial_price_year.
+    - Store counts are the number of open stores and facilities in the Queria poi, so they can be lower than the actual number of stores in some areas.
+    - For finer breakdowns such as 5-year age groups, join the e_stat Population Census tables on key_code.
+    - The columns ending in _pct_national, _pct_prefecture, and _pct_city are percentiles (0 to 100) that show where a town stands for the main indicators among the towns of the nation, the prefecture, and the municipality (the ward for designated cities). A percentile is the share of other towns with a value that are smaller than this town. Towns with the same value have the same percentile. Towns with a NULL value are excluded from the comparison, and their percentile is NULL. The percentile is also NULL when there is no other town to compare. For the distance to the nearest station, a smaller value means the town is closer to a station. Towns with no station within 10 km (NULL distance) are included in the comparison as farther than any station (the percentile of such a town itself is NULL).
 sources: [gis, ksj, poi, reinfolib, nerima, otsu, toshi, hinanbasho]
 columns:
   - name: key_code
