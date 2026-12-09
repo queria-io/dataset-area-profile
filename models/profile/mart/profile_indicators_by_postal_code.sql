@@ -1,20 +1,20 @@
-{# 郵便番号ごとの指標。1 行が郵便番号 1 つ (japan_address_code.main.postal_code_area)。
+{# 郵便番号ごとの指標。1 行が郵便番号 1 つ (japan_address_code.address.postal_code_areas)。
    公式の郵便番号の区域は無いので、町丁目の値 (profile_indicators_by_small_area) を、郵便番号と小地域の対応の割合
    (postal_code_small_area.small_area_share) で按分して合計する。どの値も推計値 #}
 
 with share as (
-    select zipcode, key_code, small_area_share
+    select postal_code, key_code, small_area_share
     from {{ ref('stg_japan_address_code_postal_code_small_area') }}
 ),
 
 area as (
-    select zipcode, left(lg_code, 5) as city_code, town_count
+    select postal_code, left(local_government_code, 5) as city_code, town_count
     from {{ ref('stg_japan_address_code_postal_code_area') }}
 ),
 
 allocated as (
     select
-        sh.zipcode,
+        sh.postal_code,
         count(*) as small_area_count,
         sum(sa.census_population * sh.small_area_share) as census_population,
         sum(sa.census_households * sh.small_area_share) as census_households,
@@ -30,11 +30,11 @@ allocated as (
         sum(sa.education_count * sh.small_area_share) as education_count
     from share sh
     join {{ ref('profile_indicators_by_small_area') }} sa using (key_code)
-    group by sh.zipcode
+    group by sh.postal_code
 )
 
 select
-    a.zipcode as postal_code,
+    a.postal_code,
     a.city_code,
     a.town_count,
     coalesce(v.small_area_count, 0) as small_area_count,
@@ -53,5 +53,5 @@ select
     cast(round(coalesce(v.medical_count, 0)) as bigint) as medical_count,
     cast(round(coalesce(v.education_count, 0)) as bigint) as education_count
 from area a
-left join allocated v using (zipcode)
-order by a.zipcode
+left join allocated v using (postal_code)
+order by a.postal_code

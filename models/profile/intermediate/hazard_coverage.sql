@@ -5,7 +5,7 @@
    ここに行の無い地域は「判定しない」で、列の値を NULL にする。
    洪水・大規模盛土・凹地・液状化は全国を収録とみなすので、ここには行を持たない #}
 
-select distinct 'pluvial_flood' as layer, admin_code as area_code
+select distinct 'pluvial_flood' as layer, city_code as area_code
 from {{ ref('stg_nlftp_pluvial_flood_inundation') }}
 union all
 select distinct 'storm_surge', prefecture_code from {{ ref('stg_nlftp_storm_surge_inundation') }}

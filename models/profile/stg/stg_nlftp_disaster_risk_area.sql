@@ -1,3 +1,3 @@
-{# nlftp.hazard.disaster_risk_area を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# nlftp.hazard.disaster_risk_areas を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from nlftp.hazard.disaster_risk_area
+select * from nlftp.hazard.disaster_risk_areas

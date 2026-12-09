@@ -25,8 +25,8 @@ with hz_input as (
         key_code as unit_id,
         prefecture_code,
         prefecture_code || city_code as city_code,
-        x_code as longitude,
-        y_code as latitude,
+        centroid_longitude as longitude,
+        centroid_latitude as latitude,
         geometry
     from {{ ref('stg_e_stat_small_area') }}
     where length(key_code) in (9, 11)

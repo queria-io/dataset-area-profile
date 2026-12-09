@@ -50,7 +50,7 @@ located as (
 ),
 
 ward as (
-    select area as city_code, parent_area as parent_code
+    select area_code as city_code, parent_area as parent_code
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level = 'ward'
 )

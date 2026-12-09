@@ -104,13 +104,13 @@ columns:
     description: 住宅地の値のある最新の年（直近 3 年まで）
   - name: residential_price_median_yen_per_m2
     title: 住宅地の地価の中央値
-    description: 円/㎡。area_stats.land_price.small_area と同じ（町ごとの値）
+    description: 円/㎡。area_stats.land_price.price_by_small_area_annual と同じ（町ごとの値）
   - name: commercial_price_year
     title: 商業地の地価の年
     description: 商業地の値のある最新の年（直近 3 年まで）
   - name: commercial_price_median_yen_per_m2
     title: 商業地の地価の中央値
-    description: 円/㎡。area_stats.land_price.small_area と同じ（町ごとの値）
+    description: 円/㎡。area_stats.land_price.price_by_small_area_annual と同じ（町ごとの値）
   - name: flood_depth_min_m
     title: 洪水の最大の浸水深（下限）
     description: m。町丁目の面積の 1% 以上にかかる洪水（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0

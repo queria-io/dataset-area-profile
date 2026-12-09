@@ -1,4 +1,4 @@
-{# 町丁目ごとのよく使う指標を 1 行に並べた表。1 行が国勢調査の小地域 (e_stat.boundary.small_area) 1 つ。
+{# 町丁目ごとのよく使う指標を 1 行に並べた表。1 行が国勢調査の小地域 (e_stat.boundary.small_area_boundaries) 1 つ。
    元のデータセットは縦長 (区分 × 値) や地点 1 件 1 行で持っているので、町丁目どうしを比べたり
    地図で塗ったりするときに 1 回で引けるよう、よく使う数字だけを写して横に並べる。
    細かい区分が要るときは元のデータセットを読む #}
@@ -7,34 +7,34 @@ with small_area as materialized (
     select
         key_code,
         prefecture_code,
-        prefecture_name as prefecture,
+        prefecture,
         prefecture_code || city_code as city_code,
-        city_name as city_and_county,
+        city_and_county,
         area_name,
-        x_code as longitude,
-        y_code as latitude,
+        centroid_longitude as longitude,
+        centroid_latitude as latitude,
         area_m2,
-        jinko,
-        setai,
+        population,
+        households,
         geometry
     from {{ ref('stg_e_stat_small_area') }}
     where length(key_code) in (9, 11)
 ),
 
--- 年齢 4 区分。cat01 の 0170〜0200 が総数の 15 歳未満・15〜64 歳・65 歳以上・75 歳以上。
+-- 年齢 4 区分。item_code の 0170〜0200 が総数の 15 歳未満・15〜64 歳・65 歳以上・75 歳以上。
 -- 秘匿 (cat02 = 3) の町丁目は 0 が入る (実数は合算先の町丁目に含まれる) ので NULL にする
 age as (
     select
-        area as key_code,
+        area_code as key_code,
         bool_or(cat02 = '3') as is_suppressed,
-        sum(value) filter (where cat01 = '0170') as under_15,
-        sum(value) filter (where cat01 = '0180') as age_15_64,
-        sum(value) filter (where cat01 = '0190') as age_65_over,
-        sum(value) filter (where cat01 = '0200') as age_75_over
+        sum(value) filter (where item_code = '0170') as under_15,
+        sum(value) filter (where item_code = '0180') as age_15_64,
+        sum(value) filter (where item_code = '0190') as age_65_over,
+        sum(value) filter (where item_code = '0200') as age_75_over
     from {{ ref('stg_e_stat_census_small_area_age') }}
-    where length(area) in (9, 11)
-      and cat01 in ('0170', '0180', '0190', '0200')
-    group by area
+    where length(area_code) in (9, 11)
+      and item_code in ('0170', '0180', '0190', '0200')
+    group by area_code
 ),
 
 -- 住民基本台帳。町丁目別の値を公開している自治体だけ。最新の調査期日
@@ -136,7 +136,7 @@ nearest_station as (
 -- 地価は住宅地・商業地それぞれ、町丁目ごとに値のある最新の年。地点の無くなった町に古い値が残らないよう、
 -- 直近 3 年に限る。住宅地と商業地で最新の年が違う町丁目があるので、年は別々に持つ
 land_price_row as (
-    select key_code, year, residential_price_median, commercial_price_median
+    select key_code, year, residential_price_median_yen_per_m2 as residential_price_median, commercial_price_median_yen_per_m2 as commercial_price_median
     from {{ ref('stg_area_stats_land_price_small_area') }}
     where year >= (select max(year) - 2 from {{ ref('stg_area_stats_land_price_small_area') }})
 ),
@@ -162,9 +162,9 @@ profile as (
         s.area_name,
         round(s.area_m2 / 1e6, 3) as area_km2,
         -- 人口と世帯は出典が分かるよう census_ を付ける (国勢調査)
-        s.jinko as census_population,
-        s.setai as census_households,
-        cast(round(s.jinko / nullif(s.area_m2 / 1e6, 0)) as bigint) as census_population_density,
+        s.population as census_population,
+        s.households as census_households,
+        cast(round(s.population / nullif(s.area_m2 / 1e6, 0)) as bigint) as census_population_density,
         cast(a.under_15 as bigint) as census_population_under_15,
         cast(a.age_15_64 as bigint) as census_population_15_64,
         cast(a.age_65_over as bigint) as census_population_65_over,

@@ -1,3 +1,3 @@
-{# e_stat.census.census_municipality_daytime_population を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# e_stat.census.daytime_population_by_city を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from e_stat.census.census_municipality_daytime_population
+select * from e_stat.census.daytime_population_by_city

@@ -1,9 +1,9 @@
 {{ config(materialized='ephemeral') }}
 
 {# 数える店舗・施設と、その日本標準産業分類の中分類 (2 桁) と細分類 (4 桁)。町丁目とメッシュの表が同じ数え方を
-   するよう、ここにまとめる。Queria の店舗・施設のデータセット poi の places.place (台帳・公的な施設一覧・
+   するよう、ここにまとめる。Queria の店舗・施設のデータセット poi の places.places (台帳・公的な施設一覧・
    公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの) から、閉店 (status = closed) と位置の無い行を除く。
-   ATM・駐車場などの人のいない設備は poi の別の表 (places.landmark) にあるので入らない #}
+   ATM・駐車場などの人のいない設備は poi の別の表 (places.landmarks) にあるので入らない #}
 
 select
     longitude,

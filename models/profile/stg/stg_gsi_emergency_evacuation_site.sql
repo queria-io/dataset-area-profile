@@ -1,3 +1,3 @@
-{# gsi.main.emergency_evacuation_site を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# gsi.disaster.emergency_evacuation_sites を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from gsi.main.emergency_evacuation_site
+select * from gsi.disaster.emergency_evacuation_sites

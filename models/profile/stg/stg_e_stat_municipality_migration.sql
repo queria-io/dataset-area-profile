@@ -1,3 +1,3 @@
-{# e_stat.migration.municipality_migration を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# e_stat.migration.movers_by_city_annual を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from e_stat.migration.municipality_migration
+select * from e_stat.migration.movers_by_city_annual

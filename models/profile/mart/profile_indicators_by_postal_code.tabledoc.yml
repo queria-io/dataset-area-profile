@@ -6,19 +6,19 @@ description:
   ja: |-
     郵便番号ごとのよく使う指標を 1 行に並べたテーブルです。1 行が郵便番号 1 つです。
 
-    - 公式の郵便番号の区域は無いので、どの値も推計値です。町丁目のテーブル（profile.indicators_by_small_area）の値を、japan_address_code.main.postal_code_small_area の割合（small_area_share）で按分して合計し、整数に丸めています
+    - 公式の郵便番号の区域は無いので、どの値も推計値です。町丁目のテーブル（profile.indicators_by_small_area）の値を、japan_address_code.address.postal_code_small_areas の割合（small_area_share）で按分して合計し、整数に丸めています
     - census_ の列は令和2年国勢調査、店舗は poi の取り込み時点の値です
     - 年齢別の人口は、年齢の内訳が秘匿された町丁目の分を含みません。そのため年齢別の合計は census_population より小さくなることがあります
     - 1 つの町域に郵便番号が複数あるときは、その町域の値を郵便番号の数で等分しています
-    - 郵便番号の範囲の形は japan_address_code.main.postal_code_area と postal_code（japan_address_code 側の列名は zipcode）で結合してください
+    - 郵便番号の範囲の形は japan_address_code.address.postal_code_areas と postal_code で結合してください
   en: |-
     A table that puts commonly used indicators for each postal code in one row. One row is one postal code.
 
-    - There is no official postal code boundary, so every value is an estimate. Values from the town table (profile.indicators_by_small_area) are apportioned by the share (small_area_share) in japan_address_code.main.postal_code_small_area, summed, and rounded to integers.
+    - There is no official postal code boundary, so every value is an estimate. Values from the town table (profile.indicators_by_small_area) are apportioned by the share (small_area_share) in japan_address_code.address.postal_code_small_areas, summed, and rounded to integers.
     - Columns starting with census_ come from the 2020 Population Census. Store counts are as of the poi import.
     - Population by age group excludes towns whose age breakdown is suppressed, so the age groups can add up to less than census_population.
     - When one town has several postal codes, the town's values are divided equally among them.
-    - To get the shape of a postal code area, join japan_address_code.main.postal_code_area on postal_code (the column is named zipcode on the japan_address_code side).
+    - To get the shape of a postal code area, join japan_address_code.address.postal_code_areas on postal_code.
 sources: [gis, poi, dataset, download]
 columns:
   - name: postal_code

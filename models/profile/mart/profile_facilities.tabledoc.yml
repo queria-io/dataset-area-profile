@@ -26,10 +26,10 @@ columns:
     description: mesh_code の上 4 桁。ファイルはこの単位で分けています
   - name: longitude
     title: 経度
-    description: poi の places.place の位置
+    description: poi の places.places の位置
   - name: latitude
     title: 緯度
-    description: poi の places.place の位置
+    description: poi の places.places の位置
   - name: industry_code
     title: 産業分類
     description: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL

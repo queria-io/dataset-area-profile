@@ -10,24 +10,24 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 
 | 原典 | 使うテーブル |
 | --- | --- |
-| [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area`、`e_stat.census.census_small_area_age`、`e_stat.census.population_mesh_250m`、`e_stat.census.census_municipality_2025`、`e_stat.census.census_municipality_age_2025`、`e_stat.census.census_municipality_daytime_population` |
-| [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.municipality_migration` |
+| [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area_boundaries`、`e_stat.census.population_by_age_and_small_area`、`e_stat.census.population_by_mesh_250m`、`e_stat.census.population_and_households_by_city_2025`、`e_stat.census.population_by_age_and_city_2025`、`e_stat.census.daytime_population_by_city` |
+| [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.movers_by_city_annual` |
 | [練馬区オープンデータ「世帯と人口（町丁目別）」](https://www.city.nerima.tokyo.jp/kusei/tokei/opendata/opendatasite/tokei_kusei/chouchoubetu.html)（練馬区、CC BY 4.0） | `nerima.population.by_town` |
 | [大津市「地域・年齢別人口【町丁別】」](https://data.bodik.jp/dataset/252018_74445)（大津市、CC BY） | `municipal_population.main.population`、`open_data_coverage.main.source` |
-| [住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)（総務省） | `e_stat.resident_registry.population` |
-| [人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)（厚生労働省） | `e_stat.vital_statistics.vital_events` |
-| [地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)（総務省） | `e_stat.local_finance.fiscal_capacity` |
-| [経済センサス‐活動調査](https://www.stat.go.jp/data/e-census/)（総務省・経済産業省、令和3年） | `e_stat.economic_census.establishment_industry` |
-| [医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)（厚生労働省） | `e_stat.medical_facility.municipality_facility` |
-| [日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)（国立社会保障・人口問題研究所） | `ipss.regional_projection.population` |
-| [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.station_passenger` |
-| 店舗・施設（Queria の [poi](https://queria.io/datasets/queria/poi)。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places） | `poi.places.place` |
-| [郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html)（日本郵便）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁）、国勢調査の境界データ（総務省統計局） | `japan_address_code.main.postal_code_area`、`japan_address_code.main.postal_code_small_area` |
-| [国土数値情報](https://nlftp.mlit.go.jp/ksj/)の洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地（国土交通省） | `nlftp.hazard.flood_inundation`、`nlftp.hazard.pluvial_flood_inundation`、`nlftp.hazard.storm_surge_inundation`、`nlftp.hazard.tsunami_inundation`、`nlftp.hazard.landslide_hazard_area`、`nlftp.hazard.steep_slope_hazard_zone`、`nlftp.hazard.landslide_prevention_zone`、`nlftp.hazard.disaster_risk_area`、`nlftp.hazard.large_fill_area`、`nlftp.hazard.low_lying_area` |
-| [都市計画決定GISデータ](https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000087.html)（国土交通省） | `mlit.city_planning.use_districts`、`mlit.city_planning.areas`、`mlit.city_planning.location_optimization` |
-| [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)の地形区分に基づく液状化の発生傾向図（国土交通省） | `reinfolib.disaster.mart_liquefaction_tendency` |
-| [指定緊急避難場所データ](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)（国土地理院） | `gsi.main.emergency_evacuation_site` |
-| [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.small_area` |
+| [住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)（総務省） | `e_stat.resident_registry.population_by_city_annual` |
+| [人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)（厚生労働省） | `e_stat.vital_statistics.vital_events_by_city_annual` |
+| [地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)（総務省） | `e_stat.local_finance.fiscal_capacity_by_city_annual` |
+| [経済センサス‐活動調査](https://www.stat.go.jp/data/e-census/)（総務省・経済産業省、令和3年） | `e_stat.economic_census.establishments_by_industry_and_city` |
+| [医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)（厚生労働省） | `e_stat.medical_facility.medical_facilities_by_city_annual` |
+| [日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)（国立社会保障・人口問題研究所） | `ipss.regional_projection.population_by_city` |
+| [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.passengers_by_station_annual` |
+| 店舗・施設（Queria の [poi](https://queria.io/datasets/queria/poi)。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places） | `poi.places.places` |
+| [郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html)（日本郵便）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁）、国勢調査の境界データ（総務省統計局） | `japan_address_code.address.postal_code_areas`、`japan_address_code.address.postal_code_small_areas` |
+| [国土数値情報](https://nlftp.mlit.go.jp/ksj/)の洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地（国土交通省） | `nlftp.hazard.flood_inundation_areas`、`nlftp.hazard.pluvial_flood_inundation_areas`、`nlftp.hazard.storm_surge_inundation_areas`、`nlftp.hazard.tsunami_inundation_areas`、`nlftp.hazard.landslide_hazard_areas`、`nlftp.hazard.steep_slope_hazard_zones`、`nlftp.hazard.landslide_prevention_zones`、`nlftp.hazard.disaster_risk_areas`、`nlftp.hazard.large_fill_areas`、`nlftp.hazard.low_lying_areas` |
+| [都市計画決定GISデータ](https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000087.html)（国土交通省） | `mlit.city_planning.use_districts`、`mlit.city_planning.areas`、`mlit.city_planning.location_optimization_areas` |
+| [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)の地形区分に基づく液状化の発生傾向図（国土交通省） | `reinfolib.disaster.liquefaction_tendency_by_mesh_250m` |
+| [指定緊急避難場所データ](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)（国土地理院） | `gsi.disaster.emergency_evacuation_sites` |
+| [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.price_by_small_area_annual` |
 
 - 元データの利用規約に従います
 - 店舗の数は Queria の poi（行ごとのライセンスは poi の `registry_license_ids`・`overture_source_licenses`）から数えています
@@ -90,11 +90,11 @@ ORDER BY census_population_density DESC;
 
 ## 作り方と注意
 
-- 1 行は `e_stat.boundary.small_area` の 1 行（9 桁の町丁・字等か、11 桁の内訳）です。`key_code` で国勢調査の小地域集計と結合できます
+- 1 行は `e_stat.boundary.small_area_boundaries` の 1 行（9 桁の町丁・字等か、11 桁の内訳）です。`key_code` で国勢調査の小地域集計と結合できます
 - 年齢 4 区分は国勢調査の小地域集計の値です。秘匿の町丁目は NULL で、人数は合算先の町丁目に含まれます。高齢化率の分母は年齢不詳を除いた 3 区分の合計です
-- 店舗・施設は Queria の poi の `places.place`（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）の位置で町丁目と 250m メッシュに入れます。閉店（`status` が closed）と位置の無い行は数えません。ATM・駐車場などの人のいない設備は poi の別の表にあるので入りません。種類は日本標準産業分類の中分類でまとめ、`profile.facilities` には細分類（4 桁）も持ちます。poi に載っていない店は数えられないので、実際の店舗数より少ない地域があります
+- 店舗・施設は Queria の poi の `places.places`（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）の位置で町丁目と 250m メッシュに入れます。閉店（`status` が closed）と位置の無い行は数えません。ATM・駐車場などの人のいない設備は poi の別の表にあるので入りません。種類は日本標準産業分類の中分類でまとめ、`profile.facilities` には細分類（4 桁）も持ちます。poi に載っていない店は数えられないので、実際の店舗数より少ない地域があります
 - 最寄り駅は町丁目の代表点から直線距離で一番近い駅です。10 km 以内に駅が無い町丁目は NULL です。廃止された駅は含めません。乗降客数は路線ごとに値のある最新の年（直近 3 年まで）の値で、乗り換え駅は路線をまとめた値です
-- 地価は `area_stats.land_price.small_area` の、住宅地・商業地それぞれ値のある最新の年（直近 3 年まで）の値です
+- 地価は `area_stats.land_price.price_by_small_area_annual` の、住宅地・商業地それぞれ値のある最新の年（直近 3 年まで）の値です
 - `_pct_national`・`_pct_prefecture`・`_pct_city` の列は、主な指標（町丁目は人口・人口密度・高齢化率・店舗・施設の数・最寄り駅までの距離・住宅地と商業地の地価、250m メッシュは人口・高齢化率・店舗・施設の数）が、全国・同じ都道府県・同じ市区町村（政令指定都市は区）の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある地域のうち、値が自分より小さいものの割合です。値が NULL の地域は比較の対象に含めません。ただし最寄り駅までの距離は、10 km 以内に駅の無い町丁目もどの駅よりも遠い町丁目として比較の対象に含めます
 - 250m メッシュの市区町村は、メッシュの中心を含む町丁目の市区町村です。中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村にします
 - 時点が列ごとに違います（人口は 2020 年、店舗は取り込み時点、乗降客数と地価はそれぞれの年の列のとおり）
