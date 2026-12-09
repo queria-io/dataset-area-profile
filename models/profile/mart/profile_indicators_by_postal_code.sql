@@ -1,7 +1,5 @@
-{{ config(alias='postal_code') }}
-
 {# 郵便番号ごとの指標。1 行が郵便番号 1 つ (japan_address_code.main.postal_code_area)。
-   公式の郵便番号の区域は無いので、町丁目の値 (profile_small_area) を、郵便番号と小地域の対応の割合
+   公式の郵便番号の区域は無いので、町丁目の値 (profile_indicators_by_small_area) を、郵便番号と小地域の対応の割合
    (postal_code_small_area.small_area_share) で按分して合計する。どの値も推計値 #}
 
 with share as (
@@ -31,12 +29,12 @@ allocated as (
         sum(sa.medical_count * sh.small_area_share) as medical_count,
         sum(sa.education_count * sh.small_area_share) as education_count
     from share sh
-    join {{ ref('profile_small_area') }} sa using (key_code)
+    join {{ ref('profile_indicators_by_small_area') }} sa using (key_code)
     group by sh.zipcode
 )
 
 select
-    a.zipcode,
+    a.zipcode as postal_code,
     a.city_code,
     a.town_count,
     coalesce(v.small_area_count, 0) as small_area_count,

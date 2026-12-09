@@ -23,7 +23,7 @@ columns:
     title: 500m メッシュコード
     description: 2 分の 1 地域メッシュのコード（9 桁）。mesh_code の上 9 桁
     entity: mesh
-  - name: mesh1_code
+  - name: mesh_80km_code
     title: 1 次メッシュコード
     description: mesh_code の上 4 桁。約 80 km 四方で、ファイルはこの単位で分けています
   - name: prefecture_code

@@ -3,14 +3,14 @@ title: 郵便番号カルテ
 description: |-
   郵便番号ごとのよく使う指標を 1 行に並べた表です。1 行が郵便番号 1 つです。
 
-  - 公式の郵便番号の区域は無いので、どの値も推計値です。町丁目の表（profile.small_area）の値を、japan_address_code.main.postal_code_small_area の割合（small_area_share）で按分して合計し、整数に丸めています
+  - 公式の郵便番号の区域は無いので、どの値も推計値です。町丁目の表（profile.indicators_by_small_area）の値を、japan_address_code.main.postal_code_small_area の割合（small_area_share）で按分して合計し、整数に丸めています
   - census_ の列は令和2年国勢調査、店舗は poi の取り込み時点の値です
   - 年齢別の人口は、年齢の内訳が秘匿された町丁目の分を含みません。そのため年齢別の合計は census_population より小さくなることがあります
   - 1 つの町域に郵便番号が複数あるときは、その町域の値を郵便番号の数で等分しています
-  - 郵便番号の範囲の形は japan_address_code.main.postal_code_area と zipcode で結合してください
+  - 郵便番号の範囲の形は japan_address_code.main.postal_code_area と postal_code（japan_address_code 側の列名は zipcode）で結合してください
 sources: [gis, poi, dataset, download]
 columns:
-  - name: zipcode
+  - name: postal_code
     title: 郵便番号
     description: 7 桁
     entity: postal_code

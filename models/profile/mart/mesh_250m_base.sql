@@ -4,8 +4,8 @@
     schema='main',
 ) }}
 
-{# profile_mesh_250m の元になる、災害の列とパーセンタイルを除いた表。公開しない途中の表なので、DuckLake ではなく
-   ビルドの間だけあるメモリ上のデータベースに置く。profile_mesh_250m は Parquet の並びを保つために 1 スレッドで書くので、
+{# profile_indicators_by_mesh_250m の元になる、災害の列とパーセンタイルを除いた表。公開しない途中の表なので、DuckLake ではなく
+   ビルドの間だけあるメモリ上のデータベースに置く。profile_indicators_by_mesh_250m は Parquet の並びを保つために 1 スレッドで書くので、
    重い計算はここと mesh_250m_hazard で先に済ませる。
 
    250m メッシュ (4 分の 1 地域メッシュ) ごとのよく使う指標を 1 行に並べた表。1 行が、令和2年国勢調査の
@@ -89,7 +89,7 @@ profile as materialized (
         substr(m.mesh_code, 1, 8) as mesh_1km_code,
         -- 500m メッシュ (2 分の 1 地域メッシュ) は 250m メッシュの上 9 桁
         substr(m.mesh_code, 1, 9) as mesh_500m_code,
-        substr(m.mesh_code, 1, 4) as mesh1_code,
+        substr(m.mesh_code, 1, 4) as mesh_80km_code,
         -- メッシュの中心。南西端は緯度 1 次 40 分・2 次 5 分・3 次 30 秒・500m 15 秒・250m 7.5 秒、
         -- 経度 1 次 1 度・2 次 7 分 30 秒・3 次 45 秒・500m 22.5 秒・250m 11.25 秒。
         -- 500m・250m の位置は 1=南西 2=南東 3=北西 4=北東
@@ -210,10 +210,10 @@ with_area as (
         p.mesh_code,
         p.mesh_1km_code,
         p.mesh_500m_code,
-        p.mesh1_code,
+        p.mesh_80km_code,
         a.prefecture_code,
         a.city_code,
-        p.* exclude (mesh_code, mesh_1km_code, mesh_500m_code, mesh1_code)
+        p.* exclude (mesh_code, mesh_1km_code, mesh_500m_code, mesh_80km_code)
     from profile p
     left join mesh_area a using (mesh_code)
 )

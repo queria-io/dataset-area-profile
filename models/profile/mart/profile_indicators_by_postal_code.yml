@@ -1,9 +1,9 @@
 version: 2
 
 models:
-  - name: profile_postal_code
+  - name: profile_indicators_by_postal_code
     columns:
-      - name: zipcode
+      - name: postal_code
         data_tests: [unique, not_null]
       - name: city_code
       - name: town_count

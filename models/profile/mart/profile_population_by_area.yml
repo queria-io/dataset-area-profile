@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: profile_population_history
+  - name: profile_population_by_area
     columns:
       - name: area_level
         data_tests:

@@ -1,5 +1,3 @@
-{{ config(alias='population_history') }}
-
 {# 人口と世帯数の推移。1 行が地域・出典・時点の 1 組 (縦長)。
    出典 (source) ごとに別の系列として持ち、国勢調査と住民基本台帳を 1 本の系列に混ぜない。
    国勢調査は 5 年ごとに住んでいる人を数え (10 月 1 日)、住民基本台帳は住民票の登録を数える (毎年の調査期日) ので、
@@ -38,7 +36,7 @@ registry_city as (
       and population_total is not null
 ),
 
--- 住民基本台帳に行の無い親の市 (特別区部 13100) は、調査期日ごとに区を足す。profile.city と同じ
+-- 住民基本台帳に行の無い親の市 (特別区部 13100) は、調査期日ごとに区を足す。profile.indicators_by_city と同じ
 ward as (
     select area as city_code, parent_area as parent_code
     from {{ ref('stg_e_stat_census_municipality_2025') }}

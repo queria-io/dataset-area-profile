@@ -37,14 +37,14 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 
 | テーブル | 内容 |
 | --- | --- |
-| `profile.small_area` | 町丁目ごとの指標。1 行が国勢調査の小地域 1 つ |
-| `profile.city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
-| `profile.population_history` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
-| `profile.mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
-| `profile.postal_code` | 郵便番号ごとの人口・世帯・年齢と店舗の種類別の数。1 行が郵便番号 1 つ。町丁目の値を郵便番号の範囲へ按分した推計値 |
-| `profile.mesh_250m_facility` | 店舗・施設の位置を 250m メッシュの順に並べた表。1 行が店舗・施設 1 件 |
-| `profile.mesh_250m_city` | 市区町村ごとの 250m メッシュの一覧。1 行が市区町村とメッシュの組 1 つ（メッシュの中心が入る町丁目の市区町村。政令指定都市の区と特別区は親の市・特別区部の行も持つ） |
-| `profile.industry` | 業種（日本標準産業分類の中分類と細分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計。1 行が中分類か細分類 1 つ |
+| `profile.indicators_by_small_area` | 町丁目ごとの指標。1 行が国勢調査の小地域 1 つ |
+| `profile.indicators_by_city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
+| `profile.population_by_area` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
+| `profile.indicators_by_mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
+| `profile.indicators_by_postal_code` | 郵便番号ごとの人口・世帯・年齢と店舗の種類別の数。1 行が郵便番号 1 つ。町丁目の値を郵便番号の範囲へ按分した推計値 |
+| `profile.facilities` | 店舗・施設の位置を 250m メッシュの順に並べた表。1 行が店舗・施設 1 件 |
+| `profile.mesh_250m_by_city` | 市区町村ごとの 250m メッシュの一覧。1 行が市区町村とメッシュの組 1 つ（メッシュの中心が入る町丁目の市区町村。政令指定都市の区と特別区は親の市・特別区部の行も持つ） |
+| `profile.indicators_by_industry` | 業種（日本標準産業分類の中分類と細分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計。1 行が中分類か細分類 1 つ |
 
 ## 使い方
 
@@ -53,7 +53,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 ```sql
 SELECT area_name, census_population, census_aged_65_over_rate, food_count,
        nearest_station_name, nearest_station_distance_m
-FROM area_profile.profile.small_area
+FROM area_profile.profile.indicators_by_small_area
 WHERE city_code = '08220'
 ORDER BY census_population DESC;
 ```
@@ -61,9 +61,9 @@ ORDER BY census_population DESC;
 茨城県の市町村を将来推計人口の増減率の順に、財政力指数と並べる:
 
 ```sql
-SELECT city_name, census_population, registry_population, census_aged_65_over_rate,
+SELECT city_and_county, census_population, registry_population, census_aged_65_over_rate,
        projected_change_rate_2050, fiscal_capacity_index
-FROM area_profile.profile.city
+FROM area_profile.profile.indicators_by_city
 WHERE prefecture_code = '08' AND area_level <> 'ward'
 ORDER BY projected_change_rate_2050;
 ```
@@ -72,7 +72,7 @@ ORDER BY projected_change_rate_2050;
 
 ```sql
 SELECT source, reference_date, population
-FROM area_profile.profile.population_history
+FROM area_profile.profile.population_by_area
 WHERE area_level = 'city' AND area_code = '08220'
 ORDER BY source, reference_date;
 ```
@@ -83,7 +83,7 @@ ORDER BY source, reference_date;
 SELECT area_name, census_population_density,
        census_population_density_pct_national, census_population_density_pct_prefecture,
        census_population_density_pct_city
-FROM area_profile.profile.small_area
+FROM area_profile.profile.indicators_by_small_area
 WHERE city_code = '08220'
 ORDER BY census_population_density DESC;
 ```
@@ -92,20 +92,20 @@ ORDER BY census_population_density DESC;
 
 - 1 行は `e_stat.boundary.small_area` の 1 行（9 桁の町丁・字等か、11 桁の内訳）です。`key_code` で国勢調査の小地域集計と結合できます
 - 年齢 4 区分は国勢調査の小地域集計の値です。秘匿の町丁目は NULL で、人数は合算先の町丁目に含まれます。高齢化率の分母は年齢不詳を除いた 3 区分の合計です
-- 店舗・施設は Queria の poi の `places.place`（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）の位置で町丁目と 250m メッシュに入れます。閉店（`status` が closed）と位置の無い行は数えません。ATM・駐車場などの人のいない設備は poi の別の表にあるので入りません。種類は日本標準産業分類の中分類でまとめ、`profile.mesh_250m_facility` には細分類（4 桁）も持ちます。poi に載っていない店は数えられないので、実際の店舗数より少ない地域があります
+- 店舗・施設は Queria の poi の `places.place`（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）の位置で町丁目と 250m メッシュに入れます。閉店（`status` が closed）と位置の無い行は数えません。ATM・駐車場などの人のいない設備は poi の別の表にあるので入りません。種類は日本標準産業分類の中分類でまとめ、`profile.facilities` には細分類（4 桁）も持ちます。poi に載っていない店は数えられないので、実際の店舗数より少ない地域があります
 - 最寄り駅は町丁目の代表点から直線距離で一番近い駅です。10 km 以内に駅が無い町丁目は NULL です。廃止された駅は含めません。乗降客数は路線ごとに値のある最新の年（直近 3 年まで）の値で、乗り換え駅は路線をまとめた値です
 - 地価は `area_stats.land_price.small_area` の、住宅地・商業地それぞれ値のある最新の年（直近 3 年まで）の値です
 - `_pct_national`・`_pct_prefecture`・`_pct_city` の列は、主な指標（町丁目は人口・人口密度・高齢化率・店舗・施設の数・最寄り駅までの距離・住宅地と商業地の地価、250m メッシュは人口・高齢化率・店舗・施設の数）が、全国・同じ都道府県・同じ市区町村（政令指定都市は区）の中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のある地域のうち、値が自分より小さいものの割合です。値が NULL の地域は比較の対象に含めません。ただし最寄り駅までの距離は、10 km 以内に駅の無い町丁目もどの駅よりも遠い町丁目として比較の対象に含めます
 - 250m メッシュの市区町村は、メッシュの中心を含む町丁目の市区町村です。中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村にします
 - 時点が列ごとに違います（人口は 2020 年、店舗は取り込み時点、乗降客数と地価はそれぞれの年の列のとおり）
-- `profile.mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます。店舗・施設だけがあるメッシュは `census_` の列と `is_suppressed`・`is_merged` が NULL です
-- `profile.industry` は、地域の 1 店あたりの人口を全国と比べるときの基準です。店舗・施設の数は `profile.mesh_250m_facility`、人口と世帯数は `profile.mesh_250m` と同じ数え方です。中分類と細分類の行があり、中分類の名称は `reference/industry.csv`（日本標準産業分類）、細分類の名称は poi の `industry_detail_name` から付けます
-- 範囲の店舗・施設は、範囲に丸ごと入るメッシュは `profile.mesh_250m` の件数を使い、範囲の端のメッシュだけ `profile.mesh_250m_facility` の点が範囲に入るかを確認して数えます
+- `profile.indicators_by_mesh_250m` の人口と世帯は国勢調査の 250m メッシュ統計の公表値です。範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、人数は近くの合算のメッシュ（`is_merged`）の内訳に含まれます。店舗・施設だけがあるメッシュは `census_` の列と `is_suppressed`・`is_merged` が NULL です
+- `profile.indicators_by_industry` は、地域の 1 店あたりの人口を全国と比べるときの基準です。店舗・施設の数は `profile.facilities`、人口と世帯数は `profile.indicators_by_mesh_250m` と同じ数え方です。中分類と細分類の行があり、中分類の名称は `reference/industry.csv`（日本標準産業分類）、細分類の名称は poi の `industry_detail_name` から付けます
+- 範囲の店舗・施設は、範囲に丸ごと入るメッシュは `profile.indicators_by_mesh_250m` の件数を使い、範囲の端のメッシュだけ `profile.facilities` の点が範囲に入るかを確認して数えます
 - 町丁目と 250m メッシュの災害と都市計画の列は、町丁目の境界・メッシュの四角形と区域の重なりから求めます。割合（`_share`）は面積のうち区域に入る割合（0〜1）、浸水深は範囲の面積の 1% 以上にかかる一番深い区分の下限と上限（端がかすっただけの区域は数えません）、用途地域と区域区分は一番広いもの、避難場所までの距離は町丁目の代表点・メッシュの中心からの直線距離です
 - 元のデータは提供元がオープンデータにした地域だけを収録しています。収録していない地域の列は NULL（判定しない）で、収録していて区域にかからなければ 0 か区域の外のコード（0）です。収録しているかは、内水・用途地域・区域区分・立地適正化計画は市区町村、高潮・津波・土砂災害の各区域・災害危険区域は都道府県の単位で決めます。洪水・大規模盛土・凹地・液状化・避難場所は全国を収録とみなします。洪水・大規模盛土・凹地の割合は NULL になりません（想定を作っていない中小河川の周りも洪水は 0 です）。液状化は評価していない場所（海・河道など）だけの範囲、避難場所までの距離は 10 km 以内に避難場所が無い範囲で NULL です
 - 区域の範囲は概ねの位置で、不動産の重要事項説明や建築確認申請の根拠には使えません
 
-市区町村の表（`profile.city`）:
+市区町村の表（`profile.indicators_by_city`）:
 
 - 行は令和7年国勢調査の市・町村・政令指定都市の区・特別区と特別区部（13100）です。`area_level` が ward の行は親の市（`parent_city_code`）の内訳なので、市と一緒に合計すると二重に数えます。日本全域を 1 回ずつ覆うのは city と town_village の組です
 - 人口・世帯・年齢 4 区分は令和7年国勢調査、昼間人口は令和2年国勢調査、事業所は令和3年経済センサス‐活動調査です。転入超過数・出生数と死亡数・財政力指数・医療施設は、それぞれ最新の年の値で、年は `*_year` の列にあります
@@ -118,4 +118,4 @@ ORDER BY census_population_density DESC;
 
 ## ファイルの分け方
 
-DuckLake のカタログを読まずに Parquet を直接読んでキーで 1 行を引けるよう、表は毎回まるごと作り直し、行グループを 2,048 行にしています。町丁目の表は都道府県コード（`prefecture_code`）ごとのファイルに、250m メッシュの表は 1 次メッシュコード（`mesh1_code`）ごとのファイルに分けています。
+DuckLake のカタログを読まずに Parquet を直接読んでキーで 1 行を引けるよう、表は毎回まるごと作り直し、行グループを 2,048 行にしています。町丁目の表は都道府県コード（`prefecture_code`）ごとのファイルに、250m メッシュの表は 1 次メッシュコード（`mesh_80km_code`）ごとのファイルに分けています。

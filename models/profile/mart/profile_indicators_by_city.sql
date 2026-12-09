@@ -1,5 +1,3 @@
-{{ config(alias='city') }}
-
 {# 市区町村ごとのよく使う指標を 1 行に並べた表。1 行が令和7年国勢調査の市区町村 1 つ。
    市・町村に加えて、政令指定都市の区と東京都の特別区、特別区部 (13100) の行もある。
    元の統計は表ごとに粒度と時点が違うので、値ごとに年の列を持つ。
@@ -148,7 +146,7 @@ facility_row as (
         sum(shopping_count) as shopping_count,
         sum(medical_count) as medical_count,
         sum(education_count) as education_count
-    from {{ ref('profile_small_area') }}
+    from {{ ref('profile_indicators_by_small_area') }}
     group by city_code
 ),
 
@@ -167,10 +165,10 @@ facility as (
 select
     c.city_code,
     -- 特別区部は全国地方公共団体コードを持たない
-    case when c.city_code <> '13100' then {{ local_government_code('c.city_code') }} end as lg_code,
+    case when c.city_code <> '13100' then {{ local_government_code('c.city_code') }} end as local_government_code,
     left(c.city_code, 2) as prefecture_code,
-    p.prefecture_name,
-    c.city_name,
+    p.prefecture_name as prefecture,
+    c.city_name as city_and_county,
     c.area_level,
     case when c.area_level = 'ward' then c.parent_area end as parent_city_code,
     c.area_km2,
