@@ -1,5 +1,3 @@
-{{ config(alias='small_area') }}
-
 {# 町丁目ごとのよく使う指標を 1 行に並べた表。1 行が国勢調査の小地域 (e_stat.boundary.small_area) 1 つ。
    元のデータセットは縦長 (区分 × 値) や地点 1 件 1 行で持っているので、町丁目どうしを比べたり
    地図で塗ったりするときに 1 回で引けるよう、よく使う数字だけを写して横に並べる。
@@ -9,9 +7,9 @@ with small_area as materialized (
     select
         key_code,
         prefecture_code,
-        prefecture_name,
+        prefecture_name as prefecture,
         prefecture_code || city_code as city_code,
-        city_name,
+        city_name as city_and_county,
         area_name,
         x_code as longitude,
         y_code as latitude,
@@ -158,9 +156,9 @@ profile as (
     select
         s.key_code,
         s.prefecture_code,
-        s.prefecture_name,
+        s.prefecture,
         s.city_code,
-        s.city_name,
+        s.city_and_county,
         s.area_name,
         round(s.area_m2 / 1e6, 3) as area_km2,
         -- 人口と世帯は出典が分かるよう census_ を付ける (国勢調査)
@@ -188,9 +186,9 @@ profile as (
         ns.passenger_count as nearest_station_passenger_count,
         ns.passenger_year as station_passenger_year,
         lp.residential_price_year,
-        lp.residential_price_median,
+        lp.residential_price_median as residential_price_median_yen_per_m2,
         lp.commercial_price_year,
-        lp.commercial_price_median
+        lp.commercial_price_median as commercial_price_median_yen_per_m2
     from small_area s
     left join age a on a.key_code = s.key_code and not a.is_suppressed
     left join registry r on r.key_code = s.key_code
@@ -217,8 +215,8 @@ select
         'census_aged_65_over_rate',
         'facility_count',
         'nearest_station_distance_m',
-        'residential_price_median',
-        'commercial_price_median',
+        'residential_price_median_yen_per_m2',
+        'commercial_price_median_yen_per_m2',
     ], rank_by={
         'nearest_station_distance_m': 'coalesce(nearest_station_distance_m, 2147483647)',
     }) }}

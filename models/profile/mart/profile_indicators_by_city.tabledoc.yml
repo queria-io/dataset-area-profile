@@ -13,16 +13,16 @@ columns:
     title: 市区町村コード
     description: 5 桁の標準地域コード。e_stat の市区町村の表の area と同じ
     entity: city
-  - name: lg_code
+  - name: local_government_code
     title: 全国地方公共団体コード
     description: 検査数字付きの 6 桁。特別区部は NULL
     entity: city
   - name: prefecture_code
     title: 都道府県コード
     entity: prefecture
-  - name: prefecture_name
+  - name: prefecture
     title: 都道府県名
-  - name: city_name
+  - name: city_and_county
     title: 市区町村名
     description: 政令指定都市の区は市名を含む（横浜市鶴見区）
   - name: area_level
@@ -120,7 +120,7 @@ columns:
     title: 医療施設の年
   - name: facility_count
     title: 店舗・施設の数
-    description: profile.small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
+    description: profile.indicators_by_small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
   - name: food_count
     title: 飲食店の数
   - name: grocery_count

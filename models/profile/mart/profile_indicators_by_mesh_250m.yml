@@ -1,41 +1,68 @@
 version: 2
 
 models:
-  - name: profile_small_area
+  - name: profile_indicators_by_mesh_250m
     columns:
-      - name: key_code
+      - name: mesh_code
         data_tests: [unique, not_null]
+      - name: mesh_1km_code
+      - name: mesh_500m_code
+      - name: mesh_80km_code
       - name: prefecture_code
-      - name: prefecture_name
       - name: city_code
-      - name: city_name
-      - name: area_name
-      - name: area_km2
+      - name: latitude
+      - name: longitude
       - name: census_population
-      - name: census_households
-      - name: census_population_density
+        # 国勢調査のメッシュ (is_suppressed が入る行) には人口総数が必ずある
+        data_tests:
+          - not_null:
+              config:
+                where: "is_suppressed is not null"
+      - name: census_population_male
+      - name: census_population_female
       - name: census_population_under_15
+      - name: census_population_under_15_male
+      - name: census_population_under_15_female
       - name: census_population_15_64
+      - name: census_population_15_64_male
+      - name: census_population_15_64_female
       - name: census_population_65_over
+      - name: census_population_65_over_male
+      - name: census_population_65_over_female
       - name: census_population_75_over
+      - name: census_population_75_over_male
+      - name: census_population_75_over_female
+      - name: census_population_85_over
+      - name: census_population_85_over_male
+      - name: census_population_85_over_female
+      - name: census_population_95_over
+      - name: census_population_95_over_male
+      - name: census_population_95_over_female
+      - name: census_foreign_population
+      - name: census_households
+      - name: census_general_households
+      - name: census_households_1_person
+      - name: census_households_2_person
+      - name: census_households_3_person
+      - name: census_households_4_person
+      - name: census_households_5_person
+      - name: census_households_6_person
+      - name: census_households_7_over_person
+      - name: census_nuclear_family_households
+      - name: census_households_with_under_6
+      - name: census_households_with_65_over
+      - name: census_elderly_single_households
+      - name: census_elderly_couple_households
       - name: census_aged_65_over_rate
-      - name: registry_population
-      - name: registry_households
-      - name: registry_date
+      - name: is_suppressed
+      - name: is_merged
       - name: facility_count
+        data_tests: [not_null]
       - name: food_count
       - name: grocery_count
       - name: shopping_count
       - name: medical_count
       - name: education_count
-      - name: nearest_station_name
-      - name: nearest_station_distance_m
-      - name: nearest_station_passenger_count
-      - name: station_passenger_year
-      - name: residential_price_year
-      - name: residential_price_median
-      - name: commercial_price_year
-      - name: commercial_price_median
       - name: flood_depth_min_m
       - name: flood_depth_max_m
       - name: flood_share
@@ -71,21 +98,9 @@ models:
       - name: census_population_pct_national
       - name: census_population_pct_prefecture
       - name: census_population_pct_city
-      - name: census_population_density_pct_national
-      - name: census_population_density_pct_prefecture
-      - name: census_population_density_pct_city
       - name: census_aged_65_over_rate_pct_national
       - name: census_aged_65_over_rate_pct_prefecture
       - name: census_aged_65_over_rate_pct_city
       - name: facility_count_pct_national
       - name: facility_count_pct_prefecture
       - name: facility_count_pct_city
-      - name: nearest_station_distance_m_pct_national
-      - name: nearest_station_distance_m_pct_prefecture
-      - name: nearest_station_distance_m_pct_city
-      - name: residential_price_median_pct_national
-      - name: residential_price_median_pct_prefecture
-      - name: residential_price_median_pct_city
-      - name: commercial_price_median_pct_national
-      - name: commercial_price_median_pct_prefecture
-      - name: commercial_price_median_pct_city

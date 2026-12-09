@@ -6,6 +6,10 @@ profile: "area_profile"
 model-paths: ["models"]
 macro-paths: ["macros", "shared/macros"]
 
+vars:
+  # 公開名からスキーマ名・データセット名・mart_ を外す (shared/macros/generate_alias_name.sql)
+  public_names: true
+
 clean-targets:
   - "target"
   - "dbt_packages"
@@ -36,7 +40,7 @@ models:
       # 分けて書くテーブルは 1 スレッドで書き、書き出しの区切りを行グループの倍数にして、key_code の並びを保つ。
       # モデルは models/profile/mart/ にあるので、設定も mart の下に書く (profile の直下に書くと効かない)
       mart:
-        profile_small_area:
+        profile_indicators_by_small_area:
           +partitioned_by: prefecture_code
           +pre-hook:
             - "SET threads = 1"
@@ -44,16 +48,16 @@ models:
           +post-hook:
             - "RESET threads"
             - "RESET partitioned_write_flush_threshold"
-        profile_mesh_250m:
-          +partitioned_by: mesh1_code
+        profile_indicators_by_mesh_250m:
+          +partitioned_by: mesh_80km_code
           +pre-hook:
             - "SET threads = 1"
             - "SET partitioned_write_flush_threshold = 491520"
           +post-hook:
             - "RESET threads"
             - "RESET partitioned_write_flush_threshold"
-        profile_mesh_250m_facility:
-          +partitioned_by: mesh1_code
+        profile_facilities:
+          +partitioned_by: mesh_80km_code
           +pre-hook:
             - "SET threads = 1"
             - "SET partitioned_write_flush_threshold = 491520"

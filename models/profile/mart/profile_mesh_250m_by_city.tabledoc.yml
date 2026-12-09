@@ -6,15 +6,15 @@ description: |-
   - メッシュの中心が入る町丁目（国勢調査の小地域、令和2年の境界）の市区町村に、メッシュをまるごと入れます。市区町村の境にかかるメッシュは、中心のある側の市区町村だけに入ります（区は区、親の市は親の市にそれぞれ 1 つ）
   - 政令指定都市の区と東京都の特別区のメッシュは、親の市と特別区部（13100）の行も持ちます
   - 中心が海や湖の上にあってどの町丁目にも入らないメッシュは、メッシュと重なる面積の一番大きい町丁目の市区町村に入れます。どの町丁目とも重ならないメッシュは入りません
-  - profile.mesh_250m に行のある（人か店舗・施設のある）メッシュだけを並べます
+  - profile.indicators_by_mesh_250m に行のある（人か店舗・施設のある）メッシュだけを並べます
   - city_code の順に並べています。市区町村コードから、その市区町村のメッシュを引くときに使います
 sources: [gis]
 columns:
   - name: city_code
     title: 市区町村コード
-    description: 5 桁の標準地域コード。profile.city の city_code と同じ
+    description: 5 桁の標準地域コード。profile.indicators_by_city の city_code と同じ
     entity: city
   - name: mesh_code
     title: 250m メッシュコード
-    description: 4 分の 1 地域メッシュのコード（10 桁）。profile.mesh_250m の mesh_code と同じ
+    description: 4 分の 1 地域メッシュのコード（10 桁）。profile.indicators_by_mesh_250m の mesh_code と同じ
     entity: mesh
