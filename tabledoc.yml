@@ -1,10 +1,17 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: area_profile
-title: 地域カルテ
-description: |-
-  町丁目・市区町村・郵便番号・250m メッシュごとのよく使う指標（人口・年齢構成・昼間人口・将来推計人口・財政力指数・事業所・医療施設・店舗数・最寄り駅・地価・災害の想定区域・用途地域・避難場所までの距離）を、1 行に並べたデータセットです。地域どうしを比べたり、地図で塗ったりするときに 1 つの表で引けます。
+title:
+  ja: 地域カルテ
+  en: Area profile
+description:
+  ja: |-
+    町丁目・市区町村・郵便番号・250m メッシュごとのよく使う指標（人口・年齢構成・昼間人口・将来推計人口・財政力指数・事業所・医療施設・店舗数・最寄り駅・地価・災害の想定区域・用途地域・避難場所までの距離）を、1 行に並べたデータセットです。地域どうしを比べたり、地図で塗ったりするときに 1 つの表で引けます。
 
-  出典：「国勢調査」（総務省統計局、令和2年・令和7年）、「住民基本台帳人口移動報告」（総務省統計局）、「住民基本台帳に基づく人口、人口動態及び世帯数調査」（総務省）、「人口動態統計」「医療施設調査」（厚生労働省）、「地方財政状況調査」（総務省）、「経済センサス‐活動調査」（総務省・経済産業省、令和3年）、「日本の地域別将来推計人口（令和5年推計）」（国立社会保障・人口問題研究所）、「国土数値情報（駅別乗降客数・洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地）」「都市計画決定GISデータ」（国土交通省）、「指定緊急避難場所データ」（国土地理院）、店舗・施設（Queria の poi。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation の Places）、「不動産情報ライブラリ」（国土交通省）、「アドレス・ベース・レジストリ」（デジタル庁）、「郵便番号データ」（日本郵便）、練馬区オープンデータ（CC BY 4.0）、大津市「地域・年齢別人口【町丁別】」（CC BY）。Queria が加工したものです。
+    出典：「国勢調査」（総務省統計局、令和2年・令和7年）、「住民基本台帳人口移動報告」（総務省統計局）、「住民基本台帳に基づく人口、人口動態及び世帯数調査」（総務省）、「人口動態統計」「医療施設調査」（厚生労働省）、「地方財政状況調査」（総務省）、「経済センサス‐活動調査」（総務省・経済産業省、令和3年）、「日本の地域別将来推計人口（令和5年推計）」（国立社会保障・人口問題研究所）、「国土数値情報（駅別乗降客数・洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地）」「都市計画決定GISデータ」（国土交通省）、「指定緊急避難場所データ」（国土地理院）、店舗・施設（Queria の poi。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation の Places）、「不動産情報ライブラリ」（国土交通省）、「アドレス・ベース・レジストリ」（デジタル庁）、「郵便番号データ」（日本郵便）、練馬区オープンデータ（CC BY 4.0）、大津市「地域・年齢別人口【町丁別】」（CC BY）。Queria が加工したものです。
+  en: |-
+    A dataset that puts commonly used indicators for each town (chome), municipality, postal code, and 250 m mesh in one row: population, age composition, daytime population, projected population, fiscal strength index, establishments, medical facilities, number of stores, nearest station, land prices, disaster hazard areas, zoning, and distance to evacuation sites. One table lets you compare areas or color a map.
+
+    Source: "Population Census" (Statistics Bureau of Japan, Ministry of Internal Affairs and Communications, 2020 and 2025), "Report on Internal Migration in Japan Derived from the Basic Resident Registers" (Statistics Bureau of Japan), "Population, Demographics and Households Based on the Basic Resident Registers" (Ministry of Internal Affairs and Communications), "Vital Statistics" and "Survey of Medical Institutions" (Ministry of Health, Labour and Welfare), "Survey on Local Government Finance" (Ministry of Internal Affairs and Communications), "Economic Census for Business Activity" (Ministry of Internal Affairs and Communications and Ministry of Economy, Trade and Industry, 2021), "Regional Population Projections for Japan (2023 Projections)" (National Institute of Population and Social Security Research), "National Land Numerical Information (station passenger traffic, flood inundation hazard areas, inland flood inundation hazard areas, storm surge inundation hazard areas, tsunami inundation hazard, sediment disaster hazard areas, steep slope failure hazard areas, landslide prevention areas, disaster hazard areas, large-scale fill areas, depressions)" and "City Planning Decision GIS Data" (Ministry of Land, Infrastructure, Transport and Tourism), "Designated Emergency Evacuation Sites Data" (Geospatial Information Authority of Japan), stores and facilities (Queria's poi: business license registers of local governments, public facility lists, AllThePlaces, and Places from the Overture Maps Foundation), "Real Estate Information Library" (Ministry of Land, Infrastructure, Transport and Tourism), "Address Base Registry" (Digital Agency), "Postal Code Data" (Japan Post), Nerima City open data (CC BY 4.0), and "Population by Area and Age (by Town)" from Otsu City (CC BY). Processed by Queria.
 image: cover.png
 topics:
   - 地域

@@ -1,13 +1,24 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 市区町村の 250m メッシュ
-description: |-
-  市区町村ごとに、その中の 250m メッシュ（4 分の 1 地域メッシュ）を並べた表です。1 行が市区町村とメッシュの組 1 つです。
+title:
+  ja: 市区町村の 250m メッシュ
+  en: 250 m meshes by municipality
+description:
+  ja: |-
+    市区町村ごとに、その中の 250m メッシュ（4 分の 1 地域メッシュ）を並べたテーブルです。1 行が市区町村とメッシュの組 1 つです。
 
-  - メッシュの中心が入る町丁目（国勢調査の小地域、令和2年の境界）の市区町村に、メッシュをまるごと入れます。市区町村の境にかかるメッシュは、中心のある側の市区町村だけに入ります（区は区、親の市は親の市にそれぞれ 1 つ）
-  - 政令指定都市の区と東京都の特別区のメッシュは、親の市と特別区部（13100）の行も持ちます
-  - 中心が海や湖の上にあってどの町丁目にも入らないメッシュは、メッシュと重なる面積の一番大きい町丁目の市区町村に入れます。どの町丁目とも重ならないメッシュは入りません
-  - profile.indicators_by_mesh_250m に行のある（人か店舗・施設のある）メッシュだけを並べます
-  - city_code の順に並べています。市区町村コードから、その市区町村のメッシュを引くときに使います
+    - メッシュの中心が入る町丁目（国勢調査の小地域、令和2年の境界）の市区町村に、メッシュをまるごと入れます。市区町村の境にかかるメッシュは、中心のある側の市区町村だけに入ります（区は区、親の市は親の市にそれぞれ 1 つ）
+    - 政令指定都市の区と東京都の特別区のメッシュは、親の市と特別区部（13100）の行も持ちます
+    - 中心が海や湖の上にあってどの町丁目にも入らないメッシュは、メッシュと重なる面積の一番大きい町丁目の市区町村に入れます。どの町丁目とも重ならないメッシュは入りません
+    - profile.indicators_by_mesh_250m に行のある（人か店舗・施設のある）メッシュだけを並べます
+    - city_code の順に並べています。市区町村コードから、その市区町村のメッシュを引くときに使います
+  en: |-
+    A table that lists the 250 m meshes (quarter-size standard grid squares) in each municipality. One row is one pair of a municipality and a mesh.
+
+    - A mesh belongs entirely to the municipality of the town (a census small area, 2020 boundaries) that contains the mesh center. A mesh that crosses a municipal boundary appears only under the municipality that contains its center (a ward for a ward, the parent city for the parent city).
+    - Meshes in wards of designated cities and in the special wards of Tokyo also have rows under the parent city and under the special wards area (13100).
+    - A mesh whose center is over the sea or a lake and falls in no town is assigned to the municipality of the town that overlaps it by the largest area. A mesh that overlaps no town is excluded.
+    - The table lists only the meshes that have a row in profile.indicators_by_mesh_250m (meshes with people, stores, or facilities).
+    - Rows are sorted by city_code, so you can look up the meshes of a municipality from its municipality code.
 sources: [gis]
 columns:
   - name: city_code
