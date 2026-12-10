@@ -2,6 +2,7 @@
    ビルドの間だけあるメモリ上のデータベースに表として置く #}
 {{ config(materialized='table', database='memory', schema='main') }}
 
+select * from (
 {# 町丁目と 250m メッシュに重ねる災害と都市計画の区域。元の表ごとに形をそろえ、1 つの表にする。
    layer が列の名前の元。浸水の区域は浸水深の区分の下限と上限 (m)、用途地域・区域区分・液状化は区分のコード、
    用途地域は指定容積率と建ぺい率も持つ。列の決め方は README の「作り方と注意」 #}
@@ -78,3 +79,6 @@ select
     null, null, null, null, null, geometry
 from {{ ref('stg_mlit_city_planning_location_optimization') }}
 where layer = 'ritteki' and type_code in (31, 32)
+)
+-- skip_hazard が true のときは区域も範囲も読まず、災害と都市計画の列を空にする (重い計算と区域の読み込みを飛ばす)
+{% if var('skip_hazard', false) %}where false{% endif %}

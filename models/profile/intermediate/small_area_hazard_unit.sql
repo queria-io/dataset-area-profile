@@ -14,3 +14,5 @@ select
 from {{ ref('stg_e_stat_small_area') }}
 where length(key_code) in (9, 11)
   and geometry is not null
+  -- skip_hazard が true のときは区域も範囲も読まず、災害と都市計画の列を空にする (重い計算と区域の読み込みを飛ばす)
+  {% if var('skip_hazard', false) %}and false{% endif %}
