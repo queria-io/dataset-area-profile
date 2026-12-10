@@ -6,30 +6,12 @@
     materialized='table',
     database='memory',
     schema='main',
-    pre_hook=[
-        "SET threads = 2",
-        "SET memory_limit = '6GB'",
-        "SET preserve_insertion_order = false",
-    ],
-    post_hook=[
-        "RESET threads",
-        "RESET memory_limit",
-        "RESET preserve_insertion_order",
-    ],
+    pre_hook=hazard_overlap_hooks('memory.main.mesh_250m_hazard_unit', 'memory.main.mesh_250m_hazard_overlap'),
+    post_hook=hazard_overlap_post_hooks('memory.main.mesh_250m_hazard_overlap'),
 ) }}
 
-with hz_input as (
-    select
-        mesh_code as unit_id,
-        prefecture_code,
-        city_code,
-        longitude,
-        latitude,
-        -- 中心から緯度 3.75 秒 (1/960 度)・経度 5.625 秒 (1/640 度)
-        st_makeenvelope(longitude - 1 / 640.0, latitude - 1 / 960.0, longitude + 1 / 640.0, latitude + 1 / 960.0) as geometry
-    from {{ ref('mesh_250m_base') }}
-),
+-- フックが読む表: {{ ref('hazard_zone') }}
 
-{{ hazard_zoning_ctes('hz_input') }}
+with {{ hazard_zoning_ctes(ref('mesh_250m_hazard_unit'), 'memory.main.mesh_250m_hazard_overlap') }}
 
-{{ hazard_zoning_columns('hz_input') }}
+{{ hazard_zoning_columns() }}
