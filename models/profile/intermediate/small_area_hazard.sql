@@ -30,6 +30,8 @@ with hz_input as (
         geometry
     from {{ ref('stg_e_stat_small_area') }}
     where length(key_code) in (9, 11)
+    -- skip_hazard が true のときは行を渡さず、災害と都市計画の列を空にする（重い計算を飛ばす）
+    {% if var('skip_hazard', false) %}and false{% endif %}
 ),
 
 {{ hazard_zoning_ctes('hz_input') }}

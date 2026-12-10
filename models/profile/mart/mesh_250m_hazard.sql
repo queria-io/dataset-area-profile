@@ -28,6 +28,8 @@ with hz_input as (
         -- 中心から緯度 3.75 秒 (1/960 度)・経度 5.625 秒 (1/640 度)
         st_makeenvelope(longitude - 1 / 640.0, latitude - 1 / 960.0, longitude + 1 / 640.0, latitude + 1 / 960.0) as geometry
     from {{ ref('mesh_250m_base') }}
+    -- skip_hazard が true のときは行を渡さず、災害と都市計画の列を空にする（重い計算を飛ばす）
+    {% if var('skip_hazard', false) %}where false{% endif %}
 ),
 
 {{ hazard_zoning_ctes('hz_input') }}

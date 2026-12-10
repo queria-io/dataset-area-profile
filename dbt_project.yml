@@ -9,6 +9,8 @@ macro-paths: ["macros", "shared/macros"]
 vars:
   # 公開名からスキーマ名・データセット名・mart_ を外す (shared/macros/generate_alias_name.sql)
   public_names: true
+  # 一時的: 災害の想定区域と都市計画の列の計算が CI のメモリに収まらないので、計算を飛ばして列を空のまま公開する。直したら外す
+  skip_hazard: true
 
 clean-targets:
   - "target"
