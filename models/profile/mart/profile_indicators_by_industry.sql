@@ -4,12 +4,18 @@
    メッシュの値を足して割ったものと全国の値を同じ数え方で比較できる #}
 
 with facility as (
-    select industry_code, count(*) as facility_count
+    select
+        industry_code,
+        count(*) filter (where not registry_unlisted) as facility_count,
+        count(*) filter (where registry_unlisted) as registry_unlisted_count
     from {{ ref('profile_facilities') }}
     where industry_code is not null
     group by industry_code
     union all
-    select industry_detail_code, count(*)
+    select
+        industry_detail_code,
+        count(*) filter (where not registry_unlisted),
+        count(*) filter (where registry_unlisted)
     from {{ ref('profile_facilities') }}
     where industry_detail_code is not null
     group by industry_detail_code
@@ -41,6 +47,7 @@ select
     if(length(f.industry_code) = 2, 'middle', 'detail') as industry_level,
     n.industry_name,
     f.facility_count,
+    f.registry_unlisted_count,
     cast(a.population as bigint) as population,
     cast(a.population_under_15 as bigint) as population_under_15,
     cast(a.population_15_64 as bigint) as population_15_64,
