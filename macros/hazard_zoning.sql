@@ -1,5 +1,5 @@
-{# 町丁目・250m メッシュに、災害の想定区域と都市計画の列を付ける。units は
-   unit_id・prefecture_code・city_code・longitude・latitude・geometry を持つ関係 (CTE の名前)。
+{# 町丁目・250m メッシュに、災害の想定区域と都市計画の列を付ける。範囲の表は
+   unit_id・prefecture_code・city_code・longitude・latitude・geometry・unit_area (範囲の面積) を持つ。
    1 行が unit_id 1 つの select を返す。列の決め方は README の「作り方と注意」。
 
    - 割合 (_share) は、範囲の面積のうち区域に入る面積の割合 (0〜1、小数 3 桁)。同じ種類の区域が重なる所は 1 回だけ数える
@@ -7,7 +7,7 @@
    - 区分は、範囲の中で一番広い面積を占めるもの
    - 元のデータが範囲の都道府県・市区町村を収録していなければ NULL (models/profile/mart/hazard_coverage.sql) #}
 
-{% macro hazard_zoning_columns(units) -%}
+{% macro hazard_zoning_columns() -%}
 {% set depth_layers = ['flood', 'pluvial_flood', 'storm_surge', 'tsunami'] %}
 {% set share_layers = [
     'landslide_warning', 'landslide_special_warning', 'steep_slope_hazard_zone',
@@ -57,14 +57,13 @@ left join hz_evacuation ev_tsunami on ev_tsunami.unit_id = u.unit_id and ev_tsun
 if(cv_{{ layer }}.layer is null, null, round(least(coalesce(s_{{ layer }}.area, 0) / u.unit_area, 1), 3))
 {%- endmacro %}
 
-{# hazard_zoning_columns の select が読む CTE。with の中に並べる #}
-{% macro hazard_zoning_ctes(units) -%}
+{# hazard_zoning_columns の select が読む CTE。with の中に並べる。units は範囲の表 (small_area_hazard_unit・mesh_250m_hazard_unit)、
+   overlap は hazard_overlap_hooks が作った重なりの表 #}
+{% macro hazard_zoning_ctes(units, overlap) -%}
 {# 全国を収録とみなす layer #}
 {% set national_layers = ['flood', 'large_fill', 'low_lying', 'liquefaction'] %}
-hz_unit as materialized (
-    select unit_id, prefecture_code, city_code, longitude, latitude, geometry, st_area(geometry) as unit_area
-    from {{ units }}
-    where geometry is not null
+hz_unit as (
+    select * from {{ units }}
 ),
 
 -- 都市計画のデータは政令指定都市を市のコードで持つので、区は親の市のコードでも引く。
@@ -98,60 +97,9 @@ hz_covered as (
     select u.unit_id, unnest({{ national_layers }}) from hz_unit u
 ),
 
--- 区域。都道府県ごとの計算で何度も読むので、一度だけ取り込む
-hz_zone as materialized (
-    select * from {{ ref('hazard_zone') }}
-),
-
--- 範囲と区域の重なりを、範囲の都道府県ごとに分けて計算してまとめる。全国を一度に計算すると、
--- 重なりの形と面積の集計を全国分同時に持つのでメモリが足りなくなる。
--- 48 番目は都道府県の決まらないメッシュ。都道府県ごとの計算は前のものが終わってから始まるので、一度に持つのは 1 都道府県分になる。
--- kind が share は区域の種類ごとの面積 (重なる区域は 1 回だけ数える)、class は浸水深と液状化の区分ごとの面積、
--- code は用途地域・区域区分の区分ごとの面積
+-- 範囲と区域の重なり。都道府県ごとに別の文で計算した表 (hazard_overlap_hooks)
 hz_result as (
-{%- for i in range(1, 49) %}
-    {%- set pref = ('%02d' % i) if i <= 47 else none %}
-    {% if not loop.first %}union all{% endif %}
-    select * from (
-        with piece as materialized (
-            select *
-            from (
-                select
-                    u.unit_id,
-                    z.layer,
-                    z.code,
-                    z.depth_min_m,
-                    z.depth_max_m,
-                    z.floor_area_ratio,
-                    z.building_coverage_ratio,
-                    -- 座標を 1cm ほど (1e-7 度) の格子にそろえる。境界がほぼ重なる区域どうしだと、
-                    -- そろえずに合わせた形を作る計算が TopologyException で止まることがある
-                    st_reduceprecision(st_intersection(u.geometry, z.geometry), 1e-7) as geometry
-                from hz_unit u
-                join hz_zone z on st_intersects(u.geometry, z.geometry)
-                where {% if pref %}u.prefecture_code = '{{ pref }}'{% else %}u.prefecture_code is null{% endif %}
-            )
-            -- 辺で接するだけの所は除く
-            where st_area(geometry) > 0
-        )
-        select
-            'share' as kind, unit_id, layer, null::integer as code, null::double as depth_min_m, null::double as depth_max_m,
-            null::double as floor_area_ratio, null::double as building_coverage_ratio, st_area(st_union_agg(geometry)) as area
-        from piece
-        where layer not in ('liquefaction', 'area_division')
-        group by unit_id, layer
-        union all
-        select 'class', unit_id, layer, code, depth_min_m, depth_max_m, null, null, sum(st_area(geometry))
-        from piece
-        where depth_min_m is not null or layer = 'liquefaction'
-        group by all
-        union all
-        select 'code', unit_id, layer, code, null, null, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry))
-        from piece
-        where layer in ('use_district', 'area_division')
-        group by all
-    )
-{%- endfor %}
+    select * from {{ overlap }}
 ),
 
 hz_share as (
@@ -243,4 +191,76 @@ hz_evacuation as (
     union all
     select * from hz_evacuation_far
 )
+{%- endmacro %}
+
+
+{# 範囲と区域の重なりを、範囲の都道府県ごとに別の文で計算して overlap の表に書くフック (pre_hook に渡す)。
+   1 つのクエリの中で都道府県ごとに分けても、materialized の CTE はクエリが終わるまで解放されないので、
+   全国分の重なりの形を同時に持ってメモリが足りなくなる。文を分けると、一度に持つのは 1 都道府県分になる。
+   48 番目は都道府県の決まらない範囲。
+   kind が share は区域の種類ごとの面積 (重なる区域は 1 回だけ数える)、class は浸水深と液状化の区分ごとの面積、
+   code は用途地域・区域区分の区分ごとの面積。
+   モデルのトランザクションの外で 1 文ずつ確定させる (トランザクションの中だと途中の結果を最後まで持つ) #}
+{% macro hazard_overlap_hooks(units, overlap) -%}
+{%- set hooks = [
+    {'sql': "SET threads = 2", 'transaction': false},
+    {'sql': "SET memory_limit = '6GB'", 'transaction': false},
+    {'sql': "SET preserve_insertion_order = false", 'transaction': false},
+] -%}
+{%- for i in range(1, 49) %}
+    {%- set pref = ('%02d' % i) if i <= 47 else none %}
+    {%- set head = ('create or replace table ' ~ overlap ~ ' as ') if loop.first else ('insert into ' ~ overlap ~ ' ') %}
+    {%- do hooks.append({'sql': head ~ _hazard_overlap_select(units, pref), 'transaction': false}) %}
+{%- endfor %}
+{{ return(hooks) }}
+{%- endmacro %}
+
+{# 重なりの表を消し、設定を戻すフック (post_hook に渡す) #}
+{% macro hazard_overlap_post_hooks(overlap) -%}
+{{ return([
+    {'sql': "drop table if exists " ~ overlap, 'transaction': false},
+    {'sql': "RESET threads", 'transaction': false},
+    {'sql': "RESET memory_limit", 'transaction': false},
+    {'sql': "RESET preserve_insertion_order", 'transaction': false},
+]) }}
+{%- endmacro %}
+
+{% macro _hazard_overlap_select(units, pref) -%}
+with piece as materialized (
+    select *
+    from (
+        select
+            u.unit_id,
+            z.layer,
+            z.code,
+            z.depth_min_m,
+            z.depth_max_m,
+            z.floor_area_ratio,
+            z.building_coverage_ratio,
+            -- 座標を 1cm ほど (1e-7 度) の格子にそろえる。境界がほぼ重なる区域どうしだと、
+            -- そろえずに合わせた形を作る計算が TopologyException で止まることがある
+            st_reduceprecision(st_intersection(u.geometry, z.geometry), 1e-7) as geometry
+        from {{ units }} u
+        join memory.main.hazard_zone z on st_intersects(u.geometry, z.geometry)
+        where {% if pref %}u.prefecture_code = '{{ pref }}'{% else %}u.prefecture_code is null{% endif %}
+    )
+    -- 辺で接するだけの所は除く
+    where st_area(geometry) > 0
+)
+select
+    'share' as kind, unit_id, layer, null::integer as code, null::double as depth_min_m, null::double as depth_max_m,
+    null::double as floor_area_ratio, null::double as building_coverage_ratio, st_area(st_union_agg(geometry)) as area
+from piece
+where layer not in ('liquefaction', 'area_division')
+group by unit_id, layer
+union all
+select 'class', unit_id, layer, code, depth_min_m, depth_max_m, null, null, sum(st_area(geometry))
+from piece
+where depth_min_m is not null or layer = 'liquefaction'
+group by all
+union all
+select 'code', unit_id, layer, code, null, null, floor_area_ratio, building_coverage_ratio, st_area(st_union_agg(geometry))
+from piece
+where layer in ('use_district', 'area_division')
+group by all
 {%- endmacro %}

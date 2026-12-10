@@ -1,4 +1,6 @@
-{{ config(materialized='ephemeral') }}
+{# 都道府県ごとの重なりの計算 (macros/hazard_zoning.sql の hazard_overlap_hooks) が何度も読むので、
+   ビルドの間だけあるメモリ上のデータベースに表として置く #}
+{{ config(materialized='table', database='memory', schema='main') }}
 
 {# 町丁目と 250m メッシュに重ねる災害と都市計画の区域。元の表ごとに形をそろえ、1 つの表にする。
    layer が列の名前の元。浸水の区域は浸水深の区分の下限と上限 (m)、用途地域・区域区分・液状化は区分のコード、

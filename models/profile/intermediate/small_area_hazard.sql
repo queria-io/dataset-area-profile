@@ -8,32 +8,12 @@
     materialized='table',
     database='memory',
     schema='main',
-    pre_hook=[
-        "SET threads = 2",
-        "SET memory_limit = '6GB'",
-        "SET preserve_insertion_order = false",
-    ],
-    post_hook=[
-        "RESET threads",
-        "RESET memory_limit",
-        "RESET preserve_insertion_order",
-    ],
+    pre_hook=hazard_overlap_hooks('memory.main.small_area_hazard_unit', 'memory.main.small_area_hazard_overlap'),
+    post_hook=hazard_overlap_post_hooks('memory.main.small_area_hazard_overlap'),
 ) }}
 
-with hz_input as (
-    select
-        key_code as unit_id,
-        prefecture_code,
-        prefecture_code || city_code as city_code,
-        centroid_longitude as longitude,
-        centroid_latitude as latitude,
-        geometry
-    from {{ ref('stg_e_stat_small_area') }}
-    where length(key_code) in (9, 11)
-    -- skip_hazard が true のときは行を渡さず、災害と都市計画の列を空にする（重い計算を飛ばす）
-    {% if var('skip_hazard', false) %}and false{% endif %}
-),
+-- フックが読む表: {{ ref('hazard_zone') }}
 
-{{ hazard_zoning_ctes('hz_input') }}
+with {{ hazard_zoning_ctes(ref('small_area_hazard_unit'), 'memory.main.small_area_hazard_overlap') }}
 
-{{ hazard_zoning_columns('hz_input') }}
+{{ hazard_zoning_columns() }}
