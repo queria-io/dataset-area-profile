@@ -1,3 +1,3 @@
-{# nlftp.hazard.pluvial_flood_inundation を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# nlftp.hazard.pluvial_flood_inundation_areas を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from nlftp.hazard.pluvial_flood_inundation
+select * from nlftp.hazard.pluvial_flood_inundation_areas

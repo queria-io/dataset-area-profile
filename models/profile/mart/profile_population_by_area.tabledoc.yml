@@ -1,0 +1,39 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 人口と世帯数の推移
+  en: Population and households over time
+description:
+  ja: |-
+    市区町村と町丁目の人口と世帯数の推移です。1 行が地域・出典・時点の 1 組です。
+
+    - 出典（source）ごとに別の系列です。census は国勢調査（10 月 1 日時点、5 年ごと）、registry は住民基本台帳（調査期日時点、毎年）です。数え方が違うので、同じ地域・同じ年でも値が違います。系列を比べるときは source で分けてください
+    - 値の無い地域・時点の行はありません。ほかの出典の値で埋めていません
+    - 市区町村の住民基本台帳は、2012 年以前は日本人住民だけ、2013 年以降は外国人住民を含む総計です。地域コードはその時点のもので、合併で無くなった市区町村の行も残っています。特別区部（13100）は区の値を足しています
+    - 町丁目の国勢調査は令和2年の値です。町丁目の住民基本台帳は、町丁目別の値を公開している自治体（今は練馬区（月次）と大津市）だけです
+  en: |-
+    Population and household counts over time for municipalities and towns (chome). One row is one combination of area, source, and reference date.
+
+    - Each source (source) is a separate series. census is the Population Census (October 1, every 5 years) and registry is the Basic Resident Register (as of the survey date, every year). The two count differently, so the values differ even for the same area and year. Filter by source when you compare series.
+    - There are no rows for areas and dates without a value. Missing values are not filled from the other source.
+    - For municipalities, the Basic Resident Register counts only Japanese residents through 2012 and the total including foreign residents from 2013. Area codes are those at the time, so rows remain for municipalities that no longer exist after mergers. The special wards area (13100) is the sum of the ward values.
+    - The town-level census values are from 2020. The town-level Basic Resident Register covers only local governments that publish town-level values (currently Nerima City, monthly, and Otsu City).
+sources: [e-stat, gis, nerima, otsu]
+columns:
+  - name: area_level
+    title: 地域の単位
+    description: city（市区町村。政令指定都市の区を含む）、small_area（町丁目）
+    dimension: categorical
+  - name: area_code
+    title: 地域コード
+    description: 市区町村は 5 桁の標準地域コード、町丁目は国勢調査の小地域コード（key_code）
+  - name: source
+    title: 出典
+    description: census（国勢調査）、registry（住民基本台帳）
+    dimension: categorical
+  - name: reference_date
+    title: 時点
+    description: 国勢調査は 10 月 1 日。市区町村の住民基本台帳は調査期日（2014 年以降は 1 月 1 日、2013 年以前は 3 月 31 日）、町丁目の住民基本台帳は自治体が公開した各月の 1 日
+  - name: population
+    title: 人口
+  - name: households
+    title: 世帯数

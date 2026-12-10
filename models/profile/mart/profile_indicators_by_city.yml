@@ -1,16 +1,16 @@
 version: 2
 
 models:
-  - name: profile_city
+  - name: profile_indicators_by_city
     columns:
       - name: city_code
         data_tests: [unique, not_null]
-      - name: lg_code
+      - name: local_government_code
       - name: prefecture_code
         data_tests: [not_null]
-      - name: prefecture_name
+      - name: prefecture
         data_tests: [not_null]
-      - name: city_name
+      - name: city_and_county
         data_tests: [not_null]
       - name: area_level
         data_tests:

@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: profile_industry
+  - name: profile_indicators_by_industry
     columns:
       - name: industry_code
         data_tests: [not_null, unique]

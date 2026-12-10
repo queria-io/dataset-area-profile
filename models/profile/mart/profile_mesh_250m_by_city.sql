@@ -1,5 +1,3 @@
-{{ config(alias='mesh_250m_city') }}
-
 {# 市区町村ごとの 250m メッシュ (4 分の 1 地域メッシュ) の一覧。1 行が市区町村とメッシュの組 1 つ。
    メッシュの中心が入る町丁目 (国勢調査の小地域、令和2年の境界) の市区町村に、メッシュをまるごと入れる。
    中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村に入れる。
@@ -8,7 +6,7 @@
 
 with mesh as (
     select mesh_code, longitude, latitude
-    from {{ ref('profile_mesh_250m') }}
+    from {{ ref('profile_indicators_by_mesh_250m') }}
 ),
 
 small_area as (
@@ -52,7 +50,7 @@ located as (
 ),
 
 ward as (
-    select area as city_code, parent_area as parent_code
+    select area_code as city_code, parent_area as parent_code
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level = 'ward'
 )

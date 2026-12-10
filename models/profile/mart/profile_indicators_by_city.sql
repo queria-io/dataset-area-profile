@@ -1,5 +1,3 @@
-{{ config(alias='city') }}
-
 {# 市区町村ごとのよく使う指標を 1 行に並べた表。1 行が令和7年国勢調査の市区町村 1 つ。
    市・町村に加えて、政令指定都市の区と東京都の特別区、特別区部 (13100) の行もある。
    元の統計は表ごとに粒度と時点が違うので、値ごとに年の列を持つ。
@@ -7,7 +5,7 @@
 
 with city as (
     select
-        area as city_code,
+        area_code as city_code,
         area_name as city_name,
         area_level,
         parent_area,
@@ -21,9 +19,9 @@ with city as (
     where area_level in ('city', 'ward', 'town_village')
 ),
 
--- 都道府県名。同じ表の都道府県の行 (area = 都道府県コード || '000') から引く
+-- 都道府県名。同じ表の都道府県の行 (area_code = 都道府県コード || '000') から引く
 prefecture as (
-    select left(area, 2) as prefecture_code, area_name as prefecture_name
+    select left(area_code, 2) as prefecture_code, area_name as prefecture_name
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level = 'prefecture'
 ),
@@ -37,25 +35,25 @@ ward as (
 
 age as (
     select
-        area as city_code,
+        area_code as city_code,
         sum(population) filter (where age_to <= 14) as under_15,
         sum(population) filter (where age_from >= 15 and age_to <= 64) as age_15_64,
         sum(population) filter (where age_from >= 65) as age_65_over,
         sum(population) filter (where age_from >= 75) as age_75_over
     from {{ ref('stg_e_stat_census_municipality_age_2025') }}
     where area_level in ('city', 'ward', 'town_village')
-    group by area
+    group by area_code
 ),
 
 -- 昼間人口は令和2年国勢調査 (location_code 1 = 従業地・通学地による人口、0 = 常住地による人口)
 daytime as (
     select
-        area as city_code,
+        area_code as city_code,
         max(value) filter (where location_code = '1') as daytime_population,
         max(value) filter (where location_code = '0') as nighttime_population
     from {{ ref('stg_e_stat_census_municipality_daytime_population') }}
     where sex_code = '0' and location_code in ('0', '1')
-    group by area
+    group by area_code
 ),
 
 -- 住民基本台帳の人口と世帯数 (日本人住民と外国人住民の総計)。最新の調査期日。
@@ -90,7 +88,7 @@ future as (
 
 -- 転入超過数は日本人と外国人の合計 (60000)。最新の年
 migration as (
-    select area as city_code, year, net_inflow
+    select area_code as city_code, year, net_inflow
     from {{ ref('stg_e_stat_municipality_migration') }}
     where sex_code = '0'
       and nationality_code = '60000'
@@ -112,14 +110,14 @@ vital as (
 
 -- 財政力指数は市区町村 (特別区を含む) だけ。政令指定都市の区には無い。最新の年度
 fiscal as (
-    select area_code as city_code, fiscal_year, fiscal_capacity_index
+    select city_code, fiscal_year, fiscal_capacity_index
     from {{ ref('stg_e_stat_fiscal_capacity') }}
-    qualify row_number() over (partition by area_code order by fiscal_year desc) = 1
+    qualify row_number() over (partition by city_code order by fiscal_year desc) = 1
 ),
 
 -- 令和3年経済センサス‐活動調査の全産業 (公務を除く)・経営組織の総数
 establishment as (
-    select area as city_code, establishments, employees
+    select area_code as city_code, establishments, employees
     from {{ ref('stg_e_stat_establishment_industry') }}
     where industry_code = 'AR'
       and organization_code = '0'
@@ -148,14 +146,14 @@ facility_row as (
         sum(shopping_count) as shopping_count,
         sum(medical_count) as medical_count,
         sum(education_count) as education_count
-    from {{ ref('profile_small_area') }}
+    from {{ ref('profile_indicators_by_small_area') }}
     group by city_code
 ),
 
 -- 町丁目の表は令和2年の境界なので、区から親の市への対応も令和2年国勢調査のものを使う
 -- (浜松市は 2024 年に区を 7 つから 3 つに再編したので、令和7年の区のコードでは町丁目を引けない)
 ward_2020 as (
-    select distinct area as city_code, parent_area as parent_code
+    select distinct area_code as city_code, parent_area as parent_code
     from {{ ref('stg_e_stat_census_municipality_daytime_population') }}
     where area_level = 'ward'
 ),
@@ -167,10 +165,10 @@ facility as (
 select
     c.city_code,
     -- 特別区部は全国地方公共団体コードを持たない
-    case when c.city_code <> '13100' then {{ local_government_code('c.city_code') }} end as lg_code,
+    case when c.city_code <> '13100' then {{ local_government_code('c.city_code') }} end as local_government_code,
     left(c.city_code, 2) as prefecture_code,
-    p.prefecture_name,
-    c.city_name,
+    p.prefecture_name as prefecture,
+    c.city_name as city_and_county,
     c.area_level,
     case when c.area_level = 'ward' then c.parent_area end as parent_city_code,
     c.area_km2,

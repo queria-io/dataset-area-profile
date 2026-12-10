@@ -1,3 +1,3 @@
-{# poi.places.place を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# poi.places.places を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from poi.places.place
+select * from poi.places.places

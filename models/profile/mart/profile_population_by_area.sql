@@ -1,5 +1,3 @@
-{{ config(alias='population_history') }}
-
 {# 人口と世帯数の推移。1 行が地域・出典・時点の 1 組 (縦長)。
    出典 (source) ごとに別の系列として持ち、国勢調査と住民基本台帳を 1 本の系列に混ぜない。
    国勢調査は 5 年ごとに住んでいる人を数え (10 月 1 日)、住民基本台帳は住民票の登録を数える (毎年の調査期日) ので、
@@ -8,11 +6,11 @@
 
 -- 市区町村の国勢調査。令和7年の表に令和2年の値も載っている
 with census_city as (
-    select area as area_code, date '2025-10-01' as reference_date, population, households
+    select area_code, date '2025-10-01' as reference_date, population, households
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level in ('city', 'ward', 'town_village')
     union all
-    select area, date '2020-10-01', population_2020, households_2020
+    select area_code, date '2020-10-01', population_2020, households_2020
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level in ('city', 'ward', 'town_village')
       -- 令和2年の値が無い町村 (07546) は行を作らない
@@ -32,15 +30,15 @@ registry_city as (
     where area_level = 'municipality'
       and area_code is not null
       and resident_kind = if(year >= 2013, 'total', 'japanese')
-      and municipality_name not like '%郡'
-      and municipality_name <> '島しょ'
+      and city_and_county not like '%郡'
+      and city_and_county <> '島しょ'
       -- 値の無い行 (2024 年の浜松市の旧区など) は作らない
       and population_total is not null
 ),
 
--- 住民基本台帳に行の無い親の市 (特別区部 13100) は、調査期日ごとに区を足す。profile.city と同じ
+-- 住民基本台帳に行の無い親の市 (特別区部 13100) は、調査期日ごとに区を足す。profile.indicators_by_city と同じ
 ward as (
-    select area as city_code, parent_area as parent_code
+    select area_code as city_code, parent_area as parent_code
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level = 'ward'
 ),
@@ -61,7 +59,7 @@ registry_small_area as (
 
 -- 町丁目の国勢調査 (令和2年)
 census_small_area as (
-    select key_code as area_code, date '2020-10-01' as reference_date, jinko as population, setai as households
+    select key_code as area_code, date '2020-10-01' as reference_date, population, households
     from {{ ref('stg_e_stat_small_area') }}
     where length(key_code) in (9, 11)
 )

@@ -1,19 +1,31 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 250m メッシュカルテ
-description: |-
-  250m メッシュ（4 分の 1 地域メッシュ）ごとのよく使う指標を 1 行に並べた表です。1 行が、令和2年国勢調査の 250m メッシュ統計に人口か世帯のあるメッシュか、店舗・施設のあるメッシュ 1 つです。
+title:
+  ja: 250m メッシュカルテ
+  en: 250 m mesh profile
+description:
+  ja: |-
+    250m メッシュ（4 分の 1 地域メッシュ）ごとのよく使う指標を 1 行に並べたテーブルです。1 行が、令和2年国勢調査の 250m メッシュ統計に人口か世帯のあるメッシュか、店舗・施設のあるメッシュ 1 つです。
 
-  - census_ の列は令和2年国勢調査の 250m メッシュ統計の公表値です。推計や按分はしていません。店舗・施設だけがあるメッシュは NULL です
-  - 店舗・施設の数は Queria の poi の取り込み時点の値で、町丁目の表と同じ数え方です
-  - 到達圏や描いた範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。境界は e_stat.boundary.mesh_250m と mesh_code で結合します
-  - 秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口・男女別人口・世帯数・一般世帯数は秘匿のメッシュにも入っています
-  - 500m・1km メッシュの値は、mesh_500m_code・mesh_1km_code でまとめて合計すると求まります
-  - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）のメッシュの中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のあるメッシュのうち、値が自分より小さいものの割合で、同じ値のメッシュは同じパーセンタイルになります。値が NULL のメッシュは比較の対象に含めず、パーセンタイルも NULL です。比較するメッシュが無いときも NULL です。人口と高齢化率は国勢調査のメッシュの中で、店舗・施設の数はこの表のすべてのメッシュ（人口か店舗・施設のあるメッシュ）の中で比較します
+    - census_ の列は令和2年国勢調査の 250m メッシュ統計の公表値です。推計や按分はしていません。店舗・施設だけがあるメッシュは NULL です
+    - 店舗・施設の数は Queria の poi の取り込み時点の値で、町丁目のテーブルと同じ数え方です
+    - 到達圏や描いた範囲の人口は、範囲と重なるメッシュの値を重なる面積の割合で按分して合計します。境界は e_stat.boundary.mesh_250m_boundaries と mesh_code で結合します
+    - 秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口・男女別人口・世帯数・一般世帯数は秘匿のメッシュにも入っています
+    - 500m・1km メッシュの値は、mesh_500m_code・mesh_1km_code でまとめて合計すると求まります
+    - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）のメッシュの中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のあるメッシュのうち、値が自分より小さいものの割合で、同じ値のメッシュは同じパーセンタイルになります。値が NULL のメッシュは比較の対象に含めず、パーセンタイルも NULL です。比較するメッシュが無いときも NULL です。人口と高齢化率は国勢調査のメッシュの中で、店舗・施設の数はこのテーブルのすべてのメッシュ（人口か店舗・施設のあるメッシュ）の中で比較します
+  en: |-
+    A table that puts commonly used indicators for each 250 m mesh (quarter-size standard grid square) in one row. One row is one mesh that has population or households in the 2020 Population Census 250 m mesh statistics, or that has stores or facilities.
+
+    - Columns starting with census_ are the published values of the 2020 Population Census 250 m mesh statistics. They are not estimated or apportioned. They are NULL for meshes that have only stores and facilities.
+    - Store and facility counts are as of the Queria poi import and are counted the same way as in the town table.
+    - To get the population of an isochrone or a drawn area, sum the mesh values apportioned by the share of each mesh that overlaps the area. Join the boundary e_stat.boundary.mesh_250m_boundaries on mesh_code.
+    - Suppressed meshes have NULL breakdowns, such as age and household type. Those people are included in the breakdown of the nearby merged mesh (is_merged). Population, population by sex, households, and general households are filled in even for suppressed meshes.
+    - To get values for 500 m and 1 km meshes, sum by mesh_500m_code or mesh_1km_code.
+    - The columns ending in _pct_national, _pct_prefecture, and _pct_city are percentiles (0 to 100) that show where a mesh stands for the main indicators among the meshes of the nation, the prefecture, and the municipality (the ward for designated cities). A percentile is the share of other meshes with a value that are smaller than this mesh. Meshes with the same value have the same percentile. Meshes with a NULL value are excluded from the comparison, and their percentile is NULL. The percentile is also NULL when there is no other mesh to compare. Population and the aging rate are compared among the census meshes, and the number of stores and facilities is compared among all meshes in this table (meshes with population, stores, or facilities).
 sources: [e-stat, poi, ksj, reinfolib, toshi, hinanbasho]
 columns:
   - name: mesh_code
     title: 250m メッシュコード
-    description: 4 分の 1 地域メッシュのコード（10 桁）。e_stat.census.population_mesh_250m・e_stat.boundary.mesh_250m と同じ
+    description: 4 分の 1 地域メッシュのコード（10 桁）。e_stat.census.population_by_mesh_250m・e_stat.boundary.mesh_250m_boundaries と同じ
     entity: mesh
   - name: mesh_1km_code
     title: 1km メッシュコード
@@ -23,7 +35,7 @@ columns:
     title: 500m メッシュコード
     description: 2 分の 1 地域メッシュのコード（9 桁）。mesh_code の上 9 桁
     entity: mesh
-  - name: mesh1_code
+  - name: mesh_80km_code
     title: 1 次メッシュコード
     description: mesh_code の上 4 桁。約 80 km 四方で、ファイルはこの単位で分けています
   - name: prefecture_code

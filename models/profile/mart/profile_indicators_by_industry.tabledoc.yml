@@ -1,0 +1,46 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 業種ごとの全国の店舗数
+  en: National store counts by industry
+description:
+  ja: |-
+    業種（日本標準産業分類の中分類と細分類）ごとの全国の店舗・施設の数と、全国の人口・世帯数の合計を並べたテーブルです。1 行が中分類（2 桁）か細分類（4 桁）1 つです。
+
+    - 地域の 1 店あたりの人口を全国と比べるときの基準に使います。たとえば全国の 1 店あたりの人口は population ÷ facility_count です
+    - facility_count は profile.facilities を industry_code・industry_detail_code ごとに数えた値、人口と世帯数は profile.indicators_by_mesh_250m の合計です。250m メッシュの値を足して割ったものと、同じ数え方で比べられます
+    - 年齢区分の人口は秘匿のメッシュを含まないので、合計が population に届きません
+  en: |-
+    A table of the nationwide number of stores and facilities for each industry (middle and detailed classes of the Japan Standard Industrial Classification), together with the national totals of population and households. One row is one middle class (2 digits) or one detailed class (4 digits).
+
+    - Use it as the national baseline when you compare the population per store in an area. For example, the national population per store is population / facility_count.
+    - facility_count is the number of rows in profile.facilities for each industry_code or industry_detail_code. Population and households are the totals of profile.indicators_by_mesh_250m, so you can compare them with values aggregated from 250 m meshes in the same way.
+    - Population by age group excludes suppressed meshes, so the age groups do not add up to population.
+sources: [e-stat, poi]
+columns:
+  - name: industry_code
+    title: 産業分類
+    description: 日本標準産業分類の中分類（2 桁）か細分類（4 桁）。profile.facilities の industry_code・industry_detail_code と同じ
+  - name: industry_level
+    title: 分類の階層
+    description: middle（中分類）か detail（細分類）
+  - name: industry_name
+    title: 産業分類の名称
+    description: 分類の名称
+  - name: facility_count
+    title: 全国の店舗・施設の数
+    description: profile.facilities のうち、この分類の店舗・施設の数
+  - name: population
+    title: 全国の人口
+    description: 令和2年国勢調査の 250m メッシュの人口の合計。どの行も同じ値です
+  - name: population_under_15
+    title: 全国の 15 歳未満人口
+    description: 250m メッシュの合計。秘匿のメッシュを含みません
+  - name: population_15_64
+    title: 全国の 15〜64 歳人口
+    description: 250m メッシュの合計。秘匿のメッシュを含みません
+  - name: population_65_over
+    title: 全国の 65 歳以上人口
+    description: 250m メッシュの合計。秘匿のメッシュを含みません
+  - name: households
+    title: 全国の世帯数
+    description: 250m メッシュの世帯数の合計。どの行も同じ値です

@@ -1,3 +1,3 @@
-{# nlftp.hazard.low_lying_area を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# nlftp.hazard.low_lying_areas を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from nlftp.hazard.low_lying_area
+select * from nlftp.hazard.low_lying_areas

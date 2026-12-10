@@ -1,7 +1,5 @@
-{{ config(alias='mesh_250m_facility') }}
-
 {# 店舗・施設の点を 250m メッシュ (4 分の 1 地域メッシュ) の順に並べた表。1 行が店舗・施設 1 件。
-   profile.mesh_250m の facility_count などと同じ数え方 (place_industry) で、メッシュの件数の内訳になる。
+   profile.indicators_by_mesh_250m の facility_count などと同じ数え方 (place_industry) で、メッシュの件数の内訳になる。
    範囲の端のメッシュでは、メッシュの件数を面積で按分せず、この表の点が範囲に入るかで数える #}
 
 with place as (
@@ -17,7 +15,7 @@ with place as (
 
 select
     mesh_code,
-    substr(mesh_code, 1, 4) as mesh1_code,
+    substr(mesh_code, 1, 4) as mesh_80km_code,
     longitude,
     latitude,
     industry_code,

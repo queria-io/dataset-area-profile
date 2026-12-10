@@ -4,8 +4,8 @@
     schema='main',
 ) }}
 
-{# profile_mesh_250m の元になる、災害の列とパーセンタイルを除いた表。公開しない途中の表なので、DuckLake ではなく
-   ビルドの間だけあるメモリ上のデータベースに置く。profile_mesh_250m は Parquet の並びを保つために 1 スレッドで書くので、
+{# profile_indicators_by_mesh_250m の元になる、災害の列とパーセンタイルを除いた表。公開しない途中の表なので、DuckLake ではなく
+   ビルドの間だけあるメモリ上のデータベースに置く。profile_indicators_by_mesh_250m は Parquet の並びを保つために 1 スレッドで書くので、
    重い計算はここと mesh_250m_hazard で先に済ませる。
 
    250m メッシュ (4 分の 1 地域メッシュ) ごとのよく使う指標を 1 行に並べた表。1 行が、令和2年国勢調査の
@@ -21,44 +21,44 @@ with census as (
         bool_or(cat02 = '3') as is_suppressed,
         -- 合算 (cat02 = 2) のメッシュは、内訳に秘匿のメッシュの人数を含む
         bool_or(cat02 = '2') as is_merged,
-        sum(value) filter (where cat01 = '0010') as census_population,
-        sum(value) filter (where cat01 = '0020') as census_population_male,
-        sum(value) filter (where cat01 = '0030') as census_population_female,
-        sum(value) filter (where cat01 = '0040') as census_population_under_15,
-        sum(value) filter (where cat01 = '0050') as census_population_under_15_male,
-        sum(value) filter (where cat01 = '0060') as census_population_under_15_female,
-        sum(value) filter (where cat01 = '0100') as census_population_15_64,
-        sum(value) filter (where cat01 = '0110') as census_population_15_64_male,
-        sum(value) filter (where cat01 = '0120') as census_population_15_64_female,
-        sum(value) filter (where cat01 = '0190') as census_population_65_over,
-        sum(value) filter (where cat01 = '0200') as census_population_65_over_male,
-        sum(value) filter (where cat01 = '0210') as census_population_65_over_female,
-        sum(value) filter (where cat01 = '0220') as census_population_75_over,
-        sum(value) filter (where cat01 = '0230') as census_population_75_over_male,
-        sum(value) filter (where cat01 = '0240') as census_population_75_over_female,
-        sum(value) filter (where cat01 = '0250') as census_population_85_over,
-        sum(value) filter (where cat01 = '0260') as census_population_85_over_male,
-        sum(value) filter (where cat01 = '0270') as census_population_85_over_female,
-        sum(value) filter (where cat01 = '0280') as census_population_95_over,
-        sum(value) filter (where cat01 = '0290') as census_population_95_over_male,
-        sum(value) filter (where cat01 = '0300') as census_population_95_over_female,
-        sum(value) filter (where cat01 = '0310') as census_foreign_population,
-        sum(value) filter (where cat01 = '0340') as census_households,
-        sum(value) filter (where cat01 = '0350') as census_general_households,
-        sum(value) filter (where cat01 = '0360') as census_households_1_person,
-        sum(value) filter (where cat01 = '0370') as census_households_2_person,
-        sum(value) filter (where cat01 = '0380') as census_households_3_person,
-        sum(value) filter (where cat01 = '0390') as census_households_4_person,
-        sum(value) filter (where cat01 = '0400') as census_households_5_person,
-        sum(value) filter (where cat01 = '0410') as census_households_6_person,
-        sum(value) filter (where cat01 = '0420') as census_households_7_over_person,
-        sum(value) filter (where cat01 = '0440') as census_nuclear_family_households,
-        sum(value) filter (where cat01 = '0460') as census_households_with_under_6,
-        sum(value) filter (where cat01 = '0470') as census_households_with_65_over,
-        sum(value) filter (where cat01 = '0490') as census_elderly_single_households,
-        sum(value) filter (where cat01 = '0500') as census_elderly_couple_households
+        sum(value) filter (where item_code = '0010') as census_population,
+        sum(value) filter (where item_code = '0020') as census_population_male,
+        sum(value) filter (where item_code = '0030') as census_population_female,
+        sum(value) filter (where item_code = '0040') as census_population_under_15,
+        sum(value) filter (where item_code = '0050') as census_population_under_15_male,
+        sum(value) filter (where item_code = '0060') as census_population_under_15_female,
+        sum(value) filter (where item_code = '0100') as census_population_15_64,
+        sum(value) filter (where item_code = '0110') as census_population_15_64_male,
+        sum(value) filter (where item_code = '0120') as census_population_15_64_female,
+        sum(value) filter (where item_code = '0190') as census_population_65_over,
+        sum(value) filter (where item_code = '0200') as census_population_65_over_male,
+        sum(value) filter (where item_code = '0210') as census_population_65_over_female,
+        sum(value) filter (where item_code = '0220') as census_population_75_over,
+        sum(value) filter (where item_code = '0230') as census_population_75_over_male,
+        sum(value) filter (where item_code = '0240') as census_population_75_over_female,
+        sum(value) filter (where item_code = '0250') as census_population_85_over,
+        sum(value) filter (where item_code = '0260') as census_population_85_over_male,
+        sum(value) filter (where item_code = '0270') as census_population_85_over_female,
+        sum(value) filter (where item_code = '0280') as census_population_95_over,
+        sum(value) filter (where item_code = '0290') as census_population_95_over_male,
+        sum(value) filter (where item_code = '0300') as census_population_95_over_female,
+        sum(value) filter (where item_code = '0310') as census_foreign_population,
+        sum(value) filter (where item_code = '0340') as census_households,
+        sum(value) filter (where item_code = '0350') as census_general_households,
+        sum(value) filter (where item_code = '0360') as census_households_1_person,
+        sum(value) filter (where item_code = '0370') as census_households_2_person,
+        sum(value) filter (where item_code = '0380') as census_households_3_person,
+        sum(value) filter (where item_code = '0390') as census_households_4_person,
+        sum(value) filter (where item_code = '0400') as census_households_5_person,
+        sum(value) filter (where item_code = '0410') as census_households_6_person,
+        sum(value) filter (where item_code = '0420') as census_households_7_over_person,
+        sum(value) filter (where item_code = '0440') as census_nuclear_family_households,
+        sum(value) filter (where item_code = '0460') as census_households_with_under_6,
+        sum(value) filter (where item_code = '0470') as census_households_with_65_over,
+        sum(value) filter (where item_code = '0490') as census_elderly_single_households,
+        sum(value) filter (where item_code = '0500') as census_elderly_couple_households
     from {{ ref('stg_e_stat_census_population_mesh_250m') }}
-    where cat01 in ('0010', '0020', '0030', '0040', '0050', '0060', '0100', '0110', '0120', '0190', '0200', '0210', '0220', '0230', '0240', '0250', '0260', '0270', '0280', '0290', '0300', '0310', '0340', '0350', '0360', '0370', '0380', '0390', '0400', '0410', '0420', '0440', '0460', '0470', '0490', '0500')
+    where item_code in ('0010', '0020', '0030', '0040', '0050', '0060', '0100', '0110', '0120', '0190', '0200', '0210', '0220', '0230', '0240', '0250', '0260', '0270', '0280', '0290', '0300', '0310', '0340', '0350', '0360', '0370', '0380', '0390', '0400', '0410', '0420', '0440', '0460', '0470', '0490', '0500')
     group by mesh_code
 ),
 
@@ -89,7 +89,7 @@ profile as materialized (
         substr(m.mesh_code, 1, 8) as mesh_1km_code,
         -- 500m メッシュ (2 分の 1 地域メッシュ) は 250m メッシュの上 9 桁
         substr(m.mesh_code, 1, 9) as mesh_500m_code,
-        substr(m.mesh_code, 1, 4) as mesh1_code,
+        substr(m.mesh_code, 1, 4) as mesh_80km_code,
         -- メッシュの中心。南西端は緯度 1 次 40 分・2 次 5 分・3 次 30 秒・500m 15 秒・250m 7.5 秒、
         -- 経度 1 次 1 度・2 次 7 分 30 秒・3 次 45 秒・500m 22.5 秒・250m 11.25 秒。
         -- 500m・250m の位置は 1=南西 2=南東 3=北西 4=北東
@@ -210,10 +210,10 @@ with_area as (
         p.mesh_code,
         p.mesh_1km_code,
         p.mesh_500m_code,
-        p.mesh1_code,
+        p.mesh_80km_code,
         a.prefecture_code,
         a.city_code,
-        p.* exclude (mesh_code, mesh_1km_code, mesh_500m_code, mesh1_code)
+        p.* exclude (mesh_code, mesh_1km_code, mesh_500m_code, mesh_80km_code)
     from profile p
     left join mesh_area a using (mesh_code)
 )

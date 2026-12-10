@@ -1,28 +1,38 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 市区町村カルテ
-description: |-
-  市区町村ごとのよく使う指標を 1 行に並べた表です。1 行が令和7年国勢調査の市区町村 1 つです。
+title:
+  ja: 市区町村カルテ
+  en: Municipality profile
+description:
+  ja: |-
+    市区町村ごとのよく使う指標を 1 行に並べたテーブルです。1 行が令和7年国勢調査の市区町村 1 つです。
 
-  - 市・町村に加えて、政令指定都市の区・東京都の特別区・特別区部（13100）の行があります。`area_level` が ward の行は親の市の内訳なので、市と一緒に合計すると二重に数えます
-  - 値ごとに時点が違います。census_ の列（人口・世帯・年齢）は令和7年国勢調査、registry_ の列（人口・世帯）は住民基本台帳の registry_date 時点、昼間人口は令和2年国勢調査、将来推計人口は社人研の令和5年推計、転入超過数・出生・死亡・財政力指数・医療施設はそれぞれの年の列の値、事業所は令和3年経済センサス‐活動調査、店舗は Queria の poi の取り込み時点です
-  - 政令指定都市と特別区部の行が元の表に無い値（住民基本台帳・医療施設・出生・死亡・将来推計人口・店舗の数）は、区の値を足しています
-  - 2024 年に再編した浜松市の 3 区は、令和7年国勢調査より前の統計（昼間人口・将来推計人口・事業所・店舗の数）が NULL です。市の行には値があります
+    - 市・町村に加えて、政令指定都市の区・東京都の特別区・特別区部（13100）の行があります。`area_level` が ward の行は親の市の内訳なので、市と一緒に合計すると二重に数えます
+    - 値ごとに時点が違います。census_ の列（人口・世帯・年齢）は令和7年国勢調査、registry_ の列（人口・世帯）は住民基本台帳の registry_date 時点、昼間人口は令和2年国勢調査、将来推計人口は社人研の令和5年推計、転入超過数・出生・死亡・財政力指数・医療施設はそれぞれの年の列の値、事業所は令和3年経済センサス‐活動調査、店舗は Queria の poi の取り込み時点です
+    - 政令指定都市と特別区部の行が元のテーブルに無い値（住民基本台帳・医療施設・出生・死亡・将来推計人口・店舗の数）は、区の値を足しています
+    - 2024 年に再編した浜松市の 3 区は、令和7年国勢調査より前の統計（昼間人口・将来推計人口・事業所・店舗の数）が NULL です。市の行には値があります
+  en: |-
+    A table that puts commonly used indicators for each municipality in one row. One row is one municipality in the 2025 Population Census.
+
+    - Besides cities, towns, and villages, there are rows for wards of designated cities, the special wards of Tokyo, and the special wards area (13100). Rows with area_level ward are breakdowns of their parent city, so summing them together with the city counts them twice.
+    - Each value has its own reference date. Columns starting with census_ (population, households, age) are from the 2025 Population Census. Columns starting with registry_ (population, households) are from the Basic Resident Register as of registry_date. Daytime population is from the 2020 Population Census, projected population is from the 2023 projections of the National Institute of Population and Social Security Research, net migration, births, deaths, fiscal strength index, and medical facilities are from the year in their year columns, establishments are from the 2021 Economic Census for Business Activity, and store counts are as of the Queria poi import.
+    - For values that the source table lacks for designated cities and the special wards area (Basic Resident Register, medical facilities, births, deaths, projected population, and store counts), the ward values are summed.
+    - The 3 wards of Hamamatsu City reorganized in 2024 have NULL for statistics older than the 2025 Population Census (daytime population, projected population, establishments, and store counts). The city row has values.
 sources: [e-stat, t-page, poi]
 columns:
   - name: city_code
     title: 市区町村コード
     description: 5 桁の標準地域コード。e_stat の市区町村の表の area と同じ
     entity: city
-  - name: lg_code
+  - name: local_government_code
     title: 全国地方公共団体コード
     description: 検査数字付きの 6 桁。特別区部は NULL
     entity: city
   - name: prefecture_code
     title: 都道府県コード
     entity: prefecture
-  - name: prefecture_name
+  - name: prefecture
     title: 都道府県名
-  - name: city_name
+  - name: city_and_county
     title: 市区町村名
     description: 政令指定都市の区は市名を含む（横浜市鶴見区）
   - name: area_level
@@ -120,7 +130,7 @@ columns:
     title: 医療施設の年
   - name: facility_count
     title: 店舗・施設の数
-    description: profile.small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
+    description: profile.indicators_by_small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
   - name: food_count
     title: 飲食店の数
   - name: grocery_count

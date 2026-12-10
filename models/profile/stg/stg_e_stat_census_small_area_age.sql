@@ -1,3 +1,3 @@
-{# e_stat.census.census_small_area_age を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
+{# e_stat.census.population_by_age_and_small_area を読む。Queria の公開データセットの表をこのデータセットの raw とみなす #}
 
-select * from e_stat.census.census_small_area_age
+select * from e_stat.census.population_by_age_and_small_area
