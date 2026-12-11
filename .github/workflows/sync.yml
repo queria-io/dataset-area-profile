@@ -21,7 +21,9 @@ jobs:
     uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
     with:
       dataset_name: area_profile
-      # 町丁目と 250m メッシュの災害の区域の重なりを都道府県ごとに順に計算するので、既定の 90 分では足りない
-      timeout_minutes: 240
+      # 町丁目と 250m メッシュの災害の区域の重なりを都道府県ごとに順に計算するので、既定の 90 分では足りない。
+      # 2 スレッドでは 240 分でも町丁目の計算 (2 時間 16 分) の後のメッシュの計算の途中で切れた (run 48682584856)。
+      # GitHub のランナーが許す最長の 360 分にする
+      timeout_minutes: 360
     secrets:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
