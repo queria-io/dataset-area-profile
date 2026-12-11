@@ -5,7 +5,7 @@
    メモリ上のデータベースに置く #}
 
 {{ config(
-    materialized='table',
+    materialized='build_table',
     database='memory',
     schema='main',
     pre_hook=hazard_overlap_hooks('memory.main.small_area_hazard_unit', 'memory.main.small_area_hazard_overlap'),
