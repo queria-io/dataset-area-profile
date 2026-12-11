@@ -23,6 +23,10 @@ area_profile:
         # 変えられない。settings: は dbt-duckdb がカーソルを開くたびに SET し直すので使わない
         temp_directory: ".tmp"
       attach:
+        # 災害の区域の重なりの計算に使う途中の表を置くファイル。公開しない。メモリ上のデータベースに置くと
+        # 全国の区域の形がメモリの上限を使い切るので、上限を超えた分をディスクから読み直せるファイルに置く
+        - path: ".hazard_scratch.duckdb"
+          alias: scratch
         # fdl checkout が作った作業場のカタログ (SQLite) に書く。新しいデータファイルは
         # FDL_DATA_PATH (data.queria.io から取り出したときは手元のフォルダ) に書き、
         # fdl commit が上げる (shared/scripts/build-fdl.sh)

@@ -1,8 +1,10 @@
-{# 都道府県ごとの重なりの計算 (macros/hazard_zoning.sql の hazard_overlap_hooks) が何度も読むので、
-   ビルドの間だけあるメモリ上のデータベースに表として置く #}
-{{ config(materialized='table', database='memory', schema='main') }}
+{# 都道府県ごとの重なりの計算 (macros/hazard_zoning.sql の hazard_overlap_hooks) が何度も読むので表にする。
+   公開しない途中の表なので、ビルドの間だけ使うファイル (profiles.yml の scratch) に置く #}
+{{ config(materialized='table', database='scratch', schema='main') }}
 
-select * from (
+-- 外接する四角形 (xmin〜ymax) は、都道府県ごとの重なりの計算でその都道府県の範囲にかかる区域だけを読むのに使う
+select *, st_xmin(geometry) as xmin, st_xmax(geometry) as xmax, st_ymin(geometry) as ymin, st_ymax(geometry) as ymax
+from (
 {# 町丁目と 250m メッシュに重ねる災害と都市計画の区域。元の表ごとに形をそろえ、1 つの表にする。
    layer が列の名前の元。浸水の区域は浸水深の区分の下限と上限 (m)、用途地域・区域区分・液状化は区分のコード、
    用途地域は指定容積率と建ぺい率も持つ。列の決め方は README の「作り方と注意」 #}
@@ -80,5 +82,3 @@ select
 from {{ ref('stg_mlit_city_planning_location_optimization') }}
 where layer = 'ritteki' and type_code in (31, 32)
 )
--- skip_hazard が true のときは区域も範囲も読まず、災害と都市計画の列を空にする (重い計算と区域の読み込みを飛ばす)
-{% if var('skip_hazard', false) %}where false{% endif %}
