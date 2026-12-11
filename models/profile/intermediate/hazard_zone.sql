@@ -1,6 +1,6 @@
 {# 都道府県ごとの重なりの計算 (macros/hazard_zoning.sql の hazard_overlap_hooks) が何度も読むので、
    ビルドの間だけあるメモリ上のデータベースに表として置く #}
-{{ config(materialized='table', database='memory', schema='main') }}
+{{ config(materialized='build_table', database='memory', schema='main') }}
 
 select * from (
 {# 町丁目と 250m メッシュに重ねる災害と都市計画の区域。元の表ごとに形をそろえ、1 つの表にする。

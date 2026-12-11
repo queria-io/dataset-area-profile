@@ -1,7 +1,7 @@
 {# 町丁目の範囲。small_area_hazard が都道府県ごとの重なりの計算 (macros/hazard_zoning.sql) で読む。
    フックからは ephemeral の stg を読めないので、ビルドの間だけあるメモリ上のデータベースに表として置く #}
 
-{{ config(materialized='table', database='memory', schema='main') }}
+{{ config(materialized='build_table', database='memory', schema='main') }}
 
 select
     key_code as unit_id,
