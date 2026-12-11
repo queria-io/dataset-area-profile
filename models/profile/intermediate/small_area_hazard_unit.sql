@@ -1,7 +1,7 @@
 {# 町丁目の範囲。small_area_hazard が都道府県ごとの重なりの計算 (macros/hazard_zoning.sql) で読む。
-   フックからは ephemeral の stg を読めないので、ビルドの間だけあるメモリ上のデータベースに表として置く #}
+   フックからは ephemeral の stg を読めないので、公開しない途中の表なので、ビルドの間だけ使うファイル (profiles.yml の scratch) に置く #}
 
-{{ config(materialized='build_table', database='memory', schema='main') }}
+{{ config(materialized='build_table', database='scratch', schema='main') }}
 
 select
     key_code as unit_id,
@@ -14,5 +14,3 @@ select
 from {{ ref('stg_e_stat_small_area') }}
 where length(key_code) in (9, 11)
   and geometry is not null
-  -- skip_hazard が true のときは区域も範囲も読まず、災害と都市計画の列を空にする (重い計算と区域の読み込みを飛ばす)
-  {% if var('skip_hazard', false) %}and false{% endif %}

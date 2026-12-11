@@ -66,11 +66,8 @@ models:
       - name: flood_depth_min_m
       - name: flood_depth_max_m
       - name: flood_share
-        # 洪水は全国を収録とみなすので、値が必ずある。skip_hazard のあいだは列が空なので検査しない
-        data_tests:
-          - not_null:
-              config:
-                where: "{{ 'false' if var('skip_hazard', false) else 'true' }}"
+        # 洪水は全国を収録とみなすので、値が必ずある
+        data_tests: [not_null]
       - name: pluvial_flood_depth_min_m
       - name: pluvial_flood_depth_max_m
       - name: pluvial_flood_share

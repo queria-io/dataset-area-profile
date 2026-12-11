@@ -1,8 +1,8 @@
 {# 250m メッシュの範囲 (中心から緯度 3.75 秒 (1/960 度)・経度 5.625 秒 (1/640 度) の四角形)。
    mesh_250m_hazard が都道府県ごとの重なりの計算 (macros/hazard_zoning.sql) で読む。
-   ビルドの間だけあるメモリ上のデータベースに表として置く #}
+   公開しない途中の表なので、ビルドの間だけ使うファイル (profiles.yml の scratch) に置く #}
 
-{{ config(materialized='build_table', database='memory', schema='main') }}
+{{ config(materialized='build_table', database='scratch', schema='main') }}
 
 select
     *,
@@ -18,5 +18,3 @@ from (
     from {{ ref('mesh_250m_base') }}
 )
 where geometry is not null
--- skip_hazard が true のときは区域も範囲も読まず、災害と都市計画の列を空にする (重い計算と区域の読み込みを飛ばす)
-{% if var('skip_hazard', false) %}  and false{% endif %}

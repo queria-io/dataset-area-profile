@@ -24,3 +24,6 @@ dist/
 # 共通のスクリプト (git clone https://github.com/queria-io/dataset-shared.git shared)
 shared/
 .tmp/
+
+# 災害の区域の重なりの計算に使う途中の表 (profiles.yml の scratch)
+.hazard_scratch.duckdb*

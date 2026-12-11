@@ -226,7 +226,22 @@ hz_evacuation as (
 {%- endmacro %}
 
 {% macro _hazard_overlap_select(units, pref) -%}
-with piece as materialized (
+with unit as materialized (
+    select * from {{ units }}
+    where {% if pref %}prefecture_code = '{{ pref }}'{% else %}prefecture_code is null{% endif %}
+),
+
+-- 範囲全体に外接する四角形にかかる区域だけを読む。重なる区域は必ずこの四角形にかかるので、結果は変わらない
+zone as (
+    select z.*
+    from scratch.main.hazard_zone z,
+        (select min(st_xmin(geometry)) as xmin, max(st_xmax(geometry)) as xmax,
+                min(st_ymin(geometry)) as ymin, max(st_ymax(geometry)) as ymax
+         from unit) e
+    where z.xmax >= e.xmin and z.xmin <= e.xmax and z.ymax >= e.ymin and z.ymin <= e.ymax
+),
+
+piece as materialized (
     select *
     from (
         select
@@ -240,9 +255,8 @@ with piece as materialized (
             -- 座標を 1cm ほど (1e-7 度) の格子にそろえる。境界がほぼ重なる区域どうしだと、
             -- そろえずに合わせた形を作る計算が TopologyException で止まることがある
             st_reduceprecision(st_intersection(u.geometry, z.geometry), 1e-7) as geometry
-        from {{ units }} u
-        join memory.main.hazard_zone z on st_intersects(u.geometry, z.geometry)
-        where {% if pref %}u.prefecture_code = '{{ pref }}'{% else %}u.prefecture_code is null{% endif %}
+        from unit u
+        join zone z on st_intersects(u.geometry, z.geometry)
     )
     -- 辺で接するだけの所は除く
     where st_area(geometry) > 0
