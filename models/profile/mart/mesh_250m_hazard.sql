@@ -3,7 +3,7 @@
    ファイル (profiles.yml の scratch) に置く #}
 
 {{ config(
-    materialized='table',
+    materialized='build_table',
     database='scratch',
     schema='main',
     pre_hook=hazard_overlap_hooks('scratch.main.mesh_250m_hazard_unit', 'scratch.main.mesh_250m_hazard_overlap'),

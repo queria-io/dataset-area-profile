@@ -1,7 +1,7 @@
 {# 町丁目の範囲。small_area_hazard が都道府県ごとの重なりの計算 (macros/hazard_zoning.sql) で読む。
    フックからは ephemeral の stg を読めないので、公開しない途中の表なので、ビルドの間だけ使うファイル (profiles.yml の scratch) に置く #}
 
-{{ config(materialized='table', database='scratch', schema='main') }}
+{{ config(materialized='build_table', database='scratch', schema='main') }}
 
 select
     key_code as unit_id,

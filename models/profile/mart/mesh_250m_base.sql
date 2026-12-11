@@ -1,5 +1,5 @@
 {{ config(
-    materialized='table',
+    materialized='build_table',
     database='memory',
     schema='main',
 ) }}

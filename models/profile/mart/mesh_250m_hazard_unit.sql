@@ -2,7 +2,7 @@
    mesh_250m_hazard が都道府県ごとの重なりの計算 (macros/hazard_zoning.sql) で読む。
    公開しない途中の表なので、ビルドの間だけ使うファイル (profiles.yml の scratch) に置く #}
 
-{{ config(materialized='table', database='scratch', schema='main') }}
+{{ config(materialized='build_table', database='scratch', schema='main') }}
 
 select
     *,

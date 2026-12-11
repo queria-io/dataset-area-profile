@@ -1,6 +1,6 @@
 {# 都道府県ごとの重なりの計算 (macros/hazard_zoning.sql の hazard_overlap_hooks) が何度も読むので表にする。
    公開しない途中の表なので、ビルドの間だけ使うファイル (profiles.yml の scratch) に置く #}
-{{ config(materialized='table', database='scratch', schema='main') }}
+{{ config(materialized='build_table', database='scratch', schema='main') }}
 
 -- 外接する四角形 (xmin〜ymax) は、都道府県ごとの重なりの計算でその都道府県の範囲にかかる区域だけを読むのに使う
 select *, st_xmin(geometry) as xmin, st_xmax(geometry) as xmax, st_ymin(geometry) as ymin, st_ymax(geometry) as ymax
