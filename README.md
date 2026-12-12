@@ -13,7 +13,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area_boundaries`、`e_stat.census.population_by_age_and_small_area`、`e_stat.census.population_by_mesh_250m`、`e_stat.census.population_and_households_by_city_2025`、`e_stat.census.population_by_age_and_city_2025`、`e_stat.census.daytime_population_by_city` |
 | [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.movers_by_city_annual` |
 | [練馬区オープンデータ「世帯と人口（町丁目別）」](https://www.city.nerima.tokyo.jp/kusei/tokei/opendata/opendatasite/tokei_kusei/chouchoubetu.html)（練馬区、CC BY 4.0） | `nerima.population.by_town` |
-| [大津市「地域・年齢別人口【町丁別】」](https://data.bodik.jp/dataset/252018_74445)（大津市、CC BY） | `municipal_population.main.population`、`open_data_coverage.main.source` |
+| [大津市「地域・年齢別人口【町丁別】」](https://data.bodik.jp/dataset/252018_74445)（大津市、CC BY） | `municipal_population.main.population`、`open_data_coverage.coverage.sources` |
 | [住民基本台帳に基づく人口、人口動態及び世帯数調査](https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html)（総務省） | `e_stat.resident_registry.population_by_city_annual` |
 | [人口動態統計](https://www.mhlw.go.jp/toukei/list/81-1.html)（厚生労働省） | `e_stat.vital_statistics.vital_events_by_city_annual` |
 | [地方財政状況調査](https://www.soumu.go.jp/iken/jokyo_chousa_shiryo.html)（総務省） | `e_stat.local_finance.fiscal_capacity_by_city_annual` |
