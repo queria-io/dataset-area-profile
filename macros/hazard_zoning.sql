@@ -200,10 +200,13 @@ hz_evacuation as (
    48 番目は都道府県の決まらない範囲。
    kind が share は区域の種類ごとの面積 (重なる区域は 1 回だけ数える)、class は浸水深と液状化の区分ごとの面積、
    code は用途地域・区域区分の区分ごとの面積。
-   モデルのトランザクションの外で 1 文ずつ確定させる (トランザクションの中だと途中の結果を最後まで持つ) #}
+   モデルのトランザクションの外で 1 文ずつ確定させる (トランザクションの中だと途中の結果を最後まで持つ)。
+   スレッドは GitHub のランナーの 4 コアを全部使う。2 スレッドにした #43 のメモリ不足は全国分の重なりを
+   1 つのクエリで持っていたときのもので、1 文が 1 都道府県分になり、区域と範囲の表もファイル (scratch) に
+   置いた今は、4 スレッドでも上限の 6GB に収まる見込み。2 スレッドだと全国の計算が Apply の時間の上限を超えた #}
 {% macro hazard_overlap_hooks(units, overlap) -%}
 {%- set hooks = [
-    {'sql': "SET threads = 2", 'transaction': false},
+    {'sql': "SET threads = 4", 'transaction': false},
     {'sql': "SET memory_limit = '6GB'", 'transaction': false},
     {'sql': "SET preserve_insertion_order = false", 'transaction': false},
 ] -%}
