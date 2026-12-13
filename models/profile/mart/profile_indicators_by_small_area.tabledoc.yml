@@ -71,7 +71,7 @@ columns:
     description: 自治体が公開した値の調査期日（最新）
   - name: facility_count
     title: 店舗・施設の数
-    description: Queria の poi（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）のうち、閉店を除いた店舗・施設の数
+    description: Queria の poi（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）のうち、閉店を除いた店舗・施設の数。食品営業許可の台帳がある区市町村で台帳に載っていない、地図データだけの飲食店（registry_unlisted）は数えない
   - name: food_count
     title: 飲食店の数
     description: 日本標準産業分類の中分類 76 飲食店・77 持ち帰り・配達飲食サービス業

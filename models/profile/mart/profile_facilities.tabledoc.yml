@@ -6,13 +6,13 @@ description:
   ja: |-
     店舗・施設の位置を 250m メッシュ（4 分の 1 地域メッシュ）の順に並べたテーブルです。1 行が店舗・施設 1 件です。
 
-    - profile.indicators_by_mesh_250m の facility_count・food_count などと同じ数え方で、メッシュごとに数えるとその値になります
+    - profile.indicators_by_mesh_250m の facility_count・food_count などと同じ数え方で、registry_unlisted が false の行をメッシュごとに数えるとその値になります（true の行は registry_unlisted_count）
     - 範囲の店舗・施設を数えるときは、範囲に丸ごと入るメッシュは profile.indicators_by_mesh_250m の件数を使い、範囲の端のメッシュだけこのテーブルの点が範囲に入るかを確認すると、点を全部読まずに正確に数えられます
     - ファイルは 1 次メッシュ（mesh_80km_code）ごとに分け、mesh_code の順に並べています
   en: |-
     A table of store and facility locations, sorted by 250 m mesh (quarter-size standard grid square). One row is one store or facility.
 
-    - Counting the rows for each mesh gives the same values as facility_count, food_count, and the other counts in profile.indicators_by_mesh_250m.
+    - Counting the rows where registry_unlisted is false for each mesh gives the same values as facility_count, food_count, and the other counts in profile.indicators_by_mesh_250m. The rows where it is true are counted in registry_unlisted_count.
     - To count the stores and facilities in an area exactly without reading every point, use the counts in profile.indicators_by_mesh_250m for the meshes that lie completely inside the area, and check only the points in the meshes on the edge of the area against this table.
     - Files are split by primary mesh (mesh_80km_code) and sorted by mesh_code.
 sources: [poi]
@@ -39,3 +39,6 @@ columns:
   - name: category
     title: 種類
     description: food（中分類 76・77）・grocery（56・58）・shopping（57・59・60）・medical（83・84・85）・education（81・82）。どれにも当たらない店舗・施設は NULL
+  - name: registry_unlisted
+    title: 台帳に無い飲食店
+    description: true は、食品営業許可の台帳がある区市町村で台帳に載っていない、地図データだけの飲食店（poi の places.places の registry_unlisted）。profile.indicators_by_mesh_250m の facility_count・food_count には数えず、registry_unlisted_count に数える

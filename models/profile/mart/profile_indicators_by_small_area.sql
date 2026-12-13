@@ -47,6 +47,7 @@ registry as (
 -- 店舗・施設。種類は日本標準産業分類の中分類でまとめる (queria.io のエリア分析と同じ分け方)
 place as (
     select * from {{ ref('place_industry') }}
+    where not registry_unlisted
 ),
 
 -- 位置で町丁目に入れる

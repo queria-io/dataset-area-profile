@@ -63,6 +63,8 @@ models:
       - name: shopping_count
       - name: medical_count
       - name: education_count
+      - name: registry_unlisted_count
+        data_tests: [not_null]
       - name: flood_depth_min_m
       - name: flood_depth_max_m
       - name: flood_share

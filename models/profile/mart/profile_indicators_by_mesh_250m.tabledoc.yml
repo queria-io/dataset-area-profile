@@ -170,7 +170,7 @@ columns:
     description: 近くの秘匿のメッシュの内訳を含むメッシュ。店舗・施設だけがあるメッシュは NULL
   - name: facility_count
     title: 店舗・施設の数
-    description: Queria の poi（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）のうち、閉店を除いた店舗・施設の数。町丁目の表と同じ数え方
+    description: Queria の poi（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）のうち、閉店を除いた店舗・施設の数。食品営業許可の台帳がある区市町村で台帳に載っていない、地図データだけの飲食店（registry_unlisted）は数えない。町丁目の表と同じ数え方
   - name: food_count
     title: 飲食店の数
     description: 日本標準産業分類の中分類 76 飲食店・77 持ち帰り・配達飲食サービス業
@@ -186,6 +186,9 @@ columns:
   - name: education_count
     title: 教育施設の数
     description: 中分類 81 学校教育・82 その他の教育，学習支援業
+  - name: registry_unlisted_count
+    title: 台帳に無い飲食店の数
+    description: facility_count・food_count に数えていない、食品営業許可の台帳がある区市町村で台帳に載っていない地図データだけの飲食店（中分類 76・77）の数。含めて数えるときは facility_count と food_count に足す
   - name: flood_depth_min_m
     title: 洪水の最大の浸水深（下限）
     description: m。メッシュの面積の 1% 以上にかかる洪水（想定最大規模）の想定区域のうち、一番深い浸水深の区分の下限。下限の無い区分（0.5m未満など）と区域の外は 0

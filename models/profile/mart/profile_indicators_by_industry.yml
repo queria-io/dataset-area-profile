@@ -9,6 +9,8 @@ models:
         data_tests: [not_null]
       - name: facility_count
         data_tests: [not_null]
+      - name: registry_unlisted_count
+        data_tests: [not_null]
       - name: population
         data_tests: [not_null]
       - name: industry_level

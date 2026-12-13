@@ -8,6 +8,7 @@ with place as (
         latitude,
         industry_code,
         industry_detail_code,
+        registry_unlisted,
         {{ mesh_250m_code('longitude', 'latitude') }} as mesh_code
     from {{ ref('place_industry') }}
     where latitude between 20 and 46 and longitude between 122 and 154
@@ -20,6 +21,7 @@ select
     latitude,
     industry_code,
     industry_detail_code,
-    {{ facility_category('industry_code') }} as category
+    {{ facility_category('industry_code') }} as category,
+    registry_unlisted
 from place
 order by mesh_code, longitude, latitude

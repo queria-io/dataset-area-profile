@@ -28,7 +28,10 @@ columns:
     description: 分類の名称
   - name: facility_count
     title: 全国の店舗・施設の数
-    description: profile.facilities のうち、この分類の店舗・施設の数
+    description: profile.facilities のうち、この分類の店舗・施設の数。registry_unlisted の行は数えない
+  - name: registry_unlisted_count
+    title: 全国の台帳に無い飲食店の数
+    description: profile.facilities のうち、この分類で registry_unlisted が true の行の数。含めて数えるときは facility_count に足す
   - name: population
     title: 全国の人口
     description: 令和2年国勢調査の 250m メッシュの人口の合計。どの行も同じ値です

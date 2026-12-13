@@ -66,12 +66,14 @@ with census as (
 facility as (
     select
         {{ mesh_250m_code('longitude', 'latitude') }} as mesh_code,
-        count(*) as facility_count,
-        count(*) filter (where {{ facility_category('industry_code') }} = 'food') as food_count,
+        count(*) filter (where not registry_unlisted) as facility_count,
+        count(*) filter (where not registry_unlisted and {{ facility_category('industry_code') }} = 'food') as food_count,
         count(*) filter (where {{ facility_category('industry_code') }} = 'grocery') as grocery_count,
         count(*) filter (where {{ facility_category('industry_code') }} = 'shopping') as shopping_count,
         count(*) filter (where {{ facility_category('industry_code') }} = 'medical') as medical_count,
-        count(*) filter (where {{ facility_category('industry_code') }} = 'education') as education_count
+        count(*) filter (where {{ facility_category('industry_code') }} = 'education') as education_count,
+        -- 数えなかった台帳に無い飲食店。範囲の集計で含めるときに facility_count・food_count に足す
+        count(*) filter (where registry_unlisted) as registry_unlisted_count
     from {{ ref('place_industry') }}
     where latitude between 20 and 46 and longitude between 122 and 154
     group by all
@@ -158,7 +160,8 @@ profile as materialized (
         coalesce(f.grocery_count, 0) as grocery_count,
         coalesce(f.shopping_count, 0) as shopping_count,
         coalesce(f.medical_count, 0) as medical_count,
-        coalesce(f.education_count, 0) as education_count
+        coalesce(f.education_count, 0) as education_count,
+        coalesce(f.registry_unlisted_count, 0) as registry_unlisted_count
     from mesh m
     left join census c using (mesh_code)
     left join facility f using (mesh_code)

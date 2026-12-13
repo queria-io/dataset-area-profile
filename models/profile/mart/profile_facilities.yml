@@ -12,6 +12,8 @@ models:
         data_tests: [not_null]
       - name: industry_code
       - name: industry_detail_code
+      - name: registry_unlisted
+        data_tests: [not_null]
       - name: category
         data_tests:
           - accepted_values:
