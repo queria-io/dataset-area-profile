@@ -205,11 +205,12 @@ hz_evacuation as (
    1 つのクエリで持っていたときのもので、1 文が 1 都道府県分になり、区域と範囲の表もファイル (scratch) に
    置いた今は 4 スレッドにする。2 スレッドだと全国の計算が Apply の時間の上限を超えた。
    メモリの上限は 10GB。6GB では 4 スレッドの計算が上限に当たった (Apply 49024494825)。ランナーのメモリは
-   16GB だが、区域の形の計算 (GEOS) の使うメモリはこの上限の外で数えるので、余りを残す #}
+   16GB だが、区域の形の計算 (GEOS) の使うメモリはこの上限の外で数えるので、余りを残す。
+   メモリの多い手元で作るときは、環境変数 AREA_PROFILE_HAZARD_THREADS・AREA_PROFILE_HAZARD_MEMORY_LIMIT で上書きする #}
 {% macro hazard_overlap_hooks(units, overlap) -%}
 {%- set hooks = [
-    {'sql': "SET threads = 4", 'transaction': false},
-    {'sql': "SET memory_limit = '10GB'", 'transaction': false},
+    {'sql': "SET threads = " ~ (env_var('AREA_PROFILE_HAZARD_THREADS', '4') | int), 'transaction': false},
+    {'sql': "SET memory_limit = '" ~ (env_var('AREA_PROFILE_HAZARD_MEMORY_LIMIT', '10GB') | replace("'", "")) ~ "'", 'transaction': false},
     {'sql': "SET preserve_insertion_order = false", 'transaction': false},
 ] -%}
 {%- for i in range(1, 49) %}
