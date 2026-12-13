@@ -203,11 +203,12 @@ hz_evacuation as (
    モデルのトランザクションの外で 1 文ずつ確定させる (トランザクションの中だと途中の結果を最後まで持つ)。
    スレッドは GitHub のランナーの 4 コアを全部使う。2 スレッドにした #43 のメモリ不足は全国分の重なりを
    1 つのクエリで持っていたときのもので、1 文が 1 都道府県分になり、区域と範囲の表もファイル (scratch) に
-   置いた今は、4 スレッドでも上限の 6GB に収まる見込み。2 スレッドだと全国の計算が Apply の時間の上限を超えた #}
+   置いた今は、4 スレッドでも上限の 6GB に収まる見込み。2 スレッドだと全国の計算が Apply の時間の上限を超えた。
+   メモリの多い手元で作るときは、環境変数 AREA_PROFILE_HAZARD_THREADS・AREA_PROFILE_HAZARD_MEMORY_LIMIT で上書きする #}
 {% macro hazard_overlap_hooks(units, overlap) -%}
 {%- set hooks = [
-    {'sql': "SET threads = 4", 'transaction': false},
-    {'sql': "SET memory_limit = '6GB'", 'transaction': false},
+    {'sql': "SET threads = " ~ (env_var('AREA_PROFILE_HAZARD_THREADS', '4') | int), 'transaction': false},
+    {'sql': "SET memory_limit = '" ~ (env_var('AREA_PROFILE_HAZARD_MEMORY_LIMIT', '6GB') | replace("'", "")) ~ "'", 'transaction': false},
     {'sql': "SET preserve_insertion_order = false", 'transaction': false},
 ] -%}
 {%- for i in range(1, 49) %}
