@@ -64,3 +64,11 @@ models:
           +post-hook:
             - "RESET threads"
             - "RESET partitioned_write_flush_threshold"
+        profile_population_by_age_and_small_area:
+          +partitioned_by: mesh_80km_code
+          +pre-hook:
+            - "SET threads = 1"
+            - "SET partitioned_write_flush_threshold = 491520"
+          +post-hook:
+            - "RESET threads"
+            - "RESET partitioned_write_flush_threshold"

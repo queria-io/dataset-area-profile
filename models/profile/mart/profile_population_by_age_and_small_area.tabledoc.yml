@@ -1,0 +1,110 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 町丁目ごとの男女別 5 歳階級人口
+  en: Population by sex and five-year age group by census small area
+description:
+  ja: |-
+    令和2年国勢調査の小地域（町丁目）ごとに、男女別の人口を 1 行にまとめています。
+    0〜74 歳は 5 歳刻みで、最上位の階級は 75 歳以上です。男女別の 5 歳階級の合計に年齢不詳（age_unknown）を足すと総数になります。
+
+    - 範囲の人口を求めるときは、代表点が範囲に入る町丁目の人数を階級ごとに合計します
+    - 秘匿の町丁目は男女別の各階級と年齢不詳が NULL で、人数は合算先の町丁目に含まれます
+    - ファイルは 1 次メッシュ（mesh_80km_code）ごとに分け、mesh_250m_code の順に並べています
+  en: |-
+    Each row shows the population of one small area in the 2020 Population Census by sex and age.
+    Ages 0–74 are grouped in five-year intervals, followed by a single group for ages 75 and older. Add age_unknown to the sum of all age groups for both sexes to get the total population.
+
+    - For each age group, sum the counts for small areas whose representative points fall within the region of interest.
+    - Counts for suppressed areas are NULL. Their residents are included in the counts of the areas they were combined with.
+    - Files are partitioned by mesh_80km_code and sorted by mesh_250m_code.
+sources: [gis]
+columns:
+  - name: key_code
+    title: 小地域コード
+    description: 境界のある 9 桁または 11 桁のコード
+    entity: small_area
+  - name: city_code
+    title: 市区町村コード
+    description: 5 桁の標準地域コード。政令指定都市は区
+    entity: city
+  - name: longitude
+    title: 代表点の経度
+  - name: latitude
+    title: 代表点の緯度
+  - name: mesh_250m_code
+    title: 250m メッシュコード
+    description: 代表点が入る 4 分の 1 地域メッシュのコード（10 桁）
+    entity: mesh
+  - name: mesh_80km_code
+    title: 1 次メッシュコード
+    description: mesh_250m_code の先頭 4 桁
+  - name: male_0_4
+    title: 0〜4 歳の男性人口（人）
+  - name: male_5_9
+    title: 5〜9 歳の男性人口（人）
+  - name: male_10_14
+    title: 10〜14 歳の男性人口（人）
+  - name: male_15_19
+    title: 15〜19 歳の男性人口（人）
+  - name: male_20_24
+    title: 20〜24 歳の男性人口（人）
+  - name: male_25_29
+    title: 25〜29 歳の男性人口（人）
+  - name: male_30_34
+    title: 30〜34 歳の男性人口（人）
+  - name: male_35_39
+    title: 35〜39 歳の男性人口（人）
+  - name: male_40_44
+    title: 40〜44 歳の男性人口（人）
+  - name: male_45_49
+    title: 45〜49 歳の男性人口（人）
+  - name: male_50_54
+    title: 50〜54 歳の男性人口（人）
+  - name: male_55_59
+    title: 55〜59 歳の男性人口（人）
+  - name: male_60_64
+    title: 60〜64 歳の男性人口（人）
+  - name: male_65_69
+    title: 65〜69 歳の男性人口（人）
+  - name: male_70_74
+    title: 70〜74 歳の男性人口（人）
+  - name: male_75_over
+    title: 75 歳以上の男性人口（人）
+  - name: female_0_4
+    title: 0〜4 歳の女性人口（人）
+  - name: female_5_9
+    title: 5〜9 歳の女性人口（人）
+  - name: female_10_14
+    title: 10〜14 歳の女性人口（人）
+  - name: female_15_19
+    title: 15〜19 歳の女性人口（人）
+  - name: female_20_24
+    title: 20〜24 歳の女性人口（人）
+  - name: female_25_29
+    title: 25〜29 歳の女性人口（人）
+  - name: female_30_34
+    title: 30〜34 歳の女性人口（人）
+  - name: female_35_39
+    title: 35〜39 歳の女性人口（人）
+  - name: female_40_44
+    title: 40〜44 歳の女性人口（人）
+  - name: female_45_49
+    title: 45〜49 歳の女性人口（人）
+  - name: female_50_54
+    title: 50〜54 歳の女性人口（人）
+  - name: female_55_59
+    title: 55〜59 歳の女性人口（人）
+  - name: female_60_64
+    title: 60〜64 歳の女性人口（人）
+  - name: female_65_69
+    title: 65〜69 歳の女性人口（人）
+  - name: female_70_74
+    title: 70〜74 歳の女性人口（人）
+  - name: female_75_over
+    title: 75 歳以上の女性人口（人）
+  - name: age_unknown
+    title: 年齢不詳の人口（人）
+    description: 男女計の総数から 15 歳未満・15〜64 歳・65 歳以上の人口を引いた人数
+  - name: secrecy
+    title: 秘匿区分
+    description: 無し・秘匿・合算（秘匿された町丁目の人数を含む合算先）
