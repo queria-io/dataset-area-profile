@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: profile_population_by_age_and_small_area
+    columns:
+      - name: key_code
+        data_tests: [not_null, unique]
+      - name: city_code
+        data_tests: [not_null]
+      - name: longitude
+        data_tests: [not_null]
+      - name: latitude
+        data_tests: [not_null]
+      - name: mesh_250m_code
+        data_tests: [not_null]
+      - name: mesh_80km_code
+        data_tests: [not_null]
+      - name: male_0_4
+      - name: male_5_9
+      - name: male_10_14
+      - name: male_15_19
+      - name: male_20_24
+      - name: male_25_29
+      - name: male_30_34
+      - name: male_35_39
+      - name: male_40_44
+      - name: male_45_49
+      - name: male_50_54
+      - name: male_55_59
+      - name: male_60_64
+      - name: male_65_69
+      - name: male_70_74
+      - name: male_75_over
+      - name: female_0_4
+      - name: female_5_9
+      - name: female_10_14
+      - name: female_15_19
+      - name: female_20_24
+      - name: female_25_29
+      - name: female_30_34
+      - name: female_35_39
+      - name: female_40_44
+      - name: female_45_49
+      - name: female_50_54
+      - name: female_55_59
+      - name: female_60_64
+      - name: female_65_69
+      - name: female_70_74
+      - name: female_75_over
+      - name: age_unknown
+      - name: secrecy
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [無し, 秘匿, 合算]
