@@ -17,8 +17,8 @@
 select
     u.unit_id,
     {%- for layer in depth_layers %}
-    if(cv_{{ layer }}.layer is null, null, coalesce(d_{{ layer }}.depth_min_m, 0)) as {{ layer }}_depth_min_m,
-    if(cv_{{ layer }}.layer is null, null, coalesce(d_{{ layer }}.depth_max_m, 0)) as {{ layer }}_depth_max_m,
+    if(not list_contains(cv.layers, '{{ layer }}'), null, coalesce(d_{{ layer }}.depth_min_m, 0)) as {{ layer }}_depth_min_m,
+    if(not list_contains(cv.layers, '{{ layer }}'), null, coalesce(d_{{ layer }}.depth_max_m, 0)) as {{ layer }}_depth_max_m,
     {{ _hazard_share(layer) }} as {{ layer }}_share,
     {%- endfor %}
     {%- for layer in share_layers %}
@@ -27,21 +27,29 @@ select
     -- 液状化は 1 (非常に液状化しやすい) 〜 5 (液状化しにくい)。範囲にかかるうち一番しやすい区分。
     -- 隣のメッシュと辺で接するだけの所を拾わないよう、範囲の 1% 以上にかかる区分だけを見る
     lq.liquefaction_level,
-    if(cv_use_district.layer is null, null, coalesce(ud.code, 0)) as use_district_code,
+    if(not list_contains(cv.layers, 'use_district'), null, coalesce(ud.code, 0)) as use_district_code,
     ud.floor_area_ratio,
     ud.building_coverage_ratio,
     {{ _hazard_share('use_district') }} as use_district_share,
-    if(cv_area_division.layer is null, null, coalesce(ad.code, 0)) as area_division_code,
+    if(not list_contains(cv.layers, 'area_division'), null, coalesce(ad.code, 0)) as area_division_code,
     {{ _hazard_share('residential_inducement') }} as residential_inducement_share,
     {{ _hazard_share('urban_function_inducement') }} as urban_function_inducement_share,
     cast(round(ev.distance_m) as integer) as nearest_evacuation_site_distance_m,
     cast(round(ev_flood.distance_m) as integer) as nearest_flood_evacuation_site_distance_m,
     cast(round(ev_tsunami.distance_m) as integer) as nearest_tsunami_evacuation_site_distance_m
 from hz_unit u
-{%- for layer in depth_layers + share_layers + ['use_district', 'area_division', 'residential_inducement', 'urban_function_inducement'] %}
-left join hz_covered cv_{{ layer }} on cv_{{ layer }}.unit_id = u.unit_id and cv_{{ layer }}.layer = '{{ layer }}'
-left join hz_share s_{{ layer }} on s_{{ layer }}.unit_id = u.unit_id and s_{{ layer }}.layer = '{{ layer }}'
-{%- endfor %}
+left join hz_covered cv
+    on cv.prefecture_code is not distinct from u.prefecture_code
+   and cv.city_code is not distinct from u.city_code
+-- share は範囲・種類ごとに 1 行。種類ごとに結合せず、範囲ごとに 1 行で持つ。
+left join (
+    select unit_id,
+        {% for layer in depth_layers + share_layers + ['use_district', 'residential_inducement', 'urban_function_inducement'] -%}
+        max(area) filter (where layer = '{{ layer }}') as {{ layer }}_area{% if not loop.last %},{% endif %}
+        {% endfor -%}
+    from hz_result where kind = 'share'
+    group by unit_id
+) s on s.unit_id = u.unit_id
 {%- for layer in depth_layers %}
 left join hz_depth d_{{ layer }} on d_{{ layer }}.unit_id = u.unit_id and d_{{ layer }}.layer = '{{ layer }}'
 {%- endfor %}
@@ -54,7 +62,7 @@ left join hz_evacuation ev_tsunami on ev_tsunami.unit_id = u.unit_id and ev_tsun
 {%- endmacro %}
 
 {% macro _hazard_share(layer) -%}
-if(cv_{{ layer }}.layer is null, null, round(least(coalesce(s_{{ layer }}.area, 0) / u.unit_area, 1), 3))
+if(not list_contains(cv.layers, '{{ layer }}'), null, round(least(coalesce(s.{{ layer }}_area, 0) / u.unit_area, 1), 3))
 {%- endmacro %}
 
 {# hazard_zoning_columns の select が読む CTE。with の中に並べる。units は範囲の表 (small_area_hazard_unit・mesh_250m_hazard_unit)、
@@ -63,7 +71,7 @@ if(cv_{{ layer }}.layer is null, null, round(least(coalesce(s_{{ layer }}.area, 
 {# 全国を収録とみなす layer #}
 {% set national_layers = ['flood', 'large_fill', 'low_lying', 'liquefaction'] %}
 hz_unit as (
-    select * from {{ units }}
+    select unit_id, prefecture_code, city_code, longitude, latitude, unit_area from {{ units }}
 ),
 
 -- 都市計画のデータは政令指定都市を市のコードで持つので、区は親の市のコードでも引く。
@@ -75,35 +83,37 @@ hz_parent as (
     where area_level = 'ward'
 ),
 
+-- 収録の有無は都道府県・市区町村の組で同じなので、メッシュごとに区域の種類の数だけ行を作らない。
+-- コードが決まらない範囲も全国の種類を持つ。結合には NULL 同士も一致する条件を使う。
+hz_region as (
+    select distinct prefecture_code, city_code from hz_unit
+),
+
 hz_area_code as (
-    select unit_id, prefecture_code as area_code from hz_unit
+    select *, prefecture_code as area_code from hz_region
     union all
-    select unit_id, city_code from hz_unit where city_code is not null
+    select *, city_code from hz_region where city_code is not null
     union all
-    select u.unit_id, max(p.parent_code)
-    from hz_unit u
+    select u.prefecture_code, u.city_code, max(p.parent_code)
+    from hz_region u
     join hz_parent p
         on left(p.parent_code, 2) = left(u.city_code, 2)
        and p.parent_code <= u.city_code
        and substr(u.city_code, 3, 1) = '1'
-    group by u.unit_id
+    group by u.prefecture_code, u.city_code
 ),
 
 hz_covered as (
-    select distinct a.unit_id, c.layer
+    select a.prefecture_code, a.city_code,
+        list_concat({{ national_layers }}, list(distinct c.layer) filter (where c.layer is not null)) as layers
     from hz_area_code a
-    join {{ ref('hazard_coverage') }} c on c.area_code = a.area_code
-    union all
-    select u.unit_id, unnest({{ national_layers }}) from hz_unit u
+    left join {{ ref('hazard_coverage') }} c on c.area_code = a.area_code
+    group by a.prefecture_code, a.city_code
 ),
 
 -- 範囲と区域の重なり。都道府県ごとに別の文で計算した表 (hazard_overlap_hooks)
 hz_result as (
     select * from {{ overlap }}
-),
-
-hz_share as (
-    select unit_id, layer, area from hz_result where kind = 'share'
 ),
 
 -- 浸水深は、範囲の 1% 以上にかかる区分だけから選ぶ。データどうしの境界のずれで端がかすっただけの区域は数えない
