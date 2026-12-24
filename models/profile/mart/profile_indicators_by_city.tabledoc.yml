@@ -113,10 +113,10 @@ columns:
     title: 財政力指数の年度
   - name: establishments
     title: 事業所数
-    description: 令和3年経済センサス‐活動調査の民営事業所数（全産業、公務を除く）
+    description: 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所数（全産業、公務を除く）。全国の合計は 5,156,063
   - name: employees
     title: 従業者数
-    description: 令和3年経済センサス‐活動調査
+    description: 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所の従業者数（全産業、公務を除く）
   - name: hospitals
     title: 病院数
     description: 医療施設調査
