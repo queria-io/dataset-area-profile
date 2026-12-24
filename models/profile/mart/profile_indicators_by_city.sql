@@ -115,12 +115,12 @@ fiscal as (
     qualify row_number() over (partition by city_code order by fiscal_year desc) = 1
 ),
 
--- 令和3年経済センサス‐活動調査の全産業 (公務を除く)・経営組織の総数
+-- 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所 (全産業、公務を除く)。
+-- 売上 (収入) 金額の集計は母数が約 5.5% 少ないので使わない
 establishment as (
     select area_code as city_code, establishments, employees
     from {{ ref('stg_e_stat_establishment_industry') }}
     where industry_code = 'AR'
-      and organization_code = '0'
       and area_level in ('municipality', 'ward')
 ),
 
