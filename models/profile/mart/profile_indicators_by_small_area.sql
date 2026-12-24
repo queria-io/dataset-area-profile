@@ -101,7 +101,7 @@ station_count as (
 ),
 
 station_group_count as (
-    select station_group_code, sum(passenger_count) as passenger_count, max(year) as passenger_year
+    select station_group_code, sum(passenger_count)::bigint as passenger_count, max(year) as passenger_year
     from station_count
     group by station_group_code
 ),
