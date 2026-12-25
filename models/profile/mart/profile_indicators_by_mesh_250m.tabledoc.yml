@@ -7,22 +7,18 @@ description:
     250m メッシュ（4 分の 1 地域メッシュ）ごとのよく使う指標を 1 行に並べたテーブルです。1 行が、令和2年国勢調査の 250m メッシュ統計に人口か世帯のあるメッシュか、店舗・施設のあるメッシュ 1 つです。
 
     - census_ の列は令和2年国勢調査の 250m メッシュ統計の公表値です。推計や按分はしていません。店舗・施設だけがあるメッシュは NULL です
-    - 店舗・施設の数は Queria の poi の取り込み時点の値で、町丁目のテーブルと同じ数え方です
     - 到達圏や描いた範囲の人口は、範囲と重なるメッシュの値に、範囲に入る割合を掛けて合計します。割合は重なる面積で求めるか、building_population_share_ の列で求めます。境界は e_stat.boundary.mesh_250m_boundaries と mesh_code で結合します
-    - building_population_share_11〜44 は、メッシュの中で人口がどこに寄っているかを表す割合です。メッシュを縦横 4 つずつに分けた 16 マスごとに、population_estimates.buildings.population_by_building の推計人口を足し、メッシュの合計で割りました。番号は 250m メッシュコードの続きと同じ付け方で、1 桁目が 125m、2 桁目が 62.5m の位置です（1=南西、2=南東、3=北西、4=北東）。範囲の端のメッシュは、マスごとの割合に、範囲がマスを覆う面積の割合を掛けて足すと、住宅のある位置に合わせて分けられます。建物の位置による推計で、公表値ではありません。小数第 3 位で丸めているので、合計は 1 からわずかにずれます
     - 秘匿のメッシュは年齢や世帯の種類などの内訳が NULL で、その人数は近くの合算のメッシュ（is_merged）の内訳に含まれます。人口・男女別人口・世帯数・一般世帯数は秘匿のメッシュにも入っています
-    - 500m・1km メッシュの値は、mesh_500m_code・mesh_1km_code でまとめて合計すると求まります
-    - _pct_national・_pct_prefecture・_pct_city の列は、主な指標が全国・都道府県・市区町村（政令指定都市は区）のメッシュの中でどの位置にあるかを表すパーセンタイル（0〜100）です。自分以外の値のあるメッシュのうち、値が自分より小さいものの割合で、同じ値のメッシュは同じパーセンタイルになります。値が NULL のメッシュは比較の対象に含めず、パーセンタイルも NULL です。比較するメッシュが無いときも NULL です。人口と高齢化率は国勢調査のメッシュの中で、店舗・施設の数はこのテーブルのすべてのメッシュ（人口か店舗・施設のあるメッシュ）の中で比較します
+
+    そのほかの注意は、このテーブルのガイドにあります。
   en: |-
     A table that puts commonly used indicators for each 250 m mesh (quarter-size standard grid square) in one row. One row is one mesh that has population or households in the 2020 Population Census 250 m mesh statistics, or that has stores or facilities.
 
-    - Columns starting with census_ are the published values of the 2020 Population Census 250 m mesh statistics. They are not estimated or apportioned. They are NULL for meshes that have only stores and facilities.
-    - Store and facility counts are as of the Queria poi import and are counted the same way as in the town table.
-    - To get the population of an isochrone or a drawn area, multiply the values of each overlapping mesh by the share of the mesh inside the area and sum them. Take the share from the overlapping area, or from the building_population_share_ columns. Join the boundary e_stat.boundary.mesh_250m_boundaries on mesh_code.
-    - building_population_share_11 to 44 show where in the mesh the population is. The mesh is divided into 4 by 4 cells, and the estimated population in population_estimates.buildings.population_by_building is summed by cell and divided by the total of the mesh. Cell numbers continue the 250 m mesh code: the first digit is the 125 m position and the second is the 62.5 m position (1 = southwest, 2 = southeast, 3 = northwest, 4 = northeast). For a mesh on the edge of an area, multiply the share of each cell by the share of the cell covered by the area and sum them to split the mesh by where homes are. These are estimates based on building locations, not published values. They are rounded to three decimals, so they may not sum to exactly 1.
-    - Suppressed meshes have NULL breakdowns, such as age and household type. Those people are included in the breakdown of the nearby merged mesh (is_merged). Population, population by sex, households, and general households are filled in even for suppressed meshes.
-    - To get values for 500 m and 1 km meshes, sum by mesh_500m_code or mesh_1km_code.
-    - The columns ending in _pct_national, _pct_prefecture, and _pct_city are percentiles (0 to 100) that show where a mesh stands for the main indicators among the meshes of the nation, the prefecture, and the municipality (the ward for designated cities). A percentile is the share of other meshes with a value that are smaller than this mesh. Meshes with the same value have the same percentile. Meshes with a NULL value are excluded from the comparison, and their percentile is NULL. The percentile is also NULL when there is no other mesh to compare. Population and the aging rate are compared among the census meshes, and the number of stores and facilities is compared among all meshes in this table (meshes with population, stores, or facilities).
+    - Columns starting with census_ are the published values of the 2020 Population Census 250 m mesh statistics. They are not estimated or apportioned. They are NULL for meshes that have only stores and facilities
+    - To get the population of an isochrone or a drawn area, multiply the values of each overlapping mesh by the share of the mesh inside the area and sum them. Take the share from the overlapping area, or from the building_population_share_ columns. Join the boundary e_stat.boundary.mesh_250m_boundaries on mesh_code
+    - Suppressed meshes have NULL breakdowns, such as age and household type. Those people are included in the breakdown of the nearby merged mesh (is_merged). Population, population by sex, households, and general households are filled in even for suppressed meshes
+
+    Other notes are in the guide for this table.
 sources: [e-stat, plateau, optimal_bvmap, poi, ksj, reinfolib, toshi, hinanbasho]
 columns:
   - name: mesh_code
