@@ -49,9 +49,11 @@ located as (
     select * from by_overlap
 ),
 
+-- 町丁目は令和2年の境界なので、区から親の市への対応も令和2年国勢調査のものを使う
+-- (浜松市は 2024 年に区を 7 つから 3 つに再編したので、令和7年の区のコードでは親の市を引けない)
 ward as (
-    select area_code as city_code, parent_area as parent_code
-    from {{ ref('stg_e_stat_census_municipality_2025') }}
+    select distinct area_code as city_code, parent_area as parent_code
+    from {{ ref('stg_e_stat_census_municipality_daytime_population') }}
     where area_level = 'ward'
 )
 
