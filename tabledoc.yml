@@ -45,6 +45,9 @@ licenses:
   - JP-GSI-PDL-1.0
 
 sources:
+  - id: wikidata
+    title: Wikidata
+    url: https://www.wikidata.org/
   - id: gis
     title: 国勢調査 小地域集計・町丁・字等別境界データ（総務省統計局）
     url: https://www.e-stat.go.jp/gis

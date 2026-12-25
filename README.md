@@ -6,7 +6,7 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code・mlit・reinfolib・gsi・population_estimates を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code・mlit・reinfolib・gsi・population_estimates・wikidata を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
@@ -28,6 +28,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)の地形区分に基づく液状化の発生傾向図（国土交通省） | `reinfolib.disaster.liquefaction_tendency_by_mesh_250m` |
 | [指定緊急避難場所データ](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)（国土地理院） | `gsi.disaster.emergency_evacuation_sites` |
 | [3D都市モデル（Project PLATEAU）](https://www.geospatial.jp/ckan/dataset/plateau)（国土交通省、各地方公共団体）、[国土地理院最適化ベクトルタイル](https://github.com/gsi-cyberjapan/optimal_bvmap)（国土地理院）、国勢調査から推計した建物ごとの人口 | `population_estimates.buildings.population_by_building` |
+| [Wikidata](https://www.wikidata.org/)（CC0） | `wikidata.items.external_ids` |
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.price_by_small_area_annual` |
 
 - 元データの利用規約に従います
@@ -40,6 +41,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | --- | --- |
 | `profile.indicators_by_small_area` | 町丁目ごとの指標。1 行が国勢調査の小地域 1 つ |
 | `profile.indicators_by_city` | 市区町村ごとの指標。1 行が令和7年国勢調査の市区町村 1 つ（政令指定都市の区・特別区・特別区部を含む） |
+| `profile.area_identifiers` | 地域を指す ID どうしの対応表（標準地域コードと、団体コード・ISO 3166-2・法人番号・Wikidata・GeoNames・OpenStreetMap）。1 行が地域と ID 1 つの組 |
 | `profile.population_by_area` | 人口と世帯数の推移。1 行が地域・出典（国勢調査・住民基本台帳）・時点の 1 組 |
 | `profile.indicators_by_mesh_250m` | 250m メッシュごとの人口・世帯と店舗の種類別の数。1 行が、令和2年国勢調査の 250m メッシュ統計のメッシュか、店舗・施設のあるメッシュ 1 つ |
 | `profile.indicators_by_postal_code` | 郵便番号ごとの人口・世帯・年齢と店舗の種類別の数。1 行が郵便番号 1 つ。町丁目の値を郵便番号の範囲へ按分した推計値 |
