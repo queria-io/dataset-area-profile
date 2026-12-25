@@ -1,5 +1,5 @@
 {# 町丁目・250m メッシュに、災害の想定区域と都市計画の列を付ける。範囲の表は
-   unit_id・prefecture_code・city_code・longitude・latitude・geometry・unit_area (範囲の面積) を持つ。
+   unit_id・prefecture_code・city_code・batch_code・longitude・latitude・geometry・unit_area (範囲の面積) を持つ。
    1 行が unit_id 1 つの select を返す。列の決め方は README の「作り方と注意」。
 
    - 割合 (_share) は、範囲の面積のうち区域に入る面積の割合 (0〜1、小数 3 桁)。同じ種類の区域が重なる所は 1 回だけ数える
@@ -207,7 +207,9 @@ hz_evacuation as (
 {# 範囲と区域の重なりを、範囲の都道府県ごとに別の文で計算して overlap の表に書くフック (pre_hook に渡す)。
    1 つのクエリの中で都道府県ごとに分けても、materialized の CTE はクエリが終わるまで解放されないので、
    全国分の重なりの形を同時に持ってメモリが足りなくなる。文を分けると、一度に持つのは 1 都道府県分になる。
-   48 番目は都道府県の決まらない範囲。
+   範囲の表の batch_code (どの都道府県の文で計算するか) で分ける。読む区域は範囲のある所だけに
+   絞るので、全国に散らばる範囲を 1 つの文に入れない。都道府県の決まらないメッシュを 1 つの文にまとめたときは、
+   全国の区域の形を読んでメモリが足りなくなった。
    kind が share は区域の種類ごとの面積 (重なる区域は 1 回だけ数える)、class は浸水深と液状化の区分ごとの面積、
    code は用途地域・区域区分の区分ごとの面積。
    モデルのトランザクションの外で 1 文ずつ確定させる (トランザクションの中だと途中の結果を最後まで持つ)。
@@ -223,10 +225,9 @@ hz_evacuation as (
     {'sql': "SET memory_limit = '" ~ (env_var('AREA_PROFILE_HAZARD_MEMORY_LIMIT', '10GB') | replace("'", "")) ~ "'", 'transaction': false},
     {'sql': "SET preserve_insertion_order = false", 'transaction': false},
 ] -%}
-{%- for i in range(1, 49) %}
-    {%- set pref = ('%02d' % i) if i <= 47 else none %}
+{%- for i in range(1, 48) %}
     {%- set head = ('create or replace table ' ~ overlap ~ ' as ') if loop.first else ('insert into ' ~ overlap ~ ' ') %}
-    {%- do hooks.append({'sql': head ~ _hazard_overlap_select(units, pref), 'transaction': false}) %}
+    {%- do hooks.append({'sql': head ~ _hazard_overlap_select(units, '%02d' % i), 'transaction': false}) %}
 {%- endfor %}
 {{ return(hooks) }}
 {%- endmacro %}
@@ -241,20 +242,31 @@ hz_evacuation as (
 ]) }}
 {%- endmacro %}
 
-{% macro _hazard_overlap_select(units, pref) -%}
+{% macro _hazard_overlap_select(units, batch_code) -%}
 with unit as materialized (
     select * from {{ units }}
-    where {% if pref %}prefecture_code = '{{ pref }}'{% else %}prefecture_code is null{% endif %}
+    where batch_code = '{{ batch_code }}'
 ),
 
--- 範囲全体に外接する四角形にかかる区域だけを読む。重なる区域は必ずこの四角形にかかるので、結果は変わらない
+-- 範囲を経度・緯度 1 度の升ごとに分けて外接する四角形を作り、どれかの四角形にかかる区域だけを読む。
+-- 重なる区域は必ずどれかの四角形にかかるので、結果は変わらない。1 つの四角形にすると、離島のある都道府県では
+-- 間にある海の向こうの区域まで読む
+box as (
+    select min(st_xmin(geometry)) as xmin, max(st_xmax(geometry)) as xmax,
+        min(st_ymin(geometry)) as ymin, max(st_ymax(geometry)) as ymax
+    from unit
+    group by floor(longitude), floor(latitude)
+),
+
 zone as (
     select z.*
     from scratch.main.hazard_zone z,
-        (select min(st_xmin(geometry)) as xmin, max(st_xmax(geometry)) as xmax,
-                min(st_ymin(geometry)) as ymin, max(st_ymax(geometry)) as ymax
-         from unit) e
+        (select list(box) as boxes, min(xmin) as xmin, max(xmax) as xmax, min(ymin) as ymin, max(ymax) as ymax from box) e
     where z.xmax >= e.xmin and z.xmin <= e.xmax and z.ymax >= e.ymin and z.ymin <= e.ymax
+      and list_bool_or([
+          z.xmax >= b.xmin and z.xmin <= b.xmax and z.ymax >= b.ymin and z.ymin <= b.ymax
+          for b in e.boxes
+      ])
 ),
 
 piece as materialized (
