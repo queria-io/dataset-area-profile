@@ -142,6 +142,8 @@ columns:
   - name: education_count
     title: 教育施設の数
 metrics:
+  - name: population
+    expr: "sum(census_population) filter (where area_level in ('city', 'town_village'))"
   - name: registry_population
     expr: "sum(registry_population) filter (where area_level in ('city', 'town_village'))"
   - name: population_change_5y
@@ -159,9 +161,22 @@ metrics:
 annotations:
   queria:
     metrics:
-      registry_population:
+      population:
         title: {ja: 人口, en: Population}
         aliases: [人口, population]
+        unit: {ja: 人, en: ""}
+        time: {label: {ja: 2025年国勢調査（10月1日）, en: 2025 census (October 1)}}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+        caveats:
+          ja: 国勢調査の人口で、実際に住んでいる人の数です。5年に1度の調査なので、毎年の値は住民基本台帳の人口（registry_population）で読めます
+          en: Census population, the number of people who actually live there. The census runs every five years; for yearly figures see registry_population.
+      registry_population:
+        title: {ja: 人口（住民基本台帳）, en: Population (resident register)}
+        aliases: [住民基本台帳の人口, 住基人口, registered population]
         unit: {ja: 人, en: ""}
         time: {column: registry_date}
         where: "area_level in ('city', 'town_village')"
@@ -170,8 +185,8 @@ annotations:
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
         caveats:
-          ja: 住民基本台帳の人口です。国勢調査の人口とは数え方と時点が違います
-          en: From the Basic Resident Register. It differs from the census population in method and date.
+          ja: 住民票のある人の数で、毎年1月1日の値です。国勢調査の人口（population）とは数え方と時点が違います
+          en: The number of registered residents as of January 1 each year. It differs from the census population (population) in method and date.
       population_change_5y:
         title: {ja: 5年間の人口の増減, en: Population change over 5 years}
         aliases: [人口増減, 人口の増減, population change]
