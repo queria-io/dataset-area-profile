@@ -1,0 +1,38 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 町丁目の指標のベクトル
+  en: Indicator vectors by town
+description:
+  ja: |-
+    町丁目ごとに、指標の組を 1 つのベクトルにしたテーブルです。1 行が町丁目（国勢調査の小地域）1 つです。ベクトルどうしの直線距離が小さい町丁目ほど、指標の組が近い町丁目です。
+
+    - 対象は、国勢調査の人口が 50 人以上で、年齢別の人口が秘匿されておらず、10 km 以内に駅がある町丁目です
+    - 指標は profile.indicators_by_small_area の値から作る 12 個で、この順に並べます: 人口密度、15 歳未満の割合、65 歳以上の割合、75 歳以上の割合、1 世帯あたりの人数、人口 1,000 人あたりの飲食店・食料品店・そのほかの小売店・医療と福祉の施設・教育の施設の数、最寄り駅までの距離、最寄り駅の乗降客数
+    - どの指標も ln(1 + x) にしてから、対象の町丁目の平均を 0、標準偏差を 1 にそろえます。重みは同じです
+    - 最寄り駅の乗降客数が公表されていない町丁目は、乗降客数を 0 として計算します
+    - 平均と標準偏差はバージョンごとに計算し直すので、違うバージョンのベクトルどうしは比べられません
+  en: |-
+    A table that holds a set of indicators as one vector for each town. One row is one town (a census small area). The smaller the straight-line distance between two vectors, the closer the indicators of the two towns.
+
+    - The table covers towns with a census population of 50 or more, with age figures that are not suppressed, and with a station within 10 km.
+    - The 12 indicators come from the values of profile.indicators_by_small_area, in this order: population density, share of people under 15, share of people 65 and over, share of people 75 and over, people per household, the numbers of restaurants, grocery stores, other retail stores, medical and welfare facilities, and education facilities per 1,000 people, distance to the nearest station, and passengers of the nearest station.
+    - Each indicator is converted to ln(1 + x) and then scaled so that the covered towns have a mean of 0 and a standard deviation of 1. All indicators have the same weight.
+    - A town whose nearest station has no published passenger count is calculated with a count of 0.
+    - The mean and the standard deviation are recalculated for each version, so vectors of different versions cannot be compared.
+sources: [gis, ksj, poi]
+columns:
+  - name: key_code
+    title:
+      ja: 小地域コード
+      en: Small area code
+    description:
+      ja: profile.indicators_by_small_area の key_code と同じ
+      en: Same as key_code of profile.indicators_by_small_area
+    entity: small_area
+  - name: features
+    title:
+      ja: 指標のベクトル
+      en: Indicator vector
+    description:
+      ja: 12 個の指標を標準化して並べた実数のリスト。並びはテーブルの説明のとおり
+      en: A list of 12 real numbers, the standardized indicators in the order given in the table description
