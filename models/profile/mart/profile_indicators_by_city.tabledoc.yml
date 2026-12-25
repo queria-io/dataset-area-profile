@@ -20,127 +20,273 @@ description:
 sources: [e-stat, t-page, poi]
 columns:
   - name: city_code
-    title: 市区町村コード
-    description: 5 桁の標準地域コード。e_stat の市区町村の表の area と同じ
+    title:
+      ja: 市区町村コード
+      en: Municipality code
+    description:
+      ja: 5 桁の標準地域コード。e_stat の市区町村の表の area と同じ
+      en: 5-digit standard area code. Same as area in e_stat's municipal tables
     entity: city
   - name: local_government_code
-    title: 全国地方公共団体コード
-    description: 検査数字付きの 6 桁。特別区部は NULL
+    title:
+      ja: 全国地方公共団体コード
+      en: Local government code
+    description:
+      ja: 検査数字付きの 6 桁。特別区部は NULL
+      en: 6 digits with check digit. NULL for the special ward area
     entity: city
   - name: prefecture_code
-    title: 都道府県コード
+    title:
+      ja: 都道府県コード
+      en: Prefecture code
     entity: prefecture
   - name: prefecture
-    title: 都道府県名
+    title:
+      ja: 都道府県名
+      en: Prefecture name
   - name: city_and_county
-    title: 市区町村名
-    description: 政令指定都市の区は市名を含む（横浜市鶴見区）
+    title:
+      ja: 市区町村名
+      en: Municipality name
+    description:
+      ja: 政令指定都市の区は市名を含む（横浜市鶴見区）
+      en: Wards of designated cities include the city name ("横浜市鶴見区" (Tsurumi Ward, Yokohama City))
   - name: area_level
-    title: 区分
-    description: city（市・特別区部）、ward（政令指定都市の区・特別区）、town_village（町村）。日本全域を 1 回ずつ覆うのは city と town_village の組
+    title:
+      ja: 区分
+      en: Category
+    description:
+      ja: city（市・特別区部）、ward（政令指定都市の区・特別区）、town_village（町村）。日本全域を 1 回ずつ覆うのは city と town_village の組
+      en: city (city and the special ward area), ward (ward of a designated city and special ward), town_village (town and village). The combination of city and town_village covers all of Japan exactly once
     dimension: categorical
   - name: parent_city_code
-    title: 親の市の市区町村コード
-    description: ward の行だけ。政令指定都市、特別区は特別区部（13100）
+    title:
+      ja: 親の市の市区町村コード
+      en: Municipality code of parent city
+    description:
+      ja: ward の行だけ。政令指定都市、特別区は特別区部（13100）
+      en: Only ward rows. The designated city; for special wards, the special ward area (13100)
   - name: area_km2
-    title: 面積
-    description: km²。令和7年国勢調査
+    title:
+      ja: 面積
+      en: Area
+    description:
+      ja: km²。令和7年国勢調査
+      en: km². 2025 (Reiwa 7) Population Census
   - name: census_population
-    title: 人口（国勢調査）
-    description: 令和7年国勢調査
+    title:
+      ja: 人口（国勢調査）
+      en: Population (Population Census)
+    description:
+      ja: 令和7年国勢調査
+      en: 2025 (Reiwa 7) Population Census
   - name: census_households
-    title: 世帯数（国勢調査）
-    description: 令和7年国勢調査
+    title:
+      ja: 世帯数（国勢調査）
+      en: Number of households (Population Census)
+    description:
+      ja: 令和7年国勢調査
+      en: 2025 (Reiwa 7) Population Census
   - name: census_population_density
-    title: 人口密度（国勢調査）
-    description: 人/km²。令和7年国勢調査
+    title:
+      ja: 人口密度（国勢調査）
+      en: Population density (Population Census)
+    description:
+      ja: 人/km²。令和7年国勢調査
+      en: persons/km². 2025 (Reiwa 7) Population Census
   - name: census_population_2020
-    title: 2020 年の人口（国勢調査）
-    description: 令和2年国勢調査。令和7年国勢調査の表に載っている値
+    title:
+      ja: 2020 年の人口（国勢調査）
+      en: Population in 2020 (Population Census)
+    description:
+      ja: 令和2年国勢調査。令和7年国勢調査の表に載っている値
+      en: 2020 (Reiwa 2) Population Census. Value listed in the 2025 (Reiwa 7) Population Census tables
   - name: census_population_change_rate_5y
-    title: 5 年間の人口増減率（国勢調査）
-    description: '%。2020 年から 2025 年'
+    title:
+      ja: 5 年間の人口増減率（国勢調査）
+      en: 5-year population change rate (Population Census)
+    description:
+      ja: '%。2020 年から 2025 年'
+      en: '%. From 2020 to 2025'
   - name: census_population_under_15
-    title: 15 歳未満人口（国勢調査）
-    description: 令和7年国勢調査
+    title:
+      ja: 15 歳未満人口（国勢調査）
+      en: Population under 15 (Population Census)
+    description:
+      ja: 令和7年国勢調査
+      en: 2025 (Reiwa 7) Population Census
   - name: census_population_15_64
-    title: 15〜64 歳人口（国勢調査）
+    title:
+      ja: 15〜64 歳人口（国勢調査）
+      en: Population aged 15-64 (Population Census)
   - name: census_population_65_over
-    title: 65 歳以上人口（国勢調査）
+    title:
+      ja: 65 歳以上人口（国勢調査）
+      en: Population aged 65 and over (Population Census)
   - name: census_population_75_over
-    title: 75 歳以上人口（国勢調査）
+    title:
+      ja: 75 歳以上人口（国勢調査）
+      en: Population aged 75 and over (Population Census)
   - name: census_aged_65_over_rate
-    title: 高齢化率（国勢調査）
-    description: '%。65 歳以上人口 ÷ 年齢 3 区分の合計（年齢不詳を除く）'
+    title:
+      ja: 高齢化率（国勢調査）
+      en: Aging rate (Population Census)
+    description:
+      ja: '%。65 歳以上人口 ÷ 年齢 3 区分の合計（年齢不詳を除く）'
+      en: '%. Population aged 65 and over ÷ total of the 3 age groups (excluding age unknown)'
   - name: registry_population
-    title: 人口（住民基本台帳）
-    description: 住民基本台帳に基づく人口（日本人住民と外国人住民の計）。registry_date 時点
+    title:
+      ja: 人口（住民基本台帳）
+      en: Population (Basic Resident Register)
+    description:
+      ja: 住民基本台帳に基づく人口（日本人住民と外国人住民の計）。registry_date 時点
+      en: Population based on the Basic Resident Register (total of Japanese and foreign residents). As of registry_date
   - name: registry_households
-    title: 世帯数（住民基本台帳）
-    description: registry_date 時点
+    title:
+      ja: 世帯数（住民基本台帳）
+      en: Number of households (Basic Resident Register)
+    description:
+      ja: registry_date 時点
+      en: As of registry_date
   - name: registry_date
-    title: 住民基本台帳の調査期日
-    description: 住民基本台帳に基づく人口・人口動態及び世帯数調査の調査期日（毎年 1 月 1 日）
+    title:
+      ja: 住民基本台帳の調査期日
+      en: Basic Resident Register survey date
+    description:
+      ja: 住民基本台帳に基づく人口・人口動態及び世帯数調査の調査期日（毎年 1 月 1 日）
+      en: Reference date of the Survey of Population, Vital Statistics and Households based on the Basic Resident Register (January 1 each year)
   - name: daytime_population
-    title: 昼間人口
-    description: 令和2年国勢調査の従業地・通学地による人口
+    title:
+      ja: 昼間人口
+      en: Daytime population
+    description:
+      ja: 令和2年国勢調査の従業地・通学地による人口
+      en: Population by place of work or school from the 2020 (Reiwa 2) Population Census
   - name: daytime_population_ratio
-    title: 昼夜間人口比率
-    description: '%。昼間人口 ÷ 常住地による人口（いずれも令和2年）'
+    title:
+      ja: 昼夜間人口比率
+      en: Daytime-nighttime population ratio
+    description:
+      ja: '%。昼間人口 ÷ 常住地による人口（いずれも令和2年）'
+      en: '%. Daytime population ÷ population by place of usual residence (both Reiwa 2)'
   - name: projected_population_2050
-    title: 2050 年の将来推計人口
-    description: 社人研「日本の地域別将来推計人口（令和5年推計）」。福島県の浜通り 13 市町村は個別の推計が無いので NULL
+    title:
+      ja: 2050 年の将来推計人口
+      en: Projected population in 2050
+    description:
+      ja: 社人研「日本の地域別将来推計人口（令和5年推計）」。福島県の浜通り 13 市町村は個別の推計が無いので NULL
+      en: National Institute of Population and Social Security Research, "Regional Population Projections for Japan (estimated in Reiwa 5)". NULL for the 13 municipalities in the Hamadori area of Fukushima Prefecture because there are no individual projections
   - name: projected_change_rate_2050
-    title: 2050 年までの人口増減率
-    description: '%。同じ推計の 2020 年（国勢調査の実績値）から 2050 年'
+    title:
+      ja: 2050 年までの人口増減率
+      en: Population change rate to 2050
+    description:
+      ja: '%。同じ推計の 2020 年（国勢調査の実績値）から 2050 年'
+      en: '%. From 2020 (actual Population Census values) to 2050 in the same projection'
   - name: net_migration
-    title: 転入超過数
-    description: 人。住民基本台帳人口移動報告の日本人と外国人の合計。負なら転出超過
+    title:
+      ja: 転入超過数
+      en: Net in-migration
+    description:
+      ja: 人。住民基本台帳人口移動報告の日本人と外国人の合計。負なら転出超過
+      en: persons. Total of Japanese and foreign nationals in the Report on Internal Migration in Japan based on the Basic Resident Register. A negative value means net out-migration
   - name: net_migration_year
-    title: 転入超過数の年
+    title:
+      ja: 転入超過数の年
+      en: Year of net in-migration
   - name: births
-    title: 出生数
-    description: 人口動態統計
+    title:
+      ja: 出生数
+      en: Number of births
+    description:
+      ja: 人口動態統計
+      en: Vital Statistics
   - name: deaths
-    title: 死亡数
-    description: 人口動態統計
+    title:
+      ja: 死亡数
+      en: Number of deaths
+    description:
+      ja: 人口動態統計
+      en: Vital Statistics
   - name: vital_statistics_year
-    title: 出生数・死亡数の年
+    title:
+      ja: 出生数・死亡数の年
+      en: Year of births and deaths
   - name: fiscal_capacity_index
-    title: 財政力指数
-    description: 地方財政状況調査の 3 か年平均。政令指定都市の区と特別区部は NULL
+    title:
+      ja: 財政力指数
+      en: Financial capability index
+    description:
+      ja: 地方財政状況調査の 3 か年平均。政令指定都市の区と特別区部は NULL
+      en: 3-year average from the Survey of Local Public Finance. NULL for wards of designated cities and the special ward area
   - name: fiscal_year
-    title: 財政力指数の年度
+    title:
+      ja: 財政力指数の年度
+      en: Fiscal year of financial capability index
   - name: establishments
-    title: 事業所数
-    description: 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所数（全産業、公務を除く）。全国の合計は 5,156,063
+    title:
+      ja: 事業所数
+      en: Number of establishments
+    description:
+      ja: 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所数（全産業、公務を除く）。全国の合計は 5,156,063
+      en: Number of private establishments (all industries, excluding government) in the establishment tabulation of the 2021 (Reiwa 3) Economic Census for Business Activity. The nationwide total is 5,156,063
   - name: employees
-    title: 従業者数
-    description: 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所の従業者数（全産業、公務を除く）
+    title:
+      ja: 従業者数
+      en: Number of persons employed
+    description:
+      ja: 令和3年経済センサス‐活動調査の事業所に関する集計の民営事業所の従業者数（全産業、公務を除く）
+      en: Persons employed at private establishments (all industries, excluding government) in the establishment tabulation of the 2021 (Reiwa 3) Economic Census for Business Activity
   - name: hospitals
-    title: 病院数
-    description: 医療施設調査
+    title:
+      ja: 病院数
+      en: Number of hospitals
+    description:
+      ja: 医療施設調査
+      en: Survey of Medical Institutions
   - name: hospital_beds
-    title: 病院の病床数
+    title:
+      ja: 病院の病床数
+      en: Number of hospital beds
   - name: general_clinics
-    title: 一般診療所数
+    title:
+      ja: 一般診療所数
+      en: Number of general clinics
   - name: dental_clinics
-    title: 歯科診療所数
+    title:
+      ja: 歯科診療所数
+      en: Number of dental clinics
   - name: medical_facility_year
-    title: 医療施設の年
+    title:
+      ja: 医療施設の年
+      en: Year of medical facility data
   - name: facility_count
-    title: 店舗・施設の数
-    description: profile.indicators_by_small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
+    title:
+      ja: 店舗・施設の数
+      en: Number of stores and facilities
+    description:
+      ja: profile.indicators_by_small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。町丁目の表（令和2年の境界）に無い区は NULL
+      en: Total of the town and block area values of profile.indicators_by_small_area. Number of stores and facilities, excluding closed ones, listed in Queria's poi; in some areas it is lower than the actual number of stores. NULL for wards not in the town and block area table (2020 (Reiwa 2) boundaries)
   - name: food_count
-    title: 飲食店の数
+    title:
+      ja: 飲食店の数
+      en: Number of restaurants
   - name: grocery_count
-    title: 食料品・日用品の店の数
+    title:
+      ja: 食料品・日用品の店の数
+      en: Number of food and daily necessities stores
   - name: shopping_count
-    title: そのほかの小売店の数
+    title:
+      ja: そのほかの小売店の数
+      en: Number of other retail stores
   - name: medical_count
-    title: 医療・福祉施設の数
+    title:
+      ja: 医療・福祉施設の数
+      en: Number of medical and welfare facilities
   - name: education_count
-    title: 教育施設の数
+    title:
+      ja: 教育施設の数
+      en: Number of educational facilities
 metrics:
   - name: population
     expr: "sum(census_population) filter (where area_level in ('city', 'town_village'))"

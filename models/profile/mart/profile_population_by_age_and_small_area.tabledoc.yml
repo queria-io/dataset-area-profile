@@ -20,91 +20,183 @@ description:
 sources: [gis]
 columns:
   - name: key_code
-    title: 小地域コード
-    description: 境界のある 9 桁または 11 桁のコード
+    title:
+      ja: 小地域コード
+      en: Small area code
+    description:
+      ja: 境界のある 9 桁または 11 桁のコード
+      en: 9-digit or 11-digit code that has a boundary
     entity: small_area
   - name: city_code
-    title: 市区町村コード
-    description: 5 桁の標準地域コード。政令指定都市は区
+    title:
+      ja: 市区町村コード
+      en: Municipality code
+    description:
+      ja: 5 桁の標準地域コード。政令指定都市は区
+      en: 5-digit standard area code. Wards for designated cities
     entity: city
   - name: longitude
-    title: 代表点の経度
+    title:
+      ja: 代表点の経度
+      en: Longitude of the representative point
   - name: latitude
-    title: 代表点の緯度
+    title:
+      ja: 代表点の緯度
+      en: Latitude of the representative point
   - name: mesh_250m_code
-    title: 250m メッシュコード
-    description: 代表点が入る 4 分の 1 地域メッシュのコード（10 桁）
+    title:
+      ja: 250m メッシュコード
+      en: 250m mesh code
+    description:
+      ja: 代表点が入る 4 分の 1 地域メッシュのコード（10 桁）
+      en: Code of the 1/4 regional mesh containing the representative point (10 digits)
     entity: mesh
   - name: mesh_80km_code
-    title: 1 次メッシュコード
-    description: mesh_250m_code の先頭 4 桁
+    title:
+      ja: 1 次メッシュコード
+      en: 1st-level mesh code
+    description:
+      ja: mesh_250m_code の先頭 4 桁
+      en: First 4 digits of mesh_250m_code
   - name: male_0_4
-    title: 0〜4 歳の男性人口（人）
+    title:
+      ja: 0〜4 歳の男性人口（人）
+      en: Male population aged 0-4 (persons)
   - name: male_5_9
-    title: 5〜9 歳の男性人口（人）
+    title:
+      ja: 5〜9 歳の男性人口（人）
+      en: Male population aged 5-9 (persons)
   - name: male_10_14
-    title: 10〜14 歳の男性人口（人）
+    title:
+      ja: 10〜14 歳の男性人口（人）
+      en: Male population aged 10-14 (persons)
   - name: male_15_19
-    title: 15〜19 歳の男性人口（人）
+    title:
+      ja: 15〜19 歳の男性人口（人）
+      en: Male population aged 15-19 (persons)
   - name: male_20_24
-    title: 20〜24 歳の男性人口（人）
+    title:
+      ja: 20〜24 歳の男性人口（人）
+      en: Male population aged 20-24 (persons)
   - name: male_25_29
-    title: 25〜29 歳の男性人口（人）
+    title:
+      ja: 25〜29 歳の男性人口（人）
+      en: Male population aged 25-29 (persons)
   - name: male_30_34
-    title: 30〜34 歳の男性人口（人）
+    title:
+      ja: 30〜34 歳の男性人口（人）
+      en: Male population aged 30-34 (persons)
   - name: male_35_39
-    title: 35〜39 歳の男性人口（人）
+    title:
+      ja: 35〜39 歳の男性人口（人）
+      en: Male population aged 35-39 (persons)
   - name: male_40_44
-    title: 40〜44 歳の男性人口（人）
+    title:
+      ja: 40〜44 歳の男性人口（人）
+      en: Male population aged 40-44 (persons)
   - name: male_45_49
-    title: 45〜49 歳の男性人口（人）
+    title:
+      ja: 45〜49 歳の男性人口（人）
+      en: Male population aged 45-49 (persons)
   - name: male_50_54
-    title: 50〜54 歳の男性人口（人）
+    title:
+      ja: 50〜54 歳の男性人口（人）
+      en: Male population aged 50-54 (persons)
   - name: male_55_59
-    title: 55〜59 歳の男性人口（人）
+    title:
+      ja: 55〜59 歳の男性人口（人）
+      en: Male population aged 55-59 (persons)
   - name: male_60_64
-    title: 60〜64 歳の男性人口（人）
+    title:
+      ja: 60〜64 歳の男性人口（人）
+      en: Male population aged 60-64 (persons)
   - name: male_65_69
-    title: 65〜69 歳の男性人口（人）
+    title:
+      ja: 65〜69 歳の男性人口（人）
+      en: Male population aged 65-69 (persons)
   - name: male_70_74
-    title: 70〜74 歳の男性人口（人）
+    title:
+      ja: 70〜74 歳の男性人口（人）
+      en: Male population aged 70-74 (persons)
   - name: male_75_over
-    title: 75 歳以上の男性人口（人）
+    title:
+      ja: 75 歳以上の男性人口（人）
+      en: Male population aged 75 and over (persons)
   - name: female_0_4
-    title: 0〜4 歳の女性人口（人）
+    title:
+      ja: 0〜4 歳の女性人口（人）
+      en: Female population aged 0-4 (persons)
   - name: female_5_9
-    title: 5〜9 歳の女性人口（人）
+    title:
+      ja: 5〜9 歳の女性人口（人）
+      en: Female population aged 5-9 (persons)
   - name: female_10_14
-    title: 10〜14 歳の女性人口（人）
+    title:
+      ja: 10〜14 歳の女性人口（人）
+      en: Female population aged 10-14 (persons)
   - name: female_15_19
-    title: 15〜19 歳の女性人口（人）
+    title:
+      ja: 15〜19 歳の女性人口（人）
+      en: Female population aged 15-19 (persons)
   - name: female_20_24
-    title: 20〜24 歳の女性人口（人）
+    title:
+      ja: 20〜24 歳の女性人口（人）
+      en: Female population aged 20-24 (persons)
   - name: female_25_29
-    title: 25〜29 歳の女性人口（人）
+    title:
+      ja: 25〜29 歳の女性人口（人）
+      en: Female population aged 25-29 (persons)
   - name: female_30_34
-    title: 30〜34 歳の女性人口（人）
+    title:
+      ja: 30〜34 歳の女性人口（人）
+      en: Female population aged 30-34 (persons)
   - name: female_35_39
-    title: 35〜39 歳の女性人口（人）
+    title:
+      ja: 35〜39 歳の女性人口（人）
+      en: Female population aged 35-39 (persons)
   - name: female_40_44
-    title: 40〜44 歳の女性人口（人）
+    title:
+      ja: 40〜44 歳の女性人口（人）
+      en: Female population aged 40-44 (persons)
   - name: female_45_49
-    title: 45〜49 歳の女性人口（人）
+    title:
+      ja: 45〜49 歳の女性人口（人）
+      en: Female population aged 45-49 (persons)
   - name: female_50_54
-    title: 50〜54 歳の女性人口（人）
+    title:
+      ja: 50〜54 歳の女性人口（人）
+      en: Female population aged 50-54 (persons)
   - name: female_55_59
-    title: 55〜59 歳の女性人口（人）
+    title:
+      ja: 55〜59 歳の女性人口（人）
+      en: Female population aged 55-59 (persons)
   - name: female_60_64
-    title: 60〜64 歳の女性人口（人）
+    title:
+      ja: 60〜64 歳の女性人口（人）
+      en: Female population aged 60-64 (persons)
   - name: female_65_69
-    title: 65〜69 歳の女性人口（人）
+    title:
+      ja: 65〜69 歳の女性人口（人）
+      en: Female population aged 65-69 (persons)
   - name: female_70_74
-    title: 70〜74 歳の女性人口（人）
+    title:
+      ja: 70〜74 歳の女性人口（人）
+      en: Female population aged 70-74 (persons)
   - name: female_75_over
-    title: 75 歳以上の女性人口（人）
+    title:
+      ja: 75 歳以上の女性人口（人）
+      en: Female population aged 75 and over (persons)
   - name: age_unknown
-    title: 年齢不詳の人口（人）
-    description: 男女計の総数から 15 歳未満・15〜64 歳・65 歳以上の人口を引いた人数
+    title:
+      ja: 年齢不詳の人口（人）
+      en: Population of unknown age (persons)
+    description:
+      ja: 男女計の総数から 15 歳未満・15〜64 歳・65 歳以上の人口を引いた人数
+      en: Number of persons obtained by subtracting the population under 15, aged 15 to 64, and 65 and over from the total of both sexes
   - name: secrecy
-    title: 秘匿区分
-    description: 無し・秘匿・合算（秘匿された町丁目の人数を含む合算先）
+    title:
+      ja: 秘匿区分
+      en: Suppression category
+    description:
+      ja: 無し・秘匿・合算（秘匿された町丁目の人数を含む合算先）
+      en: None, suppressed, or aggregation (aggregation target including the population of suppressed town and block areas)

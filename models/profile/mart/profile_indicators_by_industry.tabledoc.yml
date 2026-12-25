@@ -18,32 +18,72 @@ description:
 sources: [e-stat, poi]
 columns:
   - name: industry_code
-    title: 産業分類
-    description: 日本標準産業分類の中分類（2 桁）か細分類（4 桁）。profile.facilities の industry_code・industry_detail_code と同じ
+    title:
+      ja: 産業分類
+      en: Industry classification
+    description:
+      ja: 日本標準産業分類の中分類（2 桁）か細分類（4 桁）。profile.facilities の industry_code・industry_detail_code と同じ
+      en: Japan Standard Industrial Classification intermediate group (2 digits) or detailed group (4 digits). Same as industry_code and industry_detail_code of profile.facilities
   - name: industry_level
-    title: 分類の階層
-    description: middle（中分類）か detail（細分類）
+    title:
+      ja: 分類の階層
+      en: Classification level
+    description:
+      ja: middle（中分類）か detail（細分類）
+      en: middle (medium category) or detail (detailed class)
   - name: industry_name
-    title: 産業分類の名称
-    description: 分類の名称
+    title:
+      ja: 産業分類の名称
+      en: Industry classification name
+    description:
+      ja: 分類の名称
+      en: Classification name
   - name: facility_count
-    title: 全国の店舗・施設の数
-    description: profile.facilities のうち、この分類の店舗・施設の数。registry_unlisted の行は数えない
+    title:
+      ja: 全国の店舗・施設の数
+      en: National number of stores and facilities
+    description:
+      ja: profile.facilities のうち、この分類の店舗・施設の数。registry_unlisted の行は数えない
+      en: Number of stores and facilities of this category in profile.facilities. registry_unlisted rows are not counted
   - name: registry_unlisted_count
-    title: 全国の台帳に無い飲食店の数
-    description: profile.facilities のうち、この分類で registry_unlisted が true の行の数。含めて数えるときは facility_count に足す
+    title:
+      ja: 全国の台帳に無い飲食店の数
+      en: National number of restaurants not in the register
+    description:
+      ja: profile.facilities のうち、この分類で registry_unlisted が true の行の数。含めて数えるときは facility_count に足す
+      en: Number of rows in profile.facilities of this category with registry_unlisted true. To include them, add to facility_count
   - name: population
-    title: 全国の人口
-    description: 令和2年国勢調査の 250m メッシュの人口の合計。どの行も同じ値です
+    title:
+      ja: 全国の人口
+      en: National population
+    description:
+      ja: 令和2年国勢調査の 250m メッシュの人口の合計。どの行も同じ値です
+      en: Sum of the 250m mesh population of the 2020 (Reiwa 2) Population Census. The same value in every row
   - name: population_under_15
-    title: 全国の 15 歳未満人口
-    description: 250m メッシュの合計。秘匿のメッシュを含みません
+    title:
+      ja: 全国の 15 歳未満人口
+      en: National population under 15
+    description:
+      ja: 250m メッシュの合計。秘匿のメッシュを含みません
+      en: Total of the 250m meshes. Suppressed meshes are not included
   - name: population_15_64
-    title: 全国の 15〜64 歳人口
-    description: 250m メッシュの合計。秘匿のメッシュを含みません
+    title:
+      ja: 全国の 15〜64 歳人口
+      en: National population aged 15 to 64
+    description:
+      ja: 250m メッシュの合計。秘匿のメッシュを含みません
+      en: Total of the 250m meshes. Suppressed meshes are not included
   - name: population_65_over
-    title: 全国の 65 歳以上人口
-    description: 250m メッシュの合計。秘匿のメッシュを含みません
+    title:
+      ja: 全国の 65 歳以上人口
+      en: National population aged 65 and over
+    description:
+      ja: 250m メッシュの合計。秘匿のメッシュを含みません
+      en: Total of the 250m meshes. Suppressed meshes are not included
   - name: households
-    title: 全国の世帯数
-    description: 250m メッシュの世帯数の合計。どの行も同じ値です
+    title:
+      ja: 全国の世帯数
+      en: National number of households
+    description:
+      ja: 250m メッシュの世帯数の合計。どの行も同じ値です
+      en: Total number of households of the 250m meshes. Every row has the same value

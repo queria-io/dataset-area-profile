@@ -22,46 +22,96 @@ description:
 sources: [gis, poi, dataset, download]
 columns:
   - name: postal_code
-    title: 郵便番号
-    description: 7 桁
+    title:
+      ja: 郵便番号
+      en: Postal code
+    description:
+      ja: 7 桁
+      en: 7 digits
     entity: postal_code
   - name: city_code
-    title: 市区町村コード
-    description: 5 桁の標準地域コード。郵便番号が複数の市区町村にまたがるときは小さいほう
+    title:
+      ja: 市区町村コード
+      en: Municipality code
+    description:
+      ja: 5 桁の標準地域コード。郵便番号が複数の市区町村にまたがるときは小さいほう
+      en: 5-digit standard area code. The smaller one when a postal code spans multiple municipalities
     entity: city
   - name: town_count
-    title: 町字の数
-    description: この郵便番号に当たるアドレス・ベース・レジストリの町字の数
+    title:
+      ja: 町字の数
+      en: Number of machiaza
+    description:
+      ja: この郵便番号に当たるアドレス・ベース・レジストリの町字の数
+      en: Number of town areas in the Address Base Registry that correspond to this postal code
   - name: small_area_count
-    title: 小地域の数
-    description: 按分に使った国勢調査の小地域の数。0 の郵便番号は値が NULL
+    title:
+      ja: 小地域の数
+      en: Number of small areas
+    description:
+      ja: 按分に使った国勢調査の小地域の数。0 の郵便番号は値が NULL
+      en: Number of Population Census small areas used for apportionment. Postal codes with 0 have NULL values
   - name: census_population
-    title: 人口（国勢調査）
-    description: 令和2年国勢調査の町丁目の人口を按分した推計値
+    title:
+      ja: 人口（国勢調査）
+      en: Population (Population Census)
+    description:
+      ja: 令和2年国勢調査の町丁目の人口を按分した推計値
+      en: Estimate obtained by apportioning the population of town and block areas from the 2020 (Reiwa 2) Population Census
   - name: census_households
-    title: 世帯数（国勢調査）
-    description: 令和2年国勢調査の町丁目の世帯数を按分した推計値
+    title:
+      ja: 世帯数（国勢調査）
+      en: Number of households (Population Census)
+    description:
+      ja: 令和2年国勢調査の町丁目の世帯数を按分した推計値
+      en: Estimate obtained by apportioning the number of households of town and block areas from the 2020 (Reiwa 2) Population Census
   - name: census_population_under_15
-    title: 15 歳未満人口（国勢調査）
+    title:
+      ja: 15 歳未満人口（国勢調査）
+      en: Population under 15 (Population Census)
   - name: census_population_15_64
-    title: 15〜64 歳人口（国勢調査）
+    title:
+      ja: 15〜64 歳人口（国勢調査）
+      en: Population aged 15-64 (Population Census)
   - name: census_population_65_over
-    title: 65 歳以上人口（国勢調査）
+    title:
+      ja: 65 歳以上人口（国勢調査）
+      en: Population aged 65 and over (Population Census)
   - name: census_population_75_over
-    title: 75 歳以上人口（国勢調査）
+    title:
+      ja: 75 歳以上人口（国勢調査）
+      en: Population aged 75 and over (Population Census)
   - name: census_aged_65_over_rate
-    title: 高齢化率（国勢調査）
-    description: "%。年齢不詳を除いた人口に占める 65 歳以上の割合"
+    title:
+      ja: 高齢化率（国勢調査）
+      en: Aging rate (Population Census)
+    description:
+      ja: "%。年齢不詳を除いた人口に占める 65 歳以上の割合"
+      en: '%. Share of people aged 65 and over in the population excluding age unknown'
   - name: facility_count
-    title: 店舗・施設の数
-    description: 町丁目の数を按分した推計値
+    title:
+      ja: 店舗・施設の数
+      en: Number of stores and facilities
+    description:
+      ja: 町丁目の数を按分した推計値
+      en: Estimate apportioned from the number in the town and block area
   - name: food_count
-    title: 飲食店の数
+    title:
+      ja: 飲食店の数
+      en: Number of restaurants
   - name: grocery_count
-    title: 食料品・日用品の店の数
+    title:
+      ja: 食料品・日用品の店の数
+      en: Number of food and daily necessities stores
   - name: shopping_count
-    title: そのほかの小売店の数
+    title:
+      ja: そのほかの小売店の数
+      en: Number of other retail stores
   - name: medical_count
-    title: 医療・福祉施設の数
+    title:
+      ja: 医療・福祉施設の数
+      en: Number of medical and welfare facilities
   - name: education_count
-    title: 教育施設の数
+    title:
+      ja: 教育施設の数
+      en: Number of educational facilities

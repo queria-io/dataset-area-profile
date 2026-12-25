@@ -20,20 +20,40 @@ description:
 sources: [e-stat, gis, nerima, otsu]
 columns:
   - name: area_level
-    title: 地域の単位
-    description: city（市区町村。政令指定都市の区を含む）、small_area（町丁目）
+    title:
+      ja: 地域の単位
+      en: Area unit
+    description:
+      ja: city（市区町村。政令指定都市の区を含む）、small_area（町丁目）
+      en: city (municipality, including wards of designated cities), small_area (town and block area)
     dimension: categorical
   - name: area_code
-    title: 地域コード
-    description: 市区町村は 5 桁の標準地域コード、町丁目は国勢調査の小地域コード（key_code）
+    title:
+      ja: 地域コード
+      en: Area code
+    description:
+      ja: 市区町村は 5 桁の標準地域コード、町丁目は国勢調査の小地域コード（key_code）
+      en: 5-digit standard area code for municipalities; Population Census small area code (key_code) for town and block areas
   - name: source
-    title: 出典
-    description: census（国勢調査）、registry（住民基本台帳）
+    title:
+      ja: 出典
+      en: Source
+    description:
+      ja: census（国勢調査）、registry（住民基本台帳）
+      en: census (Population Census), registry (Basic Resident Register)
     dimension: categorical
   - name: reference_date
-    title: 時点
-    description: 国勢調査は 10 月 1 日。市区町村の住民基本台帳は調査期日（2014 年以降は 1 月 1 日、2013 年以前は 3 月 31 日）、町丁目の住民基本台帳は自治体が公開した各月の 1 日
+    title:
+      ja: 時点
+      en: As of
+    description:
+      ja: 国勢調査は 10 月 1 日。市区町村の住民基本台帳は調査期日（2014 年以降は 1 月 1 日、2013 年以前は 3 月 31 日）、町丁目の住民基本台帳は自治体が公開した各月の 1 日
+      en: The Population Census is as of October 1. The municipal Basic Resident Register is as of the survey date (January 1 from 2014, March 31 up to 2013); the town and block area Basic Resident Register is as of the 1st of each month published by the local government
   - name: population
-    title: 人口
+    title:
+      ja: 人口
+      en: Population
   - name: households
-    title: 世帯数
+    title:
+      ja: 世帯数
+      en: Number of households
