@@ -191,6 +191,7 @@ annotations:
         title: {ja: 5年間の人口の増減, en: Population change over 5 years}
         aliases: [人口増減, 人口の増減, population change]
         unit: {ja: "%", en: "%"}
+        scale: 100
         time: {label: {ja: 2020年から2025年, en: 2020 to 2025}}
         where: "area_level in ('city', 'town_village')"
         rollup:
@@ -201,6 +202,7 @@ annotations:
         title: {ja: 65歳以上の割合, en: Share aged 65 and over}
         aliases: [高齢化率, 高齢化, 65歳以上, aging rate]
         unit: {ja: "%", en: "%"}
+        scale: 100
         time: {label: {ja: 2025年国勢調査, en: 2025 census}}
         where: "area_level in ('city', 'town_village')"
         rollup:
@@ -214,6 +216,7 @@ annotations:
         title: {ja: 2050年までの人口の増減（推計）, en: Projected population change to 2050}
         aliases: [将来人口, 将来推計人口, projected population]
         unit: {ja: "%", en: "%"}
+        scale: 100
         time: {label: {ja: 2020年から2050年, en: 2020 to 2050}}
         where: "area_level in ('city', 'town_village') and projected_population_2050 is not null"
         rollup:
