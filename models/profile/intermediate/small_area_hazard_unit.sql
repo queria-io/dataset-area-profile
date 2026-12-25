@@ -7,6 +7,7 @@ select
     key_code as unit_id,
     prefecture_code,
     prefecture_code || city_code as city_code,
+    prefecture_code as batch_code,
     centroid_longitude as longitude,
     centroid_latitude as latitude,
     geometry,
