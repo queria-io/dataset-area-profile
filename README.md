@@ -11,6 +11,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | 原典 | 使うテーブル |
 | --- | --- |
 | [国勢調査](https://www.e-stat.go.jp/gis)（総務省統計局、令和2年・令和7年） | `e_stat.boundary.small_area_boundaries`、`e_stat.census.population_by_age_and_small_area`、`e_stat.census.population_by_mesh_250m`、`e_stat.census.population_and_households_by_city_2025`、`e_stat.census.population_by_age_and_city_2025`、`e_stat.census.daytime_population_by_city` |
+| [社会・人口統計体系](https://www.stat.go.jp/data/ssds/)（総務省統計局。1980〜2015 年の国勢調査の人口と世帯数） | `e_stat.social_demographic_statistics.population_and_households_by_city_annual` |
 | [住民基本台帳人口移動報告](https://www.stat.go.jp/data/idou/)（総務省統計局） | `e_stat.migration.movers_by_city_annual` |
 | [練馬区オープンデータ「世帯と人口（町丁目別）」](https://www.city.nerima.tokyo.jp/kusei/tokei/opendata/opendatasite/tokei_kusei/chouchoubetu.html)（練馬区、CC BY 4.0） | `nerima.population.by_town` |
 | [大津市「地域・年齢別人口【町丁別】」](https://data.bodik.jp/dataset/252018_74445)（大津市、CC BY） | `municipal_population.main.population`、`open_data_coverage.coverage.sources` |
