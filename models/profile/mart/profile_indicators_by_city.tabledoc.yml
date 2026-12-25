@@ -287,3 +287,121 @@ columns:
     title:
       ja: 教育施設の数
       en: Number of educational facilities
+metrics:
+  - name: population
+    expr: "sum(census_population) filter (where area_level in ('city', 'town_village'))"
+  - name: registry_population
+    expr: "sum(registry_population) filter (where area_level in ('city', 'town_village'))"
+  - name: population_change_5y
+    expr: "sum(census_population) filter (where area_level in ('city', 'town_village')) / sum(census_population_2020) filter (where area_level in ('city', 'town_village')) - 1"
+  - name: aged_65_over_rate
+    expr: "sum(census_population_65_over) filter (where area_level in ('city', 'town_village')) / sum(census_population_under_15 + census_population_15_64 + census_population_65_over) filter (where area_level in ('city', 'town_village'))"
+  - name: projected_change_2050
+    expr: "sum(projected_population_2050) filter (where area_level in ('city', 'town_village') and projected_population_2050 is not null) / sum(census_population_2020) filter (where area_level in ('city', 'town_village') and projected_population_2050 is not null) - 1"
+  - name: establishments
+    expr: "sum(establishments) filter (where area_level in ('city', 'town_village'))"
+  - name: hospitals
+    expr: "sum(hospitals) filter (where area_level in ('city', 'town_village'))"
+  - name: facility_count
+    expr: "sum(facility_count) filter (where area_level in ('city', 'town_village'))"
+annotations:
+  queria:
+    metrics:
+      population:
+        title: {ja: 人口, en: Population}
+        aliases: [人口, population]
+        unit: {ja: 人, en: ""}
+        time: {label: {ja: 2025年国勢調査（10月1日）, en: 2025 census (October 1)}}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+        caveats:
+          ja: 国勢調査の人口で、実際に住んでいる人の数です。5年に1度の調査なので、毎年の値は住民基本台帳の人口（registry_population）で読めます
+          en: Census population, the number of people who actually live there. The census runs every five years; for yearly figures see registry_population.
+      registry_population:
+        title: {ja: 人口（住民基本台帳）, en: Population (resident register)}
+        aliases: [住民基本台帳の人口, 住基人口, registered population]
+        unit: {ja: 人, en: ""}
+        time: {column: registry_date}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+        caveats:
+          ja: 住民票のある人の数で、毎年1月1日の値です。国勢調査の人口（population）とは数え方と時点が違います
+          en: The number of registered residents as of January 1 each year. It differs from the census population (population) in method and date.
+      population_change_5y:
+        title: {ja: 5年間の人口の増減, en: Population change over 5 years}
+        aliases: [人口増減, 人口の増減, population change]
+        unit: {ja: "%", en: "%"}
+        scale: 100
+        time: {label: {ja: 2020年から2025年, en: 2020 to 2025}}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+      aged_65_over_rate:
+        title: {ja: 65歳以上の割合, en: Share aged 65 and over}
+        aliases: [高齢化率, 高齢化, 65歳以上, aging rate]
+        unit: {ja: "%", en: "%"}
+        scale: 100
+        time: {label: {ja: 2025年国勢調査, en: 2025 census}}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+        caveats:
+          ja: 年齢が分からない人を分母から除いています
+          en: People of unknown age are left out of the denominator.
+      projected_change_2050:
+        title: {ja: 2050年までの人口の増減（推計）, en: Projected population change to 2050}
+        aliases: [将来人口, 将来推計人口, projected population]
+        unit: {ja: "%", en: "%"}
+        scale: 100
+        time: {label: {ja: 2020年から2050年, en: 2020 to 2050}}
+        where: "area_level in ('city', 'town_village') and projected_population_2050 is not null"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+        caveats:
+          ja: 推計の無い市町村は除いて計算しています
+          en: Municipalities without a projection are left out.
+      establishments:
+        title: {ja: 民営の事業所, en: Private establishments}
+        aliases: [事業所, 事業所数, establishments]
+        unit: {ja: "", en: ""}
+        time: {label: {ja: 2021年経済センサス, en: 2021 Economic Census}}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+      hospitals:
+        title: {ja: 病院, en: Hospitals}
+        aliases: [病院, 病院数, hospitals]
+        unit: {ja: "", en: ""}
+        time: {column: medical_facility_year}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank]
+      facility_count:
+        title: {ja: 店舗・施設, en: Shops and facilities}
+        aliases: [店舗, 店舗数, 施設数, shops]
+        unit: {ja: "", en: ""}
+        time: {label: {ja: 公開中のデータセットの時点, en: As of the published dataset}}
+        where: "area_level in ('city', 'town_village')"
+        rollup:
+          - {column: prefecture_code, label: prefecture}
+          - {column: city_code, label: city_and_county}
+        chart: [rank, map]
+        caveats:
+          ja: 店舗データに載っている数で、実際より少ない地域があります
+          en: Counted from the place data, so some areas are undercounted.
