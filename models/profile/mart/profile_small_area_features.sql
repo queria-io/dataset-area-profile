@@ -1,7 +1,7 @@
 {# 町丁目ごとの、似た町丁目を探すための指標のベクトル。1 行が町丁目 1 つ。
-   profile.indicators_by_small_area の 12 個の指標を ln(1 + x) にし、対象の町丁目の平均を 0、標準偏差を 1 にそろえて並べる。
+   profile.indicators_by_small_area の 11 個の指標を ln(1 + x) にし、対象の町丁目の平均を 0、標準偏差を 1 にそろえて並べる。
    対象は、国勢調査の人口が 50 人以上で、年齢別の人口が秘匿されておらず、10 km 以内に駅がある町丁目。
-   最寄り駅の乗降客数が公表されていない町丁目は、乗降客数を 0 として入れる (除くと北海道・東北の町丁目が約 1.9 万件抜ける) #}
+   最寄り駅の乗降客数は入れない。公表されていない駅の町丁目が約 1.9 万件あり、決まった値で埋めると、その町丁目どうしだけが近くなる #}
 
 {% set features = [
     'census_population_density',
@@ -15,7 +15,6 @@
     'medical_per_1000',
     'education_per_1000',
     'nearest_station_distance_m',
-    'nearest_station_passenger_count',
 ] %}
 
 with indicators as (
@@ -32,8 +31,7 @@ with indicators as (
         1000.0 * shopping_count / census_population as shopping_per_1000,
         1000.0 * medical_count / census_population as medical_per_1000,
         1000.0 * education_count / census_population as education_per_1000,
-        nearest_station_distance_m,
-        coalesce(nearest_station_passenger_count, 0) as nearest_station_passenger_count
+        nearest_station_distance_m
     from {{ ref('profile_indicators_by_small_area') }}
     where census_population >= 50
       and census_households > 0
