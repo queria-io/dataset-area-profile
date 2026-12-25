@@ -159,7 +159,7 @@ annotations:
         unit: {ja: 人, en: ""}
         time: {column: registry_date}
         where: "area_level in ('city', 'town_village')"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
@@ -172,7 +172,7 @@ annotations:
         unit: {ja: "%", en: "%"}
         time: {label: {ja: 2020年から2025年, en: 2020 to 2025}}
         where: "area_level in ('city', 'town_village')"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
@@ -182,7 +182,7 @@ annotations:
         unit: {ja: "%", en: "%"}
         time: {label: {ja: 2025年国勢調査, en: 2025 census}}
         where: "area_level in ('city', 'town_village')"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
@@ -195,7 +195,7 @@ annotations:
         unit: {ja: "%", en: "%"}
         time: {label: {ja: 2020年から2050年, en: 2020 to 2050}}
         where: "area_level in ('city', 'town_village') and projected_population_2050 is not null"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
@@ -208,7 +208,7 @@ annotations:
         unit: {ja: "", en: ""}
         time: {label: {ja: 2021年経済センサス, en: 2021 Economic Census}}
         where: "area_level in ('city', 'town_village')"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
@@ -218,7 +218,7 @@ annotations:
         unit: {ja: "", en: ""}
         time: {column: medical_facility_year}
         where: "area_level in ('city', 'town_village')"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank]
@@ -228,7 +228,7 @@ annotations:
         unit: {ja: "", en: ""}
         time: {label: {ja: 公開中のデータセットの時点, en: As of the published dataset}}
         where: "area_level in ('city', 'town_village')"
-        by:
+        rollup:
           - {column: prefecture_code, label: prefecture}
           - {column: city_code, label: city_and_county}
         chart: [rank, map]
