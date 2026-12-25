@@ -18,27 +18,59 @@ description:
 sources: [poi]
 columns:
   - name: mesh_code
-    title: 250m メッシュコード
-    description: 店舗・施設の位置が入る 4 分の 1 地域メッシュのコード（10 桁）。profile.indicators_by_mesh_250m の mesh_code と同じ
+    title:
+      ja: 250m メッシュコード
+      en: 250m mesh code
+    description:
+      ja: 店舗・施設の位置が入る 4 分の 1 地域メッシュのコード（10 桁）。profile.indicators_by_mesh_250m の mesh_code と同じ
+      en: Code (10 digits) of the quarter regional mesh containing the location of the store or facility. Same as mesh_code in profile.indicators_by_mesh_250m
     entity: mesh
   - name: mesh_80km_code
-    title: 1 次メッシュコード
-    description: mesh_code の上 4 桁。ファイルはこの単位で分けています
+    title:
+      ja: 1 次メッシュコード
+      en: 1st-level mesh code
+    description:
+      ja: mesh_code の上 4 桁。ファイルはこの単位で分けています
+      en: First 4 digits of mesh_code. Files are split by this unit
   - name: longitude
-    title: 経度
-    description: poi の places.places の位置
+    title:
+      ja: 経度
+      en: Longitude
+    description:
+      ja: poi の places.places の位置
+      en: Location in places.places of the poi
   - name: latitude
-    title: 緯度
-    description: poi の places.places の位置
+    title:
+      ja: 緯度
+      en: Latitude
+    description:
+      ja: poi の places.places の位置
+      en: Location in places.places of the poi
   - name: industry_code
-    title: 産業分類
-    description: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL
+    title:
+      ja: 産業分類
+      en: Industry classification
+    description:
+      ja: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL
+      en: Japan Standard Industrial Classification (Heisei 25 revision) intermediate group (2 digits). NULL for shops and facilities that cannot be classified
   - name: industry_detail_code
-    title: 産業細分類
-    description: 日本標準産業分類（平成25年改定）の細分類（4 桁）。頭 2 桁は industry_code と同じ。喫茶店（7671）・弁当（7721）のように中分類より細かい業種で数えるときに使う。決まらない店舗・施設は NULL
+    title:
+      ja: 産業細分類
+      en: Industry detailed class
+    description:
+      ja: 日本標準産業分類（平成25年改定）の細分類（4 桁）。頭 2 桁は industry_code と同じ。喫茶店（7671）・弁当（7721）のように中分類より細かい業種で数えるときに使う。決まらない店舗・施設は NULL
+      en: Japan Standard Industrial Classification (Heisei 25 revision) detailed group (4 digits). The first 2 digits are the same as industry_code. Used when counting by industries finer than intermediate groups, such as coffee shops (7671) and bento (7721). NULL for shops and facilities that cannot be determined
   - name: category
-    title: 種類
-    description: food（中分類 76・77）・grocery（56・58）・shopping（57・59・60）・medical（83・84・85）・education（81・82）。どれにも当たらない店舗・施設は NULL
+    title:
+      ja: 種類
+      en: Kind
+    description:
+      ja: food（中分類 76・77）・grocery（56・58）・shopping（57・59・60）・medical（83・84・85）・education（81・82）。どれにも当たらない店舗・施設は NULL
+      en: food (medium categories 76, 77), grocery (56, 58), shopping (57, 59, 60), medical (83, 84, 85), education (81, 82). NULL for stores and facilities that match none
   - name: registry_unlisted
-    title: 台帳に無い飲食店
-    description: true は、食品営業許可の台帳がある区市町村で台帳に載っていない、地図データだけの飲食店（poi の places.places の registry_unlisted）。profile.indicators_by_mesh_250m の facility_count・food_count には数えず、registry_unlisted_count に数える
+    title:
+      ja: 台帳に無い飲食店
+      en: Restaurants not in the register
+    description:
+      ja: true は、食品営業許可の台帳がある区市町村で台帳に載っていない、地図データだけの飲食店（poi の places.places の registry_unlisted）。profile.indicators_by_mesh_250m の facility_count・food_count には数えず、registry_unlisted_count に数える
+      en: true means a restaurant that exists only in map data and is not listed in the food business license ledger of a municipality or special ward that has one (registry_unlisted in places.places of poi). Not counted in facility_count or food_count of profile.indicators_by_mesh_250m; counted in registry_unlisted_count

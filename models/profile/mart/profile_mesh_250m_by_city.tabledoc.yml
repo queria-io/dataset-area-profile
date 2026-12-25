@@ -22,10 +22,18 @@ description:
 sources: [gis]
 columns:
   - name: city_code
-    title: 市区町村コード
-    description: 5 桁の標準地域コード。profile.indicators_by_city の city_code と同じ
+    title:
+      ja: 市区町村コード
+      en: Municipality code
+    description:
+      ja: 5 桁の標準地域コード。profile.indicators_by_city の city_code と同じ
+      en: 5-digit standard area code. Same as city_code of profile.indicators_by_city
     entity: city
   - name: mesh_code
-    title: 250m メッシュコード
-    description: 4 分の 1 地域メッシュのコード（10 桁）。profile.indicators_by_mesh_250m の mesh_code と同じ
+    title:
+      ja: 250m メッシュコード
+      en: 250m mesh code
+    description:
+      ja: 4 分の 1 地域メッシュのコード（10 桁）。profile.indicators_by_mesh_250m の mesh_code と同じ
+      en: Code of the quarter regional mesh (10 digits). Same as mesh_code of profile.indicators_by_mesh_250m
     entity: mesh
