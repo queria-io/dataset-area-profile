@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: profile_area_identifiers
+    columns:
+      - name: country
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [JP]
+      - name: area_id_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [jp.prefecture, jp.city]
+      - name: area_id
+        data_tests: [not_null]
+      - name: id_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [jp.local_government_code, jp.legal_entity, iso_3166_2, wikidata, geonames, osm.relation]
+      - name: id_value
+        data_tests: [not_null]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [e_stat, wikidata]

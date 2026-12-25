@@ -1,0 +1,62 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 地域の ID の対応表
+  en: Area identifiers
+description:
+  ja: |-
+    地域を指す ID どうしの対応表です。1 行が、地域（国 `country` と、その国の地域のコード `area_id`）と、その地域を指す別の ID 1 つ（種類 `id_type` と値 `id_value`）の組です。地域は、令和7年国勢調査の都道府県と市区町村（政令指定都市の区・特別区・特別区部を含む）です。
+
+    ある ID から地域を探すときは `id_type` と `id_value` で絞り、地域が持つ ID を一覧するときは `area_id_type` と `area_id` で絞ります。
+
+    Wikidata の項目とは、都道府県を ISO 3166-2、市区町村を全国地方公共団体コードで対応させ、1 対 1 に決まる組だけを載せています。GeoNames・OpenStreetMap・法人番号の値は、その Wikidata の項目に登録されたものです。GeoNames の ID は、行政区域と市街地など 1 つの地域に複数付くことがあります。
+  en: |-
+    A table that maps between identifiers of the same area. One row pairs an area (its country `country` and its code in that country `area_id`) with one other identifier of that area (type `id_type` and value `id_value`). Areas are the prefectures and municipalities of the 2025 Population Census, including wards of designated cities, the special wards of Tokyo, and the special wards area.
+
+    Filter by `id_type` and `id_value` to find the area for an identifier, or by `area_id_type` and `area_id` to list the identifiers of an area.
+
+    Prefectures are matched to Wikidata items by ISO 3166-2 code and municipalities by local government code, keeping only one-to-one pairs. GeoNames, OpenStreetMap, and corporate number values are those registered in the matched Wikidata item. An area can have more than one GeoNames ID, for example one for the administrative division and one for the populated place.
+sources: [e-stat, wikidata]
+columns:
+  - name: country
+    title:
+      ja: 国
+      en: Country
+    description:
+      ja: 地域がある国。ISO 3166-1 の 2 文字。今は JP だけ
+      en: Country of the area, as a 2-letter ISO 3166-1 code. Currently JP only
+    entity: country
+  - name: area_id_type
+    title:
+      ja: 地域のコードの種類
+      en: Area code type
+    description:
+      ja: jp.prefecture（都道府県）か jp.city（市区町村）
+      en: jp.prefecture (prefecture) or jp.city (municipality)
+    dimension: categorical
+  - name: area_id
+    title:
+      ja: 地域のコード
+      en: Area code
+    description:
+      ja: 都道府県は 2 桁の都道府県コード、市区町村は 5 桁の標準地域コード
+      en: 2-digit prefecture code for prefectures, 5-digit standard area code for municipalities
+  - name: id_type
+    title:
+      ja: ID の種類
+      en: Identifier type
+    description:
+      ja: 国ごとの ID は 国.型 で書きます。jp.local_government_code（6 桁の全国地方公共団体コード）・jp.legal_entity（地方公共団体の法人番号）。国をまたぐ ID は iso_3166_2（ISO 3166-2）・wikidata（Wikidata の項目の ID）・geonames（GeoNames の ID）・osm.relation（OpenStreetMap のリレーションの ID）
+      en: National identifiers are written as country.type — jp.local_government_code (6-digit local government code) and jp.legal_entity (corporate number of the local government). Cross-border identifiers are iso_3166_2 (ISO 3166-2), wikidata (Wikidata item ID), geonames (GeoNames ID), and osm.relation (OpenStreetMap relation ID)
+    dimension: categorical
+  - name: id_value
+    title:
+      ja: ID の値
+      en: Identifier value
+  - name: source
+    title:
+      ja: 出典
+      en: Source
+    description:
+      ja: この対応を得たデータセット。e_stat か wikidata
+      en: Dataset the mapping comes from, e_stat or wikidata
+    dimension: categorical
