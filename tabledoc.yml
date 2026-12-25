@@ -142,6 +142,8 @@ spatial_coverage: [JP]
 update_frequency: monthly
 schemas:
   - name: profile
-    title: 地域カルテ
+    title:
+      ja: 地域カルテ
+      en: Area profiles
 
 synonyms: [地域カルテ, 町丁目カルテ, エリアプロファイル, 町丁目 指標, 地域の概要]
