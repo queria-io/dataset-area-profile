@@ -4,8 +4,8 @@
    同じ地域・同じ年でも値が違う。値の無い地域・時点は行を作らず、別の出典の値で埋めない。
    町丁目の住民基本台帳は、町丁目別の値を公開している自治体だけ #}
 
--- 市区町村の国勢調査。令和7年の表に令和2年の値も載っている
-with census_city as (
+-- 市区町村の国勢調査。令和7年の表に、令和7年の区域に組み替えた令和2年の値も載っている
+with census_city_2025 as (
     select area_code, date '2025-10-01' as reference_date, population, households
     from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level in ('city', 'ward', 'town_village')
@@ -15,6 +15,32 @@ with census_city as (
     where area_level in ('city', 'ward', 'town_village')
       -- 令和2年の値が無い町村 (07546) は行を作らない
       and population_2020 is not null
+),
+
+-- 政令指定都市の区が分かれる前の値は、今の区と区域が違う。市の今の区がすべてそろう年だけ使う
+ward_split as (
+    select w.parent_area, h.year
+    from {{ ref('stg_e_stat_census_municipality_2025') }} w
+    join {{ ref('stg_e_stat_census_municipality_history') }} h using (area_code)
+    where w.area_level = 'ward'
+    group by w.parent_area, h.year
+    having count(h.population) < (
+        select count(*)
+        from {{ ref('stg_e_stat_census_municipality_2025') }} s
+        where s.area_level = 'ward' and s.parent_area = w.parent_area
+    )
+),
+
+-- 市区町村の国勢調査の 1980〜2015 年。合併した市区町村は合併後の区域で足した値
+census_city_history as (
+    select c.area_code, make_date(h.year, 10, 1) as reference_date, h.population, h.households
+    from {{ ref('stg_e_stat_census_municipality_2025') }} c
+    join {{ ref('stg_e_stat_census_municipality_history') }} h using (area_code)
+    left join ward_split s on c.area_level = 'ward' and s.parent_area = c.parent_area and s.year = h.year
+    where c.area_level in ('city', 'ward', 'town_village')
+      and h.year < 2020
+      and h.population is not null
+      and s.year is null
 ),
 
 -- 市区町村の住民基本台帳 (日本人住民と外国人住民の総計。2012 年以前は日本人住民だけ)。
@@ -66,7 +92,10 @@ census_small_area as (
 
 select 'city' as area_level, area_code, 'census' as source, reference_date,
     cast(population as bigint) as population, cast(households as bigint) as households
-from census_city
+from census_city_2025
+union all
+select 'city', area_code, 'census', reference_date, cast(population as bigint), cast(households as bigint)
+from census_city_history
 union all
 select 'city', area_code, 'registry', reference_date, cast(population as bigint), cast(households as bigint)
 from registry_city
