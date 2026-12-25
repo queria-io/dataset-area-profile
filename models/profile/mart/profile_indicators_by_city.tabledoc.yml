@@ -142,14 +142,20 @@ columns:
   - name: education_count
     title: 教育施設の数
 metrics:
-  - {name: registry_population, agg: sum, expr: registry_population}
-  - {name: population_change_5y, expr: "sum(census_population) / sum(census_population_2020) - 1"}
+  - name: registry_population
+    expr: "sum(registry_population) filter (where area_level in ('city', 'town_village'))"
+  - name: population_change_5y
+    expr: "sum(census_population) filter (where area_level in ('city', 'town_village')) / sum(census_population_2020) filter (where area_level in ('city', 'town_village')) - 1"
   - name: aged_65_over_rate
-    expr: "sum(census_population_65_over) / sum(census_population_under_15 + census_population_15_64 + census_population_65_over)"
-  - {name: projected_change_2050, expr: "sum(projected_population_2050) / sum(census_population_2020) - 1"}
-  - {name: establishments, agg: sum, expr: establishments}
-  - {name: hospitals, agg: sum, expr: hospitals}
-  - {name: facility_count, agg: sum, expr: facility_count}
+    expr: "sum(census_population_65_over) filter (where area_level in ('city', 'town_village')) / sum(census_population_under_15 + census_population_15_64 + census_population_65_over) filter (where area_level in ('city', 'town_village'))"
+  - name: projected_change_2050
+    expr: "sum(projected_population_2050) filter (where area_level in ('city', 'town_village') and projected_population_2050 is not null) / sum(census_population_2020) filter (where area_level in ('city', 'town_village') and projected_population_2050 is not null) - 1"
+  - name: establishments
+    expr: "sum(establishments) filter (where area_level in ('city', 'town_village'))"
+  - name: hospitals
+    expr: "sum(hospitals) filter (where area_level in ('city', 'town_village'))"
+  - name: facility_count
+    expr: "sum(facility_count) filter (where area_level in ('city', 'town_village'))"
 annotations:
   queria:
     metrics:
