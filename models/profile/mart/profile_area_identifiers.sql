@@ -40,7 +40,7 @@ identifier as (
     from area_wikidata
     union all
     select a.country, a.area_id_type, a.area_id,
-        case w.property when 'P1566' then 'geonames' when 'P402' then 'osm.relation' when 'P3225' then 'jp.legal_entity' end,
+        case w.property when 'P1566' then 'geonames' when 'P402' then 'osm_relation' when 'P3225' then 'jp.legal_entity_number' end,
         w.value, 'wikidata'
     from area_wikidata as a
     inner join wikidata_id as w using (wikidata_id)
