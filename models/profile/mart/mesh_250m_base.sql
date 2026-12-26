@@ -171,9 +171,8 @@ profile as materialized (
 -- 海岸などで中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村にする。
 -- どの町丁目とも重ならないメッシュは NULL
 small_area as materialized (
-    select prefecture_code, prefecture_code || city_code as city_code, geometry
-    from {{ ref('stg_e_stat_small_area') }}
-    where length(key_code) in (9, 11)
+    select prefecture_code, city_code, geometry
+    from {{ ref('small_area') }}
 ),
 
 center_area as (

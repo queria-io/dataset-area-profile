@@ -150,16 +150,8 @@ facility_row as (
     group by city_code
 ),
 
--- 町丁目の表は令和2年の境界なので、区から親の市への対応も令和2年国勢調査のものを使う
--- (浜松市は 2024 年に区を 7 つから 3 つに再編したので、令和7年の区のコードでは町丁目を引けない)
-ward_2020 as (
-    select distinct area_code as city_code, parent_area as parent_code
-    from {{ ref('stg_e_stat_census_municipality_daytime_population') }}
-    where area_level = 'ward'
-),
-
 facility as (
-    {{ with_ward_sums('facility_row', 'ward_2020', ['facility_count', 'food_count', 'grocery_count', 'shopping_count', 'medical_count', 'education_count']) }}
+    {{ with_ward_sums('facility_row', 'ward', ['facility_count', 'food_count', 'grocery_count', 'shopping_count', 'medical_count', 'education_count']) }}
 )
 
 select

@@ -17,7 +17,7 @@ description:
     - For each age group, sum the counts for small areas whose representative points fall within the region of interest.
     - Counts for suppressed areas are NULL. Their residents are included in the counts of the areas they were combined with.
     - Files are partitioned by mesh_80km_code and sorted by mesh_250m_code.
-sources: [gis]
+sources: [gis, ksj]
 columns:
   - name: key_code
     title:
@@ -32,8 +32,8 @@ columns:
       ja: 市区町村コード
       en: Municipality code
     description:
-      ja: 5 桁の標準地域コード。政令指定都市は区
-      en: 5-digit standard area code. Wards for designated cities
+      ja: 今の市区町村の 5 桁の標準地域コード。政令指定都市は区。2024 年に区を再編した浜松市では、key_code の頭 5 桁（令和2年の区）と違う
+      en: 5-digit standard area code of the current municipality. Wards for designated cities. In Hamamatsu, which reorganized its wards in 2024, it differs from the first 5 digits of key_code (the 2020 ward)
     entity: city
   - name: longitude
     title:
