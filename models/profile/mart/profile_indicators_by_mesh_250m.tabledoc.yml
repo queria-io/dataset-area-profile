@@ -52,6 +52,7 @@ columns:
     description:
       ja: mesh_code の上 4 桁。約 80 km 四方で、ファイルはこの単位で分けています
       en: First 4 digits of mesh_code. About 80 km square; files are split by this unit
+    entity: jp.mesh
   - name: prefecture_code
     title:
       ja: 都道府県コード
