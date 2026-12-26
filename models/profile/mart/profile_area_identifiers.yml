@@ -21,7 +21,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [jp.local_government_code, jp.legal_entity, iso_3166_2, wikidata, geonames, osm.relation]
+                values: [jp.local_government_code, jp.legal_entity_number, iso_3166_2, wikidata, geonames, osm_relation]
       - name: id_value
         data_tests: [not_null]
       - name: source

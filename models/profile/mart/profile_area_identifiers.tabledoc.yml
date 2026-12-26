@@ -45,8 +45,8 @@ columns:
       ja: ID の種類
       en: Identifier type
     description:
-      ja: 国ごとの ID は 国.型 で書きます。jp.local_government_code（6 桁の全国地方公共団体コード）・jp.legal_entity（地方公共団体の法人番号）。国をまたぐ ID は iso_3166_2（ISO 3166-2）・wikidata（Wikidata の項目の ID）・geonames（GeoNames の ID）・osm.relation（OpenStreetMap のリレーションの ID）
-      en: National identifiers are written as country.type — jp.local_government_code (6-digit local government code) and jp.legal_entity (corporate number of the local government). Cross-border identifiers are iso_3166_2 (ISO 3166-2), wikidata (Wikidata item ID), geonames (GeoNames ID), and osm.relation (OpenStreetMap relation ID)
+      ja: 国ごとの ID は 国.番号の名前 で書きます。jp.local_government_code（6 桁の全国地方公共団体コード）・jp.legal_entity_number（地方公共団体の法人番号）。国をまたぐ ID は iso_3166_2（ISO 3166-2）・wikidata（Wikidata の項目の ID）・geonames（GeoNames の ID）・osm_relation（OpenStreetMap のリレーションの ID）
+      en: National identifiers are written as country.identifier_name — jp.local_government_code (6-digit local government code) and jp.legal_entity_number (corporate number of the local government). Cross-border identifiers are iso_3166_2 (ISO 3166-2), wikidata (Wikidata item ID), geonames (GeoNames ID), and osm_relation (OpenStreetMap relation ID)
     dimension: categorical
   - name: id_value
     title:
