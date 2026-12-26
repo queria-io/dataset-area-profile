@@ -48,6 +48,9 @@ sources:
   - id: wikidata
     title: Wikidata
     url: https://www.wikidata.org/
+  - id: houjin-bangou
+    title: 国税庁法人番号公表サイト
+    url: https://www.houjin-bangou.nta.go.jp/
   - id: gis
     title: 国勢調査 小地域集計・町丁・字等別境界データ（総務省統計局）
     url: https://www.e-stat.go.jp/gis

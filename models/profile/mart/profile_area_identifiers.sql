@@ -40,13 +40,17 @@ identifier as (
     from area_wikidata
     union all
     select a.country, a.area_id_type, a.area_id,
-        case w.property when 'P1566' then 'geonameid' when 'P402' then 'osm_relation' when 'P3225' then 'jp.legal_entity_number' end,
+        case w.property when 'P1566' then 'geonameid' when 'P402' then 'osm_relation' end,
         w.value, 'wikidata'
     from area_wikidata as a
     inner join wikidata_id as w using (wikidata_id)
     where w.property in ('P1566', 'P402')
-        -- 地方公共団体の法人番号は、検査用数字・000020・団体コードの 13 桁。ほかの団体の番号を除く
-        or (w.property = 'P3225' and substr(w.value, 2) = '000020' || a.local_government_code)
+    union all
+    -- 地方公共団体の法人番号は、検査用数字・000020・団体コードの 13 桁
+    select a.country, a.area_id_type, a.area_id, 'jp.legal_entity_number', h.legal_entity_number, 'houjin_bangou'
+    from area as a
+    inner join {{ ref('stg_houjin_bangou') }} as h
+        on substr(h.legal_entity_number, 2) = '000020' || a.local_government_code
 )
 
 select country, area_id_type, area_id, id_type, id_value, source

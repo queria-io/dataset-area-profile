@@ -8,14 +8,14 @@ description:
 
     ある ID から地域を探すときは `id_type` と `id_value` で絞り、地域が持つ ID を一覧するときは `area_id_type` と `area_id` で絞ります。
 
-    Wikidata の項目とは、都道府県を ISO 3166-2、市区町村を全国地方公共団体コードで対応させ、1 対 1 に決まる組だけを載せています。GeoNames・OpenStreetMap・法人番号の値は、その Wikidata の項目に登録されたものです。GeoNames の ID は、行政区域と市街地など 1 つの地域に複数付くことがあります。
+    Wikidata の項目とは、都道府県を ISO 3166-2、市区町村を全国地方公共団体コードで対応させ、1 対 1 に決まる組だけを載せています。GeoNames・OpenStreetMap の値は、その Wikidata の項目に登録されたものです。地方公共団体の法人番号は、国税庁の法人番号の一覧から、番号に含まれる団体コードで対応させています。GeoNames の ID は、行政区域と市街地など 1 つの地域に複数付くことがあります。
   en: |-
     A table that maps between identifiers of the same area. One row pairs an area (its country `country` and its code in that country `area_id`) with one other identifier of that area (type `id_type` and value `id_value`). Areas are the prefectures and municipalities of the 2025 Population Census, including wards of designated cities, the special wards of Tokyo, and the special wards area.
 
     Filter by `id_type` and `id_value` to find the area for an identifier, or by `area_id_type` and `area_id` to list the identifiers of an area.
 
-    Prefectures are matched to Wikidata items by ISO 3166-2 code and municipalities by local government code, keeping only one-to-one pairs. GeoNames, OpenStreetMap, and corporate number values are those registered in the matched Wikidata item. An area can have more than one GeoNames ID, for example one for the administrative division and one for the populated place.
-sources: [e-stat, wikidata]
+    Prefectures are matched to Wikidata items by ISO 3166-2 code and municipalities by local government code, keeping only one-to-one pairs. GeoNames and OpenStreetMap values are those registered in the matched Wikidata item. Corporate numbers of local governments come from the National Tax Agency's list and are matched by the local government code that the number contains. An area can have more than one GeoNames ID, for example one for the administrative division and one for the populated place.
+sources: [e-stat, houjin-bangou, wikidata]
 columns:
   - name: country
     title:
@@ -57,6 +57,6 @@ columns:
       ja: 出典
       en: Source
     description:
-      ja: この対応を得たデータセット。e_stat か wikidata
-      en: Dataset the mapping comes from, e_stat or wikidata
+      ja: この対応を得たデータセット。e_stat・houjin_bangou・wikidata
+      en: Dataset the mapping comes from, e_stat, houjin_bangou or wikidata
     dimension: categorical
