@@ -6,7 +6,7 @@
 
 ## 出典と利用条件
 
-Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code・mlit・reinfolib・gsi・population_estimates・wikidata を読んで作ります。
+Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・nerima・open_data_coverage・japan_address_code・mlit・reinfolib・gsi・population_estimates・wikidata・houjin_bangou を読んで作ります。
 
 | 原典 | 使うテーブル |
 | --- | --- |
@@ -30,6 +30,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | [指定緊急避難場所データ](https://www.gsi.go.jp/bousaichiri/hinanbasho.html)（国土地理院） | `gsi.disaster.emergency_evacuation_sites` |
 | [3D都市モデル（Project PLATEAU）](https://www.geospatial.jp/ckan/dataset/plateau)（国土交通省、各地方公共団体）、[国土地理院最適化ベクトルタイル](https://github.com/gsi-cyberjapan/optimal_bvmap)（国土地理院）、国勢調査から推計した建物ごとの人口 | `population_estimates.buildings.population_by_building` |
 | [Wikidata](https://www.wikidata.org/)（CC0） | `wikidata.items.external_ids` |
+| [国税庁法人番号公表サイト](https://www.houjin-bangou.nta.go.jp/)（国税庁） | `houjin_bangou.legal_entities.legal_entity_numbers` |
 | [不動産情報ライブラリ](https://www.reinfolib.mlit.go.jp/)（国土交通省）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁） | `area_stats.land_price.price_by_small_area_annual` |
 
 - 元データの利用規約に従います

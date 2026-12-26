@@ -21,11 +21,11 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [jp.local_government_code, jp.legal_entity_number, iso_3166_2, wikidata, geonames, osm_relation]
+                values: [jp.local_government_code, jp.legal_entity_number, iso_3166_2, wikidata, geonameid, osm_relation]
       - name: id_value
         data_tests: [not_null]
       - name: source
         data_tests:
           - accepted_values:
               arguments:
-                values: [e_stat, wikidata]
+                values: [e_stat, houjin_bangou, wikidata]
