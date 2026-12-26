@@ -21,6 +21,7 @@ Queria の公開データセット e_stat・ipss・nlftp・poi・area_stats・ne
 | [経済センサス‐活動調査](https://www.stat.go.jp/data/e-census/)（総務省・経済産業省、令和3年） | `e_stat.economic_census.establishments_by_industry_middle_and_city` |
 | [医療施設調査](https://www.mhlw.go.jp/toukei/list/79-1.html)（厚生労働省） | `e_stat.medical_facility.medical_facilities_by_city_annual` |
 | [日本の地域別将来推計人口（令和5年推計）](https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp)（国立社会保障・人口問題研究所） | `ipss.regional_projection.population_by_city` |
+| [国土数値情報 行政区域データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.boundary.municipalities` |
 | [国土数値情報 駅別乗降客数データ](https://nlftp.mlit.go.jp/ksj/)（国土交通省） | `nlftp.railway.passengers_by_station_annual` |
 | 店舗・施設（Queria の [poi](https://queria.io/datasets/queria/poi)。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places） | `poi.places.places` |
 | [郵便番号データ](https://www.post.japanpost.jp/zipcode/download.html)（日本郵便）、[アドレス・ベース・レジストリ](https://dataset.address-br.digital.go.jp/)（デジタル庁）、国勢調査の境界データ（総務省統計局） | `japan_address_code.address.postal_code_areas`、`japan_address_code.address.postal_code_small_areas` |
@@ -120,8 +121,9 @@ ORDER BY census_population_density DESC;
 - 人口・世帯・年齢 4 区分は令和7年国勢調査、昼間人口は令和2年国勢調査、事業所は令和3年経済センサス‐活動調査です。転入超過数・出生数と死亡数・財政力指数・医療施設は、それぞれ最新の年の値で、年は `*_year` の列にあります
 - 政令指定都市と特別区部の行が元の表に無い値（医療施設・出生数と死亡数・将来推計人口・店舗の数）は、区の値を足しています
 - 財政力指数は市区町村（特別区を含む）だけで、政令指定都市の区と特別区部は NULL です。福島県の浜通り 13 市町村は将来推計人口が個別に無いので NULL です
-- 店舗の数は町丁目の表を市区町村ごとに足した値です。町丁目の表は令和2年の境界なので、令和2年より後にできた区（2024 年に再編した浜松市の 3 区）は NULL です
-- 浜松市の 3 区は、令和2年以前の統計（昼間人口・将来推計人口・事業所）も NULL です。市の行には値があります
+- 店舗の数は町丁目の表を市区町村ごとに足した値です
+- 町丁目と 250m メッシュの表の `city_code` は今の市区町村です。町丁目は令和2年の境界なので、2024 年に区を再編した浜松市では、町丁目の `key_code` の頭 5 桁（令和2年の区）と違います
+- 浜松市の 3 区は、令和7年国勢調査より前の統計（昼間人口・将来推計人口・事業所）が NULL です。市の行には値があります
 - 人口と世帯の列は出典を名前の先頭に付けています。`census_` は国勢調査、`registry_` は住民基本台帳です。国勢調査は 5 年ごとに住んでいる人を数え、住民基本台帳は住民票の登録を数える（市区町村は毎年 1 月 1 日時点、町丁目は自治体が公開した各月の 1 日時点）ので、同じ地域でも値が違います
 - 町丁目の `registry_` の列は、町丁目別の住民基本台帳の人口を公開している自治体（今は練馬区）の町丁目だけに値があります。ほかの町丁目は NULL で、国勢調査の値では埋めていません
 

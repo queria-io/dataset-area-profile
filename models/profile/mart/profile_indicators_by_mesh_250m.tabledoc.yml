@@ -65,8 +65,8 @@ columns:
       ja: 市区町村コード
       en: Municipality code
     description:
-      ja: 5 桁の標準地域コード。政令指定都市は区。メッシュの中心を含む町丁目の市区町村で、中心がどの町丁目にも入らないメッシュは重なる面積の一番大きい町丁目の市区町村。どの町丁目とも重ならないメッシュは NULL
-      en: 5-digit standard area code. Wards for designated cities. The municipality of the town and block area containing the mesh center; for meshes whose center is in no town and block area, the municipality of the town and block area with the largest overlap. NULL for meshes overlapping no town and block area
+      ja: 5 桁の標準地域コード。政令指定都市は区。メッシュの中心を含む町丁目の今の市区町村で、中心がどの町丁目にも入らないときは重なる面積の一番大きい町丁目のもの。どの町丁目とも重ならないときは NULL
+      en: 5-digit standard area code. Wards for designated cities. The current municipality of the town and block area containing the mesh center; for meshes whose center is in no town and block area, the municipality of the town and block area with the largest overlap. NULL for meshes overlapping no town and block area
     entity: city
   - name: latitude
     title:

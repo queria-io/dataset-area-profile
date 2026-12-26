@@ -1,7 +1,7 @@
 -- 区のメッシュは、親の市の行にも入る
 with ward as (
-    select distinct area_code as city_code, parent_area as parent_code
-    from {{ ref('stg_e_stat_census_municipality_daytime_population') }}
+    select area_code as city_code, parent_area as parent_code
+    from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level = 'ward'
 )
 

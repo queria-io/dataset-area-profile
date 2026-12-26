@@ -58,7 +58,7 @@ sources:
     title: 日本の地域別将来推計人口（令和5年推計）（国立社会保障・人口問題研究所）
     url: https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp
   - id: ksj
-    title: 国土数値情報 駅別乗降客数・洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地データ（国土交通省）
+    title: 国土数値情報 行政区域・駅別乗降客数・洪水浸水想定区域・内水浸水想定区域・高潮浸水想定区域・津波浸水想定・土砂災害警戒区域・急傾斜地崩壊危険区域・地すべり防止区域・災害危険区域・大規模盛土造成地・凹地データ（国土交通省）
     url: https://nlftp.mlit.go.jp/ksj/
   - id: poi
     title: 店舗・施設（Queria の poi。自治体の営業許可の台帳・公的な施設一覧・AllThePlaces・Overture Maps Foundation Places を突き合わせたもの）

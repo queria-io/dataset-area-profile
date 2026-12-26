@@ -8,7 +8,7 @@ with small_area as materialized (
         key_code,
         prefecture_code,
         prefecture,
-        prefecture_code || city_code as city_code,
+        city_code,
         city_and_county,
         area_name,
         centroid_longitude as longitude,
@@ -17,8 +17,7 @@ with small_area as materialized (
         population,
         households,
         geometry
-    from {{ ref('stg_e_stat_small_area') }}
-    where length(key_code) in (9, 11)
+    from {{ ref('small_area') }}
 ),
 
 -- 年齢 4 区分。item_code の 0170〜0200 が総数の 15 歳未満・15〜64 歳・65 歳以上・75 歳以上。
