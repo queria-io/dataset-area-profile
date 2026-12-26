@@ -58,6 +58,7 @@ columns:
     description:
       ja: mesh_250m_code の先頭 4 桁
       en: First 4 digits of mesh_250m_code
+    entity: jp.mesh
   - name: male_0_4
     title:
       ja: 0〜4 歳の男性人口（人）
