@@ -32,6 +32,7 @@ columns:
     description:
       ja: mesh_code の上 4 桁。ファイルはこの単位で分けています
       en: First 4 digits of mesh_code. Files are split by this unit
+    entity: jp.mesh
   - name: longitude
     title:
       ja: 経度

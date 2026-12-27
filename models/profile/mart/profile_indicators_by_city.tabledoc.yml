@@ -66,6 +66,7 @@ columns:
     description:
       ja: ward の行だけ。政令指定都市、特別区は特別区部（13100）
       en: Only ward rows. The designated city; for special wards, the special ward area (13100)
+    entity: jp.city
   - name: area_km2
     title:
       ja: 面積
