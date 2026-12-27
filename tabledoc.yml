@@ -14,24 +14,44 @@ description:
     Source: "Population Census" (Statistics Bureau of Japan, Ministry of Internal Affairs and Communications, 2020 and 2025), "Report on Internal Migration in Japan Derived from the Basic Resident Registers" (Statistics Bureau of Japan), "Population, Demographics and Households Based on the Basic Resident Registers" (Ministry of Internal Affairs and Communications), "Vital Statistics" and "Survey of Medical Institutions" (Ministry of Health, Labour and Welfare), "Survey on Local Government Finance" (Ministry of Internal Affairs and Communications), "Economic Census for Business Activity" (Ministry of Internal Affairs and Communications and Ministry of Economy, Trade and Industry, 2021), "Regional Population Projections for Japan (2023 Projections)" (National Institute of Population and Social Security Research), "National Land Numerical Information (station passenger traffic, flood inundation hazard areas, inland flood inundation hazard areas, storm surge inundation hazard areas, tsunami inundation hazard, sediment disaster hazard areas, steep slope failure hazard areas, landslide prevention areas, disaster hazard areas, large-scale fill areas, depressions)" and "City Planning Decision GIS Data" (Ministry of Land, Infrastructure, Transport and Tourism), "Designated Emergency Evacuation Sites Data" (Geospatial Information Authority of Japan), "3D City Models (Project PLATEAU)" (Ministry of Land, Infrastructure, Transport and Tourism, and local governments), "GSI Optimized Vector Tiles" (Geospatial Information Authority of Japan), stores and facilities (Queria's poi: business license registers of local governments, public facility lists, AllThePlaces, and Places from the Overture Maps Foundation), "Real Estate Information Library" (Ministry of Land, Infrastructure, Transport and Tourism), "Address Base Registry" (Digital Agency), "Postal Code Data" (Japan Post), Nerima City open data (CC BY 4.0), and "Population by Area and Age (by Town)" from Otsu City (CC BY). Processed by Queria.
 image: cover.png
 topics:
-  - 地域
-  - 町丁目
-  - 小地域
-  - メッシュ
-  - 郵便番号
-  - 市区町村
-  - 将来推計人口
-  - 財政力指数
-  - 人口
-  - 高齢化率
-  - 店舗
-  - 駅
-  - 地価
-  - ハザード
-  - 浸水想定区域
-  - 土砂災害
-  - 用途地域
-  - 避難場所
+  ja:
+    - 地域
+    - 町丁目
+    - 小地域
+    - メッシュ
+    - 郵便番号
+    - 市区町村
+    - 将来推計人口
+    - 財政力指数
+    - 人口
+    - 高齢化率
+    - 店舗
+    - 駅
+    - 地価
+    - ハザード
+    - 浸水想定区域
+    - 土砂災害
+    - 用途地域
+    - 避難場所
+  en:
+    - regions
+    - neighborhoods
+    - small areas
+    - grid squares
+    - postal codes
+    - municipalities
+    - population projections
+    - financial capability index
+    - population
+    - aging rate
+    - stores
+    - stations
+    - land prices
+    - hazards
+    - flood inundation areas
+    - landslides
+    - zoning districts
+    - evacuation sites
 language: ja
 licenses:
   - JP-GOV-STD-2.0
