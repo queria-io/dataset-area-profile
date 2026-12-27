@@ -2,12 +2,11 @@
 with small_area as (
     select
         key_code,
-        prefecture_code || city_code as city_code,
+        city_code,
         centroid_longitude as longitude,
         centroid_latitude as latitude,
         {{ mesh_250m_code('centroid_longitude', 'centroid_latitude') }} as mesh_250m_code
-    from {{ ref('stg_e_stat_small_area') }}
-    where length(key_code) in (9, 11)
+    from {{ ref('small_area') }}
 ),
 
 age as (

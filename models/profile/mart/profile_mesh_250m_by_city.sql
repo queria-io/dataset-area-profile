@@ -1,5 +1,5 @@
 {# 市区町村ごとの 250m メッシュ (4 分の 1 地域メッシュ) の一覧。1 行が市区町村とメッシュの組 1 つ。
-   メッシュの中心が入る町丁目 (国勢調査の小地域、令和2年の境界) の市区町村に、メッシュをまるごと入れる。
+   メッシュの中心が入る町丁目 (国勢調査の小地域、令和2年の境界) の今の市区町村に、メッシュをまるごと入れる。
    中心がどの町丁目にも入らないメッシュは、重なる面積の一番大きい町丁目の市区町村に入れる。
    政令指定都市の区と東京都の特別区のメッシュは、親の市と特別区部 (13100) の行も持つ。
    市区町村の範囲で 250m メッシュの値を数えるときに、市区町村コードからメッシュを引く。city_code の順に並べる #}
@@ -10,9 +10,8 @@ with mesh as (
 ),
 
 small_area as (
-    select prefecture_code || city_code as city_code, geometry
-    from {{ ref('stg_e_stat_small_area') }}
-    where length(key_code) in (9, 11)
+    select city_code, geometry
+    from {{ ref('small_area') }}
 ),
 
 -- 中心が入る町丁目の市区町村。境界の重なる所で 2 つに入るメッシュは、市区町村コードの小さいほうに入れる
@@ -49,11 +48,10 @@ located as (
     select * from by_overlap
 ),
 
--- 町丁目は令和2年の境界なので、区から親の市への対応も令和2年国勢調査のものを使う
--- (浜松市は 2024 年に区を 7 つから 3 つに再編したので、令和7年の区のコードでは親の市を引けない)
+-- 区から親の市への対応
 ward as (
-    select distinct area_code as city_code, parent_area as parent_code
-    from {{ ref('stg_e_stat_census_municipality_daytime_population') }}
+    select area_code as city_code, parent_area as parent_code
+    from {{ ref('stg_e_stat_census_municipality_2025') }}
     where area_level = 'ward'
 )
 
