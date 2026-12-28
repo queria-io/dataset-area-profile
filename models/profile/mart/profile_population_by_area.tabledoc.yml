@@ -19,6 +19,7 @@ description:
     - The municipal census values start in 1980. Values before a merger are totals for the merged municipality. Wards of designated cities start from the year when all of the city's current wards existed. A value of 0 means that no one lived there at that census, for example because of an evacuation.
     - For municipalities, the Basic Resident Register counts only Japanese residents through 2012 and the total including foreign residents from 2013. Area codes are those at the time, so rows remain for municipalities that no longer exist after mergers. The special wards area (13100) is the sum of the ward values.
     - The town-level census values are from 2020. The town-level Basic Resident Register covers only local governments that publish town-level values (currently Nerima City, monthly, and Otsu City).
+primary_key: [area_level, area_code, source, reference_date]
 sources: [e-stat, gis, nerima, otsu]
 columns:
   - name: area_level

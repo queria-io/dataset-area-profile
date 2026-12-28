@@ -17,6 +17,7 @@ description:
     - Each value has its own reference date. Columns starting with census_ (population, households, age) are from the 2025 Population Census. Columns starting with registry_ (population, households) are from the Basic Resident Register as of registry_date. Daytime population is from the 2020 Population Census, projected population is from the 2023 projections of the National Institute of Population and Social Security Research, net migration, births, deaths, fiscal strength index, and medical facilities are from the year in their year columns, establishments are from the 2021 Economic Census for Business Activity, and store counts are as of the Queria poi import.
     - For values that the source table lacks for designated cities and the special wards area (Basic Resident Register, medical facilities, births, deaths, projected population, and store counts), the ward values are summed.
     - The 3 wards of Hamamatsu City reorganized in 2024 have NULL for statistics older than the 2025 Population Census (daytime population, projected population, and establishments). The city row has values.
+primary_key: [city_code]
 sources: [e-stat, t-page, poi]
 columns:
   - name: city_code

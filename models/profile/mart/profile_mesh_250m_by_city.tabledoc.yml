@@ -21,6 +21,7 @@ description:
     - A mesh whose center is over the sea or a lake and falls in no town is assigned to the municipality of the town that overlaps it by the largest area. A mesh that overlaps no town is excluded.
     - The table lists only the meshes that have a row in profile.indicators_by_mesh_250m (meshes with people, stores, or facilities).
     - Rows are sorted by city_code, so you can look up the meshes of a municipality from its municipality code.
+primary_key: [city_code, mesh_code]
 sources: [gis, ksj]
 columns:
   - name: city_code

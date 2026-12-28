@@ -17,6 +17,7 @@ description:
     - For each age group, sum the counts for small areas whose representative points fall within the region of interest.
     - Counts for suppressed areas are NULL. Their residents are included in the counts of the areas they were combined with.
     - Files are partitioned by mesh_80km_code and sorted by mesh_250m_code.
+primary_key: [key_code]
 sources: [gis, ksj]
 columns:
   - name: key_code
