@@ -19,6 +19,7 @@ description:
     - For finer breakdowns such as 5-year age groups, join the e_stat Population Census tables on key_code
 
     Other notes are in the guide for this table.
+primary_key: [key_code]
 sources: [gis, ksj, poi, reinfolib, nerima, otsu, toshi, hinanbasho]
 columns:
   - name: key_code

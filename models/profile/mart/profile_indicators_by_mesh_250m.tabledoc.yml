@@ -19,6 +19,7 @@ description:
     - Suppressed meshes have NULL breakdowns, such as age and household type. Those people are included in the breakdown of the nearby merged mesh (is_merged). Population, population by sex, households, and general households are filled in even for suppressed meshes
 
     Other notes are in the guide for this table.
+primary_key: [mesh_code]
 sources: [e-stat, plateau, optimal_bvmap, poi, ksj, reinfolib, toshi, hinanbasho]
 columns:
   - name: mesh_code

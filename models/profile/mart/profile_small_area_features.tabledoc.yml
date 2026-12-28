@@ -19,6 +19,7 @@ description:
     - Each indicator is converted to ln(1 + x) and then scaled so that the covered towns have a mean of 0 and a standard deviation of 1. All indicators have the same weight.
     - The passenger count of the nearest station is not an indicator, because some stations have no published count.
     - The mean and the standard deviation are recalculated for each version, so vectors of different versions cannot be compared.
+primary_key: [key_code]
 sources: [gis, ksj, poi]
 columns:
   - name: key_code

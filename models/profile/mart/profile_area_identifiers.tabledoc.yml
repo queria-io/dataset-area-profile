@@ -15,6 +15,7 @@ description:
     Filter by `id_type` and `id_value` to find the area for an identifier, or by `area_id_type` and `area_id` to list the identifiers of an area.
 
     Prefectures are matched to Wikidata items by ISO 3166-2 code and municipalities by local government code, keeping only one-to-one pairs. GeoNames and OpenStreetMap values are those registered in the matched Wikidata item. Corporate numbers of local governments come from the National Tax Agency's list and are matched by the local government code that the number contains. An area can have more than one GeoNames ID, for example one for the administrative division and one for the populated place.
+primary_key: [country, area_id_type, area_id, id_type, id_value]
 sources: [e-stat, houjin-bangou, wikidata]
 columns:
   - name: country

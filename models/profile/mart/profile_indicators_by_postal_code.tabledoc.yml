@@ -19,6 +19,7 @@ description:
     - Population by age group excludes towns whose age breakdown is suppressed, so the age groups can add up to less than census_population.
     - When one town has several postal codes, the town's values are divided equally among them.
     - To get the shape of a postal code area, join japan_address_code.address.postal_code_areas on postal_code.
+primary_key: [postal_code]
 sources: [gis, poi, dataset, download]
 columns:
   - name: postal_code
