@@ -611,8 +611,8 @@ columns:
       ja: 人口の割合（南西の 125m の南西のマス、建物の推計）
       en: Population share (southwest cell of the southwest 125m, estimated from buildings)
     description:
-      ja: 0〜1。メッシュを縦横 4 つずつに分けた 16 マス（約 62.5m）のうち、このマスの建物の推計人口がメッシュの合計に占める割合。推計人口のある建物が無いメッシュは NULL
-      en: 0-1. Share of the mesh total held by this cell's estimated building population, among the 16 cells (about 62.5m) obtained by dividing the mesh into 4 by 4. NULL for meshes with no building with estimated population
+      ja: 0〜1。メッシュを縦横 4 つずつに分けた 16 マス（約 62.5m）のうち、このマスの建物の推計人口がメッシュの合計に占める割合。1 棟の人数が公開されていない建物の分は、延床面積の平方根の比で分けた値。推計人口のある建物が無いメッシュは NULL
+      en: 0-1. Share of the mesh total held by this cell's estimated building population, among the 16 cells (about 62.5m) obtained by dividing the mesh into 4 by 4. Population of buildings whose own estimate is not published is divided in proportion to the square root of floor area. NULL for meshes with no building with estimated population
   - name: building_population_share_12
     title:
       ja: 人口の割合（南西の 125m の南東のマス、建物の推計）
