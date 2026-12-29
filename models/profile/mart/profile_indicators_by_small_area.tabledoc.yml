@@ -135,15 +135,15 @@ columns:
       ja: 店舗・施設の数
       en: Number of stores and facilities
     description:
-      ja: Queria の poi（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）のうち、閉店を除いた店舗・施設の数。食品営業許可の台帳がある区市町村で台帳に載っていない、地図データだけの飲食店（registry_unlisted）は数えない
-      en: Number of shops and facilities in Queria's poi (municipal registers, public facility lists, official store lists and Overture Maps matched and deduplicated), excluding closed ones. In municipalities with food business license registers, restaurants that are only in map data and not in the register (registry_unlisted) are not counted
+      ja: Queria の poi（自治体の台帳・公的な施設一覧・公式の店舗一覧・Overture Maps を突き合わせて重複を除いたもの）のうち、閉店を除いた店舗・施設の数。飲食店は、今も営業している見込み（poi の operating_probability）の合計で数えるので、値は小数になる
+      en: Number of shops and facilities in Queria's poi (municipal registers, public facility lists, official store lists and Overture Maps matched and deduplicated), excluding closed ones. Restaurants are counted as the sum of the probability that each is still operating (operating_probability in poi), so the value has decimals
   - name: food_count
     title:
       ja: 飲食店の数
       en: Number of restaurants
     description:
-      ja: 日本標準産業分類の中分類 76 飲食店・77 持ち帰り・配達飲食サービス業
-      en: Japan Standard Industrial Classification intermediate groups 76 eating and drinking places and 77 food take out and delivery services
+      ja: 日本標準産業分類の中分類 76 飲食店・77 持ち帰り・配達飲食サービス業。今も営業している見込みの合計で、小数になる
+      en: Japan Standard Industrial Classification intermediate groups 76 eating and drinking places and 77 food take out and delivery services. Sum of the probability that each is still operating, so it has decimals
   - name: grocery_count
     title:
       ja: 食料品・日用品の店の数

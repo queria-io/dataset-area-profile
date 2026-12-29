@@ -46,12 +46,11 @@ registry as (
 -- 店舗・施設。種類は日本標準産業分類の中分類でまとめる (queria.io のエリア分析と同じ分け方)
 place as (
     select * from {{ ref('place_industry') }}
-    where not registry_unlisted
 ),
 
 -- 位置で町丁目に入れる
 place_area as (
-    select s.key_code, p.industry_code
+    select s.key_code, p.industry_code, p.count_weight
     from place p
     join small_area s on st_contains(s.geometry, st_point(p.longitude, p.latitude))
 ),
@@ -59,8 +58,9 @@ place_area as (
 facility as (
     select
         key_code,
-        count(*) as facility_count,
-        count(*) filter (where industry_code in ('76', '77')) as food_count,
+        -- 飲食店は見込みの合計なので小数になる。足し合わせてもずれないよう整数にしない
+        round(sum(count_weight), 2) as facility_count,
+        round(sum(count_weight) filter (where industry_code in ('76', '77')), 2) as food_count,
         count(*) filter (where industry_code in ('56', '58')) as grocery_count,
         count(*) filter (where industry_code in ('57', '59', '60')) as shopping_count,
         count(*) filter (where industry_code in ('83', '84', '85')) as medical_count,
