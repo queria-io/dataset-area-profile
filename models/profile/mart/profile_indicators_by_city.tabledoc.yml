@@ -267,8 +267,8 @@ columns:
       ja: 店舗・施設の数
       en: Number of stores and facilities
     description:
-      ja: profile.indicators_by_small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。飲食店は今も営業している見込みの合計で数え、整数に丸める。町丁目の表（令和2年の境界）に無い区は NULL
-      en: Total of the town and block area values of profile.indicators_by_small_area. Number of stores and facilities, excluding closed ones, listed in Queria's poi; in some areas it is lower than the actual number of stores. Restaurants are counted as the sum of the probability that each is still operating, rounded to an integer. NULL for wards not in the town and block area table (2020 (Reiwa 2) boundaries)
+      ja: profile.indicators_by_small_area の町丁目の値の合計。Queria の poi に載る、閉店を除いた店舗・施設の数で、実際の店舗数より少ない地域がある。飲食店は poi の count_weight の合計で数え、整数に丸める。町丁目の表（令和2年の境界）に無い区は NULL
+      en: Total of the town and block area values of profile.indicators_by_small_area. Number of stores and facilities, excluding closed ones, listed in Queria's poi; in some areas it is lower than the actual number of stores. Restaurants are counted as the sum of count_weight in poi, rounded to an integer. NULL for wards not in the town and block area table (2020 (Reiwa 2) boundaries)
   - name: food_count
     title:
       ja: 飲食店の数

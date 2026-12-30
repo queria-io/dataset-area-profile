@@ -73,5 +73,5 @@ columns:
       ja: 件数の重み
       en: Count weight
     description:
-      ja: 店舗・施設の数を数えるときに合計する値（0〜1）。飲食店（industry_code が 76 か 77）は今も営業している見込み（poi の places.places の operating_probability）、ほかの店舗・施設は 1
-      en: Value (0 to 1) to sum when counting stores and facilities. For restaurants (industry_code 76 or 77) it is the probability that the restaurant is still operating (operating_probability in places.places of poi); for other stores and facilities it is 1
+      ja: 店舗・施設の数を数えるときに合計する値（0〜1）。poi の places.places の count_weight と同じ値で、飲食店（industry_code が 76 か 77）は、やめた店と、台帳にも地図にも無い店を割合で見込んだ重み、ほかの店舗・施設は 1
+      en: Value (0 to 1) to sum when counting stores and facilities. The same as count_weight in places.places of poi. For restaurants (industry_code 76 or 77) it allows for closed restaurants and for ones missing from both registers and the map; for other stores and facilities it is 1
