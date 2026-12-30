@@ -12,6 +12,12 @@ area_profile:
         - ducklake
         - sqlite
         - spatial
+      # 同じ持ち主の別のデータセットには、名乗った読み手にだけ配る表がある。
+      # ビルドのトークンを付けて読む (shared/scripts/fdl_read.py)
+      module_paths:
+        - shared/scripts
+      plugins:
+        - module: fdl_read
       # ビルドが公開ストレージを読むときの名乗り。build-fdl.sh が
       # queria-build として渡す。無いと data.queria.io の利用統計に
       # 自分のビルドが利用者として混ざる。
