@@ -1,0 +1,223 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: profile.population_by_age_and_small_area
+title:
+  ja: 町丁目ごとの男女別 5 歳階級人口
+  en: Population by sex and five-year age group by census small area
+description:
+  ja: '令和2年国勢調査の小地域（町丁目）ごとに、男女別の人口を 1 行にまとめています。
+
+    0〜74 歳は 5 歳刻みで、最上位の階級は 75 歳以上です。男女別の 5 歳階級の合計に年齢不詳（age_unknown）を足すと総数になります。
+
+
+    - 範囲の人口を求めるときは、代表点が範囲に入る町丁目の人数を階級ごとに合計します
+
+    - 秘匿の町丁目は男女別の各階級と年齢不詳が NULL で、人数は合算先の町丁目に含まれます
+
+    - ファイルは 1 次メッシュ（mesh_80km_code）ごとに分け、mesh_250m_code の順に並べています'
+  en: 'Each row shows the population of one small area in the 2020 Population Census
+    by sex and age.
+
+    Ages 0–74 are grouped in five-year intervals, followed by a single group for ages
+    75 and older. Add age_unknown to the sum of all age groups for both sexes to get
+    the total population.
+
+
+    - For each age group, sum the counts for small areas whose representative points
+    fall within the region of interest.
+
+    - Counts for suppressed areas are NULL. Their residents are included in the counts
+    of the areas they were combined with.
+
+    - Files are partitioned by mesh_80km_code and sorted by mesh_250m_code.'
+primary_key:
+- key_code
+sources:
+- gis
+- ksj
+columns:
+- name: key_code
+  title:
+    ja: 小地域コード
+    en: Small area code
+  description:
+    ja: 境界のある 9 桁または 11 桁のコード
+    en: 9-digit or 11-digit code that has a boundary
+  entity: jp.small_area
+- name: city_code
+  title:
+    ja: 市区町村コード
+    en: Municipality code
+  description:
+    ja: 今の市区町村の 5 桁の標準地域コード。政令指定都市は区。2024 年に区を再編した浜松市では、key_code の頭 5 桁（令和2年の区）と違う
+    en: 5-digit standard area code of the current municipality. Wards for designated
+      cities. In Hamamatsu, which reorganized its wards in 2024, it differs from the
+      first 5 digits of key_code (the 2020 ward)
+  entity: jp.city
+- name: longitude
+  title:
+    ja: 代表点の経度
+    en: Longitude of the representative point
+- name: latitude
+  title:
+    ja: 代表点の緯度
+    en: Latitude of the representative point
+- name: mesh_250m_code
+  title:
+    ja: 250m メッシュコード
+    en: 250m mesh code
+  description:
+    ja: 代表点が入る 4 分の 1 地域メッシュのコード（10 桁）
+    en: Code of the 1/4 regional mesh containing the representative point (10 digits)
+  entity: jp.mesh
+- name: mesh_80km_code
+  title:
+    ja: 1 次メッシュコード
+    en: 1st-level mesh code
+  description:
+    ja: mesh_250m_code の先頭 4 桁
+    en: First 4 digits of mesh_250m_code
+  entity: jp.mesh
+- name: male_0_4
+  title:
+    ja: 0〜4 歳の男性人口（人）
+    en: Male population aged 0-4 (persons)
+- name: male_5_9
+  title:
+    ja: 5〜9 歳の男性人口（人）
+    en: Male population aged 5-9 (persons)
+- name: male_10_14
+  title:
+    ja: 10〜14 歳の男性人口（人）
+    en: Male population aged 10-14 (persons)
+- name: male_15_19
+  title:
+    ja: 15〜19 歳の男性人口（人）
+    en: Male population aged 15-19 (persons)
+- name: male_20_24
+  title:
+    ja: 20〜24 歳の男性人口（人）
+    en: Male population aged 20-24 (persons)
+- name: male_25_29
+  title:
+    ja: 25〜29 歳の男性人口（人）
+    en: Male population aged 25-29 (persons)
+- name: male_30_34
+  title:
+    ja: 30〜34 歳の男性人口（人）
+    en: Male population aged 30-34 (persons)
+- name: male_35_39
+  title:
+    ja: 35〜39 歳の男性人口（人）
+    en: Male population aged 35-39 (persons)
+- name: male_40_44
+  title:
+    ja: 40〜44 歳の男性人口（人）
+    en: Male population aged 40-44 (persons)
+- name: male_45_49
+  title:
+    ja: 45〜49 歳の男性人口（人）
+    en: Male population aged 45-49 (persons)
+- name: male_50_54
+  title:
+    ja: 50〜54 歳の男性人口（人）
+    en: Male population aged 50-54 (persons)
+- name: male_55_59
+  title:
+    ja: 55〜59 歳の男性人口（人）
+    en: Male population aged 55-59 (persons)
+- name: male_60_64
+  title:
+    ja: 60〜64 歳の男性人口（人）
+    en: Male population aged 60-64 (persons)
+- name: male_65_69
+  title:
+    ja: 65〜69 歳の男性人口（人）
+    en: Male population aged 65-69 (persons)
+- name: male_70_74
+  title:
+    ja: 70〜74 歳の男性人口（人）
+    en: Male population aged 70-74 (persons)
+- name: male_75_over
+  title:
+    ja: 75 歳以上の男性人口（人）
+    en: Male population aged 75 and over (persons)
+- name: female_0_4
+  title:
+    ja: 0〜4 歳の女性人口（人）
+    en: Female population aged 0-4 (persons)
+- name: female_5_9
+  title:
+    ja: 5〜9 歳の女性人口（人）
+    en: Female population aged 5-9 (persons)
+- name: female_10_14
+  title:
+    ja: 10〜14 歳の女性人口（人）
+    en: Female population aged 10-14 (persons)
+- name: female_15_19
+  title:
+    ja: 15〜19 歳の女性人口（人）
+    en: Female population aged 15-19 (persons)
+- name: female_20_24
+  title:
+    ja: 20〜24 歳の女性人口（人）
+    en: Female population aged 20-24 (persons)
+- name: female_25_29
+  title:
+    ja: 25〜29 歳の女性人口（人）
+    en: Female population aged 25-29 (persons)
+- name: female_30_34
+  title:
+    ja: 30〜34 歳の女性人口（人）
+    en: Female population aged 30-34 (persons)
+- name: female_35_39
+  title:
+    ja: 35〜39 歳の女性人口（人）
+    en: Female population aged 35-39 (persons)
+- name: female_40_44
+  title:
+    ja: 40〜44 歳の女性人口（人）
+    en: Female population aged 40-44 (persons)
+- name: female_45_49
+  title:
+    ja: 45〜49 歳の女性人口（人）
+    en: Female population aged 45-49 (persons)
+- name: female_50_54
+  title:
+    ja: 50〜54 歳の女性人口（人）
+    en: Female population aged 50-54 (persons)
+- name: female_55_59
+  title:
+    ja: 55〜59 歳の女性人口（人）
+    en: Female population aged 55-59 (persons)
+- name: female_60_64
+  title:
+    ja: 60〜64 歳の女性人口（人）
+    en: Female population aged 60-64 (persons)
+- name: female_65_69
+  title:
+    ja: 65〜69 歳の女性人口（人）
+    en: Female population aged 65-69 (persons)
+- name: female_70_74
+  title:
+    ja: 70〜74 歳の女性人口（人）
+    en: Female population aged 70-74 (persons)
+- name: female_75_over
+  title:
+    ja: 75 歳以上の女性人口（人）
+    en: Female population aged 75 and over (persons)
+- name: age_unknown
+  title:
+    ja: 年齢不詳の人口（人）
+    en: Population of unknown age (persons)
+  description:
+    ja: 男女計の総数から 15 歳未満・15〜64 歳・65 歳以上の人口を引いた人数
+    en: Number of persons obtained by subtracting the population under 15, aged 15
+      to 64, and 65 and over from the total of both sexes
+- name: secrecy
+  title:
+    ja: 秘匿区分
+    en: Suppression category
+  description:
+    ja: 無し・秘匿・合算（秘匿された町丁目の人数を含む合算先）
+    en: None, suppressed, or aggregation (aggregation target including the population
+      of suppressed town and block areas)

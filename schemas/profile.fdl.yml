@@ -1,0 +1,5 @@
+$schema: https://fdl.queria.io/schemas/schema/v1.json
+schema: profile
+title:
+  ja: 地域カルテ
+  en: Area profiles

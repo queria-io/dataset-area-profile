@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: profile.population_by_area
 title:
   ja: 人口と世帯数の推移
   en: Population and households over time
