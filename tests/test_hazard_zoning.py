@@ -14,6 +14,7 @@ class HazardZoningTest(unittest.TestCase):
         sql = env.from_string(macro.read_text()).make_module({"ref": str})
         with duckdb.connect() as db:
             db.execute("""
+                install spatial;
                 load spatial;
                 create table units as
                 select *, 140.0 longitude, 36.0 latitude, 100.0 unit_area

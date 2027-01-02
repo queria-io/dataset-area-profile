@@ -1,0 +1,105 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: profile.facilities
+title:
+  ja: 250m メッシュの店舗・施設
+  en: Stores and facilities by 250 m mesh
+description:
+  ja: '店舗・施設の位置を 250m メッシュ（4 分の 1 地域メッシュ）の順に並べたテーブルです。1 行が店舗・施設 1 件です。
+
+
+    - profile.indicators_by_mesh_250m の facility_count・food_count などと同じ数え方で、count_weight
+    をメッシュごとに合計するとその値になります。店の数は、行数ではなく count_weight の合計で数えます
+
+    - 範囲の店舗・施設を数えるときは、範囲に丸ごと入るメッシュは profile.indicators_by_mesh_250m の件数を使い、範囲の端のメッシュだけこのテーブルの点のうち範囲に入るものの
+    count_weight を合計すると、点を全部読まずに数えられます
+
+    - ファイルは 1 次メッシュ（mesh_80km_code）ごとに分け、mesh_code の順に並べています'
+  en: 'A table of store and facility locations, sorted by 250 m mesh (quarter-size
+    standard grid square). One row is one store or facility.
+
+
+    - Summing count_weight for each mesh gives the same values as facility_count,
+    food_count, and the other counts in profile.indicators_by_mesh_250m. To count
+    stores, sum count_weight instead of counting rows.
+
+    - To count the stores and facilities in an area without reading every point, use
+    the counts in profile.indicators_by_mesh_250m for the meshes that lie completely
+    inside the area, and for the meshes on the edge sum count_weight of the points
+    in this table that fall inside the area.
+
+    - Files are split by primary mesh (mesh_80km_code) and sorted by mesh_code.'
+sources:
+- poi
+columns:
+- name: mesh_code
+  title:
+    ja: 250m メッシュコード
+    en: 250m mesh code
+  description:
+    ja: 店舗・施設の位置が入る 4 分の 1 地域メッシュのコード（10 桁）。profile.indicators_by_mesh_250m の mesh_code
+      と同じ
+    en: Code (10 digits) of the quarter regional mesh containing the location of the
+      store or facility. Same as mesh_code in profile.indicators_by_mesh_250m
+  entity: jp.mesh
+- name: mesh_80km_code
+  title:
+    ja: 1 次メッシュコード
+    en: 1st-level mesh code
+  description:
+    ja: mesh_code の上 4 桁。ファイルはこの単位で分けています
+    en: First 4 digits of mesh_code. Files are split by this unit
+  entity: jp.mesh
+- name: longitude
+  title:
+    ja: 経度
+    en: Longitude
+  description:
+    ja: poi の places.places の位置
+    en: Location in places.places of the poi
+- name: latitude
+  title:
+    ja: 緯度
+    en: Latitude
+  description:
+    ja: poi の places.places の位置
+    en: Location in places.places of the poi
+- name: industry_code
+  title:
+    ja: 産業分類
+    en: Industry classification
+  description:
+    ja: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL
+    en: Japan Standard Industrial Classification (Heisei 25 revision) intermediate
+      group (2 digits). NULL for shops and facilities that cannot be classified
+- name: industry_detail_code
+  title:
+    ja: 産業細分類
+    en: Industry detailed class
+  description:
+    ja: 日本標準産業分類（平成25年改定）の細分類（4 桁）。頭 2 桁は industry_code と同じ。喫茶店（7671）・弁当（7721）のように中分類より細かい業種で数えるときに使う。決まらない店舗・施設は
+      NULL
+    en: Japan Standard Industrial Classification (Heisei 25 revision) detailed group
+      (4 digits). The first 2 digits are the same as industry_code. Used when counting
+      by industries finer than intermediate groups, such as coffee shops (7671) and
+      bento (7721). NULL for shops and facilities that cannot be determined
+- name: category
+  title:
+    ja: 種類
+    en: Kind
+  description:
+    ja: food（中分類 76・77）・grocery（56・58）・shopping（57・59・60）・medical（83・84・85）・education（81・82）。どれにも当たらない店舗・施設は
+      NULL
+    en: food (medium categories 76, 77), grocery (56, 58), shopping (57, 59, 60),
+      medical (83, 84, 85), education (81, 82). NULL for stores and facilities that
+      match none
+- name: count_weight
+  title:
+    ja: 件数の重み
+    en: Count weight
+  description:
+    ja: 店舗・施設の数を数えるときに合計する値（0〜1）。poi の places.places の count_weight と同じ値で、飲食店（industry_code
+      が 76 か 77）は、やめた店と、台帳にも地図にも無い店を割合で見込んだ重み、ほかの店舗・施設は 1
+    en: Value (0 to 1) to sum when counting stores and facilities. The same as count_weight
+      in places.places of poi. For restaurants (industry_code 76 or 77) it allows
+      for closed restaurants and for ones missing from both registers and the map;
+      for other stores and facilities it is 1
