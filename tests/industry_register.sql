@@ -1,4 +1,4 @@
--- 名称を引く台帳は、先頭の 0 を含むコードごとに 1 行とし、階層と名称を確認する。
+-- 全国の業種別集計は、先頭の 0 を含むコードごとに 1 行とし、階層と名称を確認する。
 select industry_code
 from {{ ref('profile_indicators_by_industry') }}
 group by industry_code

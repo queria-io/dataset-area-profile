@@ -257,15 +257,14 @@
   "$schema": "https://fdl.queria.io/schemas/dataset/v1.json",
   "fdl:id": "01a2b118-2069-7047-b130-c484ea1fb7fe",
   "repository": "https://github.com/queria-io/dataset-area-profile",
-  "entities": [
-    {
-      "name": "jp.jsic_2013",
-      "register": {
-        "table": "profile.indicators_by_industry",
-        "column": "industry_code",
-        "label": "industry_name"
-      }
+  "fdl:dependencies": {
+    "e_stat": {
+      "url": "https://data.queria.io/datasets/queria/e_stat/",
+      "version": "=1.0.0"
     }
+  },
+  "documents": [
+    "semantics/industry.ossie.yaml"
   ],
   "fdl:dbt": {
     "manifest": "target/manifest.json",

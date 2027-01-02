@@ -71,7 +71,6 @@ columns:
     ja: 日本標準産業分類（平成25年改定）の中分類（2 桁）。分類できない店舗・施設は NULL
     en: Japan Standard Industrial Classification (Heisei 25 revision) intermediate
       group (2 digits). NULL for shops and facilities that cannot be classified
-  entity: jp.jsic_2013
 - name: industry_detail_code
   title:
     ja: 産業細分類
@@ -83,7 +82,6 @@ columns:
       (4 digits). The first 2 digits are the same as industry_code. Used when counting
       by industries finer than intermediate groups, such as coffee shops (7671) and
       bento (7721). NULL for shops and facilities that cannot be determined
-  entity: jp.jsic_2013
 - name: category
   title:
     ja: 種類
