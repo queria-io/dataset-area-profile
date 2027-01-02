@@ -24,8 +24,8 @@ columns:
       ja: 産業分類
       en: Industry classification
     description:
-      ja: 日本標準産業分類の中分類（2 桁）か細分類（4 桁）。profile.facilities の industry_code・industry_detail_code と同じ
-      en: Japan Standard Industrial Classification intermediate group (2 digits) or detailed group (4 digits). Same as industry_code and industry_detail_code of profile.facilities
+      ja: 日本標準産業分類（平成25年改定）の中分類（2 桁）か細分類（4 桁）。profile.facilities の industry_code・industry_detail_code と同じ
+      en: Japan Standard Industrial Classification (2013 revision) intermediate group (2 digits) or detailed group (4 digits). Same as industry_code and industry_detail_code of profile.facilities
   - name: industry_level
     title:
       ja: 分類の階層

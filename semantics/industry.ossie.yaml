@@ -1,0 +1,49 @@
+version: 0.3.0.dev0
+name: industry
+datasets:
+  - name: facilities
+    source:
+      kind: table
+      identifier: [profile, facilities]
+    fields:
+      - name: industry_code
+        expression:
+          sql: industry_code
+      - name: industry_detail_code
+        expression:
+          sql: industry_detail_code
+  - name: indicators_by_industry
+    source:
+      kind: table
+      identifier: [profile, indicators_by_industry]
+    fields:
+      - name: industry_code
+        expression:
+          sql: industry_code
+  - name: industry2013
+    source:
+      kind: table
+      identifier: [e_stat, code, industry2013]
+    fields:
+      - name: id
+        expression:
+          sql: id
+relationships:
+  - name: facility_middle
+    from: facilities
+    to: industry2013
+    from_columns: [industry_code]
+    to_columns: [id]
+    cardinality: ManyToOne
+  - name: facility_detail
+    from: facilities
+    to: industry2013
+    from_columns: [industry_detail_code]
+    to_columns: [id]
+    cardinality: ManyToOne
+  - name: national_industry
+    from: indicators_by_industry
+    to: industry2013
+    from_columns: [industry_code]
+    to_columns: [id]
+    cardinality: ManyToOne
